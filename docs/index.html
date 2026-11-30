@@ -250,7 +250,7 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
 <body>
 <div id="nojs">
   <h2>A Better Food Tracker</h2>
-  <p class="muted">by SeanwithanAI · 2026-11-30 mk2</p>
+  <p class="muted">by SeanwithanAI · 2026-11-30 mk3</p>
   <p style="margin:8px 0 0">This preview can’t run the app. Previews like the iPhone Files app show web pages without running them, so it stays blank here. To use it:</p>
   <p style="margin:8px 0 0"><b>Easiest, on any device:</b> use it online at <a href="https://seanwithanai.github.io/A-Better-Food-Tracker/">seanwithanai.github.io/A-Better-Food-Tracker</a>. Nothing to install, and your data stays in your browser on your device.</p>
   <p style="margin:8px 0 0"><b>On a computer:</b> double-click the file, or drag it onto Chrome, Edge, Firefox or Safari.</p>
@@ -674,7 +674,7 @@ document.getElementById('nojs').remove();
 document.getElementById('hdr').classList.remove('hidden');
 document.getElementById('main').classList.remove('hidden');
 
-const APP_NAME = 'A Better Food Tracker', APP_VERSION = '2026-11-30 mk2', APP_BY = 'SeanwithanAI';   // bump the version with every update
+const APP_NAME = 'A Better Food Tracker', APP_VERSION = '2026-11-30 mk3', APP_BY = 'SeanwithanAI';   // bump the version with every update
 // version = the date of the update; a second update that day is "mk1", then "mk2"…
 const FILE_BASE = APP_NAME.replace(/ /g, '-');   // A-Better-Food-Tracker
 const K_MAIN = 'abft-main-v1', K_FOODS = 'abft-foods-v1', K_DAYS = 'abft-days-';   // days are kept one key per year
@@ -1057,6 +1057,9 @@ function maintenance_(){
 function tdee(){ return maintenance().kcal; }
 const goalKind = () => S().goal || (S().goalRate < 0 ? 'lose' : S().goalRate > 0 ? 'gain' : 'maintain');
 function goalRateKg(){ const g = goalKind(), r = Math.abs(S().goalRate || 0); return g === 'lose' ? -r : g === 'gain' ? r : 0; }
+/* The rate your calorie target actually gives: your goal rate, or, when you set calories yourself,
+   the gap between them and your maintenance. kg per week. */
+function plannedRateKg(){ const s = S(); return s.calMode === 'manual' && s.calories > 0 ? (s.calories - tdee()) * 7 / KCAL_PER_KG : goalRateKg(); }
 const minCalories = () => S().sex === 'female' ? 1200 : 1500;
 function calTargetFrom(m){ return Math.round((m + goalRateKg() * KCAL_PER_KG / 7) / 10) * 10; }
 function calTarget(){
@@ -1117,7 +1120,7 @@ function macroTargets(kcal){
 function goalProjection(){
   const gw = S().goalWeightKg, kg = currentKg(); if (!gw || !kg) return null;
   const diff = gw - kg, out = {goal: gw, now: kg, diff, reached: Math.abs(diff) < 0.3};
-  const plan = goalRateKg(); if (plan && Math.sign(plan) === Math.sign(diff)) out.planned = addDays(todayISO(), Math.round(diff / plan * 7));
+  const plan = plannedRateKg(); if (plan && Math.sign(plan) === Math.sign(diff)) out.planned = addDays(todayISO(), Math.round(diff / plan * 7));
   const sl = weightSlope(28); if (sl) { out.pace = sl * 7; if (Math.sign(sl) === Math.sign(diff) && Math.abs(sl) > 0.002) out.atPace = addDays(todayISO(), Math.min(3650, Math.round(diff / sl))); }
   const first = M.weights.slice().sort((a, b) => a.d < b.d ? -1 : 1)[0]; out.start = S().goalStartKg || (first ? first.kg : kg);
   out.progress = out.start !== gw ? Math.max(0, Math.min(1, (out.start - kg) / (out.start - gw))) : 1;
@@ -2097,8 +2100,9 @@ function diaryCSV(ds){
 function trendMap(){
   const w = M.weights.slice().sort((a, b) => a.d < b.d ? -1 : 1), out = {}; if (!w.length) return out;
   const by = Object.fromEntries(w.map(x => [x.d, x.kg])), end = todayISO() > w[w.length - 1].d ? todayISO() : w[w.length - 1].d;
-  let t = w[0].kg;
-  for (let d = w[0].d; d <= end; d = addDays(d, 1)) { if (by[d] != null) t += 0.1 * (by[d] - t); out[d] = t; }
+  // a weigh-in after more than 2 weeks without one starts the trend over, so an old reading doesn't drag it
+  let t = w[0].kg, last = w[0].d;
+  for (let d = w[0].d; d <= end; d = addDays(d, 1)) { if (by[d] != null) { t = daysBetween(last, d) > 14 ? by[d] : t + 0.1 * (by[d] - t); last = d; } out[d] = t; }
   return out;
 }
 function trendSeries(ds){ const tm = trendMap(), first = M.weights.reduce((m, w) => !m || w.d < m ? w.d : m, null); return ds.map(d => first && d >= first ? (tm[d] != null ? r1(metric() ? tm[d] : tm[d] * KG_LB) : null) : null); }
@@ -2114,7 +2118,7 @@ function goalCardHTML(){
   const paceTxt = gp.pace == null ? 'Needs 2+ weeks of weigh-ins' : gp.atPace ? `${fmtGoalDate(gp.atPace)} <span class="muted">(${weeksTo(gp.atPace)})</span>` : (Math.abs(gp.pace) < 0.02 ? 'Holding steady right now' : 'Moving away from your goal right now');
   return `<div class="panel"><div class="row"><b>🎯 Goal: ${wShow(gp.goal)} ${wUnit()}</b><span class="right small muted">${wShow(toGo)} ${wUnit()} to go</span></div>
     <div class="track" style="height:10px;margin:10px 0 4px"><i style="width:${pct}%;--c:var(--accent)"></i></div><div class="tiny muted">${pct}% of the way from ${wShow(gp.start)} ${wUnit()}</div>
-    <div class="two" style="margin-top:10px"><div class="stat"><div class="l">At your planned rate</div><div class="v" style="font-size:16px">${gp.planned ? `${fmtGoalDate(gp.planned)}` : '–'}</div><div class="s">${gp.planned ? weeksTo(gp.planned) + ' · ' + sgn(goalRateKg()) + '/week' : goalKind() === 'maintain' ? 'Your goal is set to Maintain' : 'Your goal points the other way'}</div></div>
+    <div class="two" style="margin-top:10px"><div class="stat"><div class="l">At your planned rate</div><div class="v" style="font-size:16px">${gp.planned ? `${fmtGoalDate(gp.planned)}` : '–'}</div><div class="s">${gp.planned ? weeksTo(gp.planned) + ' · ' + sgn(plannedRateKg()) + '/week' : goalKind() === 'maintain' ? 'Your goal is set to Maintain' : 'Your goal points the other way'}</div></div>
     <div class="stat"><div class="l">At your actual pace</div><div class="v" style="font-size:16px">${paceTxt.split(' <span')[0]}</div><div class="s">${gp.pace != null ? sgn(gp.pace) + '/week, last 4 weeks' + (gp.atPace ? ' · ' + weeksTo(gp.atPace) : '') : ''}</div></div></div>
     <p class="tiny muted" style="margin:8px 0 0">Dates are estimates. Weight moves in steps (water, salt, carbs), so watch the trend, not single days.</p></div>`;
 }
@@ -2122,7 +2126,9 @@ function renderWeight(){
   const w = M.weights.slice().sort((a, b) => a.d < b.d ? 1 : -1), tm = trendMap(), latest = w[0], goal = S().goalWeightKg;
   let h = `<div class="row" style="margin-bottom:12px"><h2 style="margin:0">Weight</h2><button class="btn pri right" id="wAdd">+ Log weight</button></div>`;
   if (!w.length) { $('#v-weight').innerHTML = h + goalCardHTML() + `<div class="panel empty">Log your weight to see your trend. Weigh in at the same time each day (after waking up is best).</div>`; $('#wAdd').onclick = () => openWeightEntry(todayISO()); const wg = $('#wGoal'); if (wg) wg.onclick = () => show('targets'); return; }
-  const tNow = currentKg(), t7 = tm[addDays(todayISO(), -7)], t30 = tm[addDays(todayISO(), -30)];
+  // a past trend only counts if you weighed in around then (not carried over a long gap)
+  const near = n => { const d = addDays(todayISO(), -n), lo = addDays(d, -7); return M.weights.some(x => x.d >= lo && x.d <= d) ? tm[d] : null; };
+  const tNow = currentKg(), t7 = near(7), t30 = near(30);
   const hM = (S().heightCm || 0) / 100, bmi = hM ? tNow / (hM * hM) : null, gp = goalProjection();
   h += goalCardHTML();
   h += `<div class="stats"><div class="stat"><div class="l">Trend weight</div><div class="v num">${wShow(tNow)} <span class="small">${wUnit()}</span></div><div class="s">last weigh-in ${wShow(latest.kg)} on ${fmtDay(latest.d, {month:'short', day:'numeric'})}</div></div>
@@ -2137,7 +2143,7 @@ function renderWeight(){
   const ds = past.concat(future), long = ds.length > 120;
   const toU = kg => r1(metric() ? kg : kg * KG_LB), lineTo = (rate, until) => ds.map(d => { if (!until || d < todayISO() || d > until) return d === todayISO() && until ? toU(tNow) : null; return toU(tNow + rate / 7 * daysBetween(todayISO(), d)); });
   const series = [{name:'Weigh-in', color:'var(--blue)', type:'line', dots: !long, vals: ds.map(d => { const x = M.weights.find(z => z.d === d); return x ? toU(x.kg) : null; })}, {name:'Trend', color:'var(--accent)', type:'line', vals: trendSeries(past).concat(future.map(() => null))}];
-  if (end && gp.planned) series.push({name:'Planned rate', color:'var(--pro)', type:'line', dash:true, vals: lineTo(goalRateKg(), gp.planned)});
+  if (end && gp.planned) series.push({name:'Planned rate', color:'var(--pro)', type:'line', dash:true, vals: lineTo(plannedRateKg(), gp.planned)});
   if (end && gp.atPace) series.push({name:'Current pace', color:'var(--fat)', type:'line', dash:true, vals: lineTo(gp.pace, gp.atPace)});
   h += `<div class="panel">${gp && (gp.planned || gp.atPace) ? `<div class="seg" id="wProj" style="margin-bottom:8px"><button data-p="0" class="${wShowProj ? '' : 'on'}">History</button><button data-p="1" class="${wShowProj ? 'on' : ''}">With projection to goal</button></div>` : ''}
     ${chartHTML({id:'wC', title:'Weight', labels: ds.map(d => fmtDay(d, long ? {month:'short'} : {month:'numeric', day:'numeric'})), tipLabels: ds.map(d => fmtDay(d) + (d > todayISO() ? ' (projected)' : '')), unit: wUnit(), target: goal ? toU(goal) : null, targetLabel:'Goal', series, h:230})}</div>`;
@@ -2213,7 +2219,7 @@ function renderTargets(){
     ${g !== 'maintain' ? `<label class="f">How fast</label><div class="seg" id="tRate">${rates.map(r => `<button data-r="${r}" class="${r === near ? 'on' : ''}">${rateName(r)}${kg ? ` <span class="faint">(${r1(r / kg * 100)}%)</span>` : ''}</button>`).join('')}</div>
       <p class="tiny muted" style="margin:4px 0 0">${g === 'lose' ? 'About 0.5–1% of body weight a week keeps the most muscle. That\'s a daily deficit of about ' : 'Lean gains are slow: a small surplus of about '}${r0(Math.abs(goalRateKg()) * KCAL_PER_KG / 7).toLocaleString()} kcal.</p>` : ''}
     <label class="f" for="tGW">Goal weight (${wUnit()})${g === 'maintain' ? ' (optional)' : ''}</label><input type="number" inputmode="decimal" step="any" id="tGW" value="${s.goalWeightKg ? wShow(s.goalWeightKg).replace(/,/g, '') : ''}" style="max-width:200px">
-    ${gp && !gp.reached && (gp.planned || gp.atPace) ? `<div class="note" style="margin-top:10px">🎯 <b>${wShow(gp.goal)} ${wUnit()}</b>${gp.planned ? ` by about <b>${fmtGoalDate(gp.planned)}</b> at ${rateName(Math.abs(goalRateKg()))}` : ''}${gp.atPace ? `${gp.planned ? '; ' : ' '}<b>${fmtGoalDate(gp.atPace)}</b> at your actual pace` : ''}. <button class="linkish" id="tSeeW">See the projection</button></div>` : gp && gp.reached ? `<div class="note" style="margin-top:10px">🎯 You're at your goal weight.</div>` : ''}
+    ${gp && !gp.reached && (gp.planned || gp.atPace) ? `<div class="note" style="margin-top:10px">🎯 <b>${wShow(gp.goal)} ${wUnit()}</b>${gp.planned ? ` by about <b>${fmtGoalDate(gp.planned)}</b> at ${rateName(Math.abs(plannedRateKg()))}${s.calMode === 'manual' ? ' (from your calories)' : ''}` : ''}${gp.atPace ? `${gp.planned ? '; ' : ' '}<b>${fmtGoalDate(gp.atPace)}</b> at your actual pace` : ''}. <button class="linkish" id="tSeeW">See the projection</button></div>` : gp && gp.reached ? `<div class="note" style="margin-top:10px">🎯 You're at your goal weight.</div>` : ''}
   </div>
   <div class="panel"><b>Calories</b>
     <div class="stats" style="margin-top:8px"><div class="stat"><div class="l">At rest</div><div class="v num">${r0(bmr()).toLocaleString()}</div><div class="s">${bmrFormula()}</div></div><div class="stat"><div class="l">Maintenance</div><div class="v num">${r0(m.kcal).toLocaleString()}</div><div class="s">${srcTxt}</div></div><div class="stat"><div class="l">Daily target</div><div class="v num" style="color:var(--accent2)">${ct.toLocaleString()}</div><div class="s">${s.calMode === 'manual' ? 'set by you' : g === 'maintain' ? 'maintenance' : (g === 'lose' ? '−' : '+') + r0(Math.abs(ct - m.kcal)).toLocaleString() + ' a day'}</div></div></div>
@@ -2315,7 +2321,7 @@ $('#settingsBtn').onclick = () => {
     <p class="small muted" style="margin-top:0">Barcodes and online search use <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (no key) and <a href="https://fdc.nal.usda.gov" target="_blank" rel="noopener">USDA FoodData Central</a>. USDA works without a key for a few searches an hour; a free key from <a href="https://fdc.nal.usda.gov/api-key-signup" target="_blank" rel="noopener">api.data.gov</a> removes the limit.</p>
     <label class="f" for="stUsda">USDA API key (optional)</label><input type="text" id="stUsda" value="${esc(s.usdaKey)}" placeholder="DEMO_KEY is used if empty" autocomplete="off">
     <h3>Import</h3>
-    <p class="small muted" style="margin-top:0">Coming from Cronometer? In Cronometer go to <b>Settings → Account → Export Data</b> and export <b>Food &amp; Recipe Entries</b>, <b>Exercises</b>, <b>Biometrics</b> and <b>Notes</b>. Choose all the .csv files here at once. Days already in this tracker get the imported foods added.</p>
+    <p class="small muted" style="margin-top:0">Coming from Cronometer? In Cronometer go to <b>Settings → Account → Export Data</b> and export <b>Daily Nutrition</b>, <b>Servings</b> (food &amp; recipe entries), <b>Exercises</b>, <b>Biometrics</b> and <b>Notes</b>. Choose all the .csv files here at once. Days already in this tracker get the imported foods added.</p>
     <div class="row"><button class="btn" id="stImp">Import backup or Cronometer files</button></div><div class="small muted" id="stImpMsg" style="margin-top:6px"></div>
     <h3>Backup</h3>
     <p class="small" style="margin-top:0">${PV ? '<span class="schip c-ok">Saved to your server</span> Your diary is kept on your PageVault server. A backup is still handy to move it somewhere else.' : `<span class="schip c-info">Saved on this device only</span> ${M.lastBackup ? 'Last backup ' + agoTxt(M.lastBackup) + '.' : 'Never backed up.'} You'll get a reminder after 7 days without one.`}</p>
@@ -2377,48 +2383,76 @@ function parseCSV(text){
 // Cronometer column names → our nutrients
 const CRONO = [[/^energy/,'kcal'],[/^alcohol/,'alcohol'],[/^caffeine/,'caffeine'],[/^water/,'water'],[/^b1\b|thiamin/,'thiamin'],[/^b2\b|riboflavin/,'riboflavin'],[/^b3\b|niacin/,'niacin'],[/^b5\b|pantothenic/,'pantothenic'],[/^b6\b|pyridoxine/,'vitB6'],[/^b12\b|cobalamin/,'vitB12'],[/^folate/,'folate'],[/^vitamin a/,'vitA'],[/^vitamin c/,'vitC'],[/^vitamin d/,'vitD'],[/^vitamin e/,'vitE'],[/^vitamin k/,'vitK'],[/^choline/,'choline'],[/^calcium/,'calcium'],[/^copper/,'copper'],[/^iron/,'iron'],[/^magnesium/,'magnesium'],[/^manganese/,'manganese'],[/^phosphorus/,'phosphorus'],[/^potassium/,'potassium'],[/^selenium/,'selenium'],[/^sodium/,'sodium'],[/^zinc/,'zinc'],[/^net carbs/,null],[/^carbs/,'carbs'],[/^fiber/,'fiber'],[/^added sugars/,'addedSugar'],[/^sugars/,'sugar'],[/^fat\b/,'fat'],[/^cholesterol/,'cholesterol'],[/^monounsaturated/,'monoFat'],[/^polyunsaturated/,'polyFat'],[/^saturated/,'satFat'],[/^trans/,'transFat'],[/^omega-3/,'omega3'],[/^protein/,'protein']];
 async function importCronometer(files){
-  let foods = 0, entries = 0, ex = 0, bio = 0, notes = 0;
+  let foods = 0, entries = 0, ex = 0, bio = 0, notes = 0, waterDays = 0;
   const meals = S().meals.map(m => m.toLowerCase());
-  for (const file of files) {
-    const rows = parseCSV(await file.text()); if (rows.length < 2) continue;
-    const H = rows[0].map(h => h.trim()), hl = H.map(h => h.toLowerCase()), col = n => hl.indexOf(n);
-    const iDay = col('day') >= 0 ? col('day') : col('date');
+  const mealOf = g => { g = (g || '').trim().toLowerCase(); const m = meals.indexOf(g); return m >= 0 ? m : meals.length - 1; };
+  const nutMap = hl => { const map = []; hl.forEach((h, i) => { for (const [re, id] of CRONO) if (re.test(h)) { if (id) map.push([i, id, /\(iu\)/.test(h)]); break; } }); return map; };
+  const readN = (r, map) => { const n = {}; for (const [i, id, iu] of map) { const v = num(r[i]); if (v != null) n[id] = iu && id === 'vitD' ? v / 40 : v; } return n; };
+  const okDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
+  const tables = [], waterIn = {};   // water per day; importing the same files again doesn't add it twice
+  for (const file of files) { const rows = parseCSV(await file.text()); if (rows.length >= 2) { const H = rows[0].map(h => h.trim().toLowerCase()); tables.push({H, rows: rows.slice(1), col: n => H.indexOf(n)}); } }
+  const servingsT = tables.find(t => t.col('food name') >= 0), summaryT = tables.find(t => t.col('food name') < 0 && t.col('group') >= 0 && t.H.some(h => /^energy/.test(h)));
+  // water logged as food in Cronometer goes on the water tracker instead
+  const waterOf = (name, amt) => { if (!/^water$/i.test(name.trim())) return null; const m = String(amt).match(/([\d.]+)\s*(fl oz|ml|l|cups?)\b/i); if (!m) return null; const v = +m[1], u = m[2].toLowerCase(); return u === 'fl oz' ? v * 29.5735 : u === 'ml' ? v : u === 'l' ? v * 1000 : v * 236.6; };
+  if (servingsT && servingsT.H.some(h => /^energy/.test(h))) {
+    // the full export: nutrients for each food
+    const t = servingsT, iDay = t.col('day') >= 0 ? t.col('day') : t.col('date'), iName = t.col('food name'), iAmt = t.col('amount'), iGrp = t.col('group'), iTime = t.col('time'), map = nutMap(t.H);
+    for (const r of t.rows) {
+      const d = (r[iDay] || '').trim(); if (!okDay(d)) continue;
+      const name = (r[iName] || 'Food').trim(), amt = (r[iAmt] || '1 serving').trim(), wml = waterOf(name, amt);
+      if (wml) { waterIn[d] = (waterIn[d] || 0) + wml; waterDays++; continue; }
+      const n = readN(r, map), key = 'crono:' + name + '|' + amt + '|' + r0(n.kcal);
+      let f = Object.values(FOODS).find(x => x.srcId === key);
+      if (!f) { f = saveFood({name, src:'cronometer', srcId: key, base:'serving', n, units:[{l: amt, f:1}], du: amt}); foods++; }
+      const m = mealOf(r[iGrp]), tm = (r[iTime] || '').trim().slice(0, 5), dd = day(d);
+      if (!dd.e.some(e => e.f === f.id && e.m === m && e.t === tm)) { dd.e.push({id: uid(), f: f.id, q:1, u: amt, m, t: /^\d\d:\d\d$/.test(tm) ? tm : ''}); entries++; touchDay(d); }
+    }
+  } else if (summaryT) {
+    /* The basic export lists foods without nutrients, so each meal comes in as one entry with the meal's exact
+       totals from the daily summary, named after the foods in it. */
+    const names = {}, t = summaryT;
+    if (servingsT) { const s = servingsT, iDay = s.col('day') >= 0 ? s.col('day') : s.col('date'), iName = s.col('food name'), iAmt = s.col('amount'), iGrp = s.col('group');
+      for (const r of s.rows) { const d = (r[iDay] || '').trim(); if (!okDay(d)) continue; const name = (r[iName] || '').trim(), amt = (r[iAmt] || '').trim(), wml = waterOf(name, amt);
+        if (wml) { waterIn[d] = (waterIn[d] || 0) + wml; waterDays++; continue; }
+        (names[d + '|' + (r[iGrp] || '').trim().toLowerCase()] ||= []).push(`${name.split(', ').slice(0, 2).join(', ')} (${amt.replace(/\.00\b/, '')})`); } }
+    const iDay = t.col('date') >= 0 ? t.col('date') : t.col('day'), iGrp = t.col('group'), map = nutMap(t.H);
+    for (const r of t.rows) {
+      const d = (r[iDay] || '').trim(), g = (r[iGrp] || '').trim(); if (!okDay(d) || /^total$/i.test(g)) continue;
+      const n = readN(r, map), list = names[d + '|' + g.toLowerCase()] || []; if (!n.kcal && !list.length) continue;
+      delete n.water;
+      const key = 'crono-meal:' + d + '|' + g.toLowerCase(), m = mealOf(g), label = meals[m] === g.toLowerCase() ? g : S().meals[m];
+      let f = Object.values(FOODS).find(x => x.srcId === key);
+      if (f) Object.assign(f, {n}); else { f = saveFood({name: list.join(', ') || `${label} (Cronometer)`, brand: `${label} from Cronometer`, src:'cronometer', srcId: key, base:'serving', n, units:[{l:'meal', f:1}], du:'meal', hidden:true}); foods++; }
+      const dd = day(d); if (!dd.e.some(e => e.f === f.id)) { dd.e.push({id: uid(), f: f.id, q:1, u:'meal', m, t:''}); entries++; } touchDay(d);
+    }
+  }
+  for (const d in waterIn) { const dd = day(d); if (waterIn[d] > (dd.w || 0)) { dd.w = Math.round(waterIn[d]); touchDay(d); } }
+  for (const t of tables) {
+    const iDay = t.col('day') >= 0 ? t.col('day') : t.col('date');
     if (iDay < 0) continue;
-    if (col('food name') >= 0) {
-      const iName = col('food name'), iAmt = col('amount'), iGrp = col('group'), iTime = col('time'), map = [];
-      hl.forEach((h, i) => { for (const [re, id] of CRONO) if (re.test(h)) { if (id) map.push([i, id, /\(iu\)/.test(h)]); break; } });
-      for (const r of rows.slice(1)) {
-        const d = (r[iDay] || '').trim(); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
-        const n = {}; for (const [i, id, iu] of map) { const v = num(r[i]); if (v != null) n[id] = iu && id === 'vitD' ? v / 40 : v; }
-        const name = (r[iName] || 'Food').trim(), amt = (r[iAmt] || '1 serving').trim();
-        const key = 'crono:' + name + '|' + amt + '|' + r0(n.kcal);
-        let f = Object.values(FOODS).find(x => x.srcId === key);
-        if (!f) { f = saveFood({name, src:'cronometer', srcId: key, base:'serving', n, units:[{l: amt, f:1}], du: amt}); foods++; }
-        const g = (r[iGrp] || '').trim().toLowerCase(); let m = meals.indexOf(g); if (m < 0) m = g.startsWith('snack') ? meals.length - 1 : 0;
-        const t = (r[iTime] || '').trim().slice(0, 5);
-        const dd = day(d); if (!dd.e.some(e => e.f === f.id && e.m === m && e.t === t)) { dd.e.push({id: uid(), f: f.id, q:1, u: amt, m, t: /^\d\d:\d\d$/.test(t) ? t : ''}); entries++; touchDay(d); }
-      }
-    } else if (col('exercise') >= 0) {
-      const iN = col('exercise'), iMin = col('minutes'), iK = hl.findIndex(h => /calories/.test(h));
-      for (const r of rows.slice(1)) { const d = (r[iDay] || '').trim(); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue; const k = Math.abs(num(r[iK]) || 0); if (!k) continue;
-        const dd = day(d), name = (r[iN] || 'Exercise').trim(); if (dd.x.some(x => x.name === name && r0(x.kcal) === r0(k))) continue; dd.x.push({id: uid(), name, min: num(r[iMin]), kcal: k}); ex++; touchDay(d); }
-    } else if (col('metric') >= 0) {
-      const iM = col('metric'), iU = col('unit'), iA = col('amount');
-      for (const r of rows.slice(1)) { const d = (r[iDay] || '').trim(), m = (r[iM] || '').toLowerCase(), u = (r[iU] || '').toLowerCase(), a = num(r[iA]); if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || a == null) continue;
+    if (t.col('exercise') >= 0) {
+      const iN = t.col('exercise'), iMin = t.col('minutes'), iK = t.H.findIndex(h => /calories/.test(h));
+      for (const r of t.rows) { const d = (r[iDay] || '').trim(); if (!okDay(d)) continue; const k = Math.abs(num(r[iK]) || 0); if (!k) continue;
+        let name = (r[iN] || 'Exercise').trim().replace(/ \(Apple Health\)$/, ''); if (/^active energy/i.test(name)) name = 'Apple Health active energy';
+        const dd = day(d); if (dd.x.some(x => x.name === name && r0(x.kcal) === r0(k))) continue;
+        dd.x.push({id: uid(), name, act: /^walk/i.test(name) ? 'walk' : /^run/i.test(name) ? 'run' : 'other', min: num(r[iMin]) != null ? r0(num(r[iMin])) : null, method:'manual', kcal: r0(k), lifts:[]}); ex++; touchDay(d); }
+    } else if (t.col('metric') >= 0) {
+      const iM = t.col('metric'), iU = t.col('unit'), iA = t.col('amount');
+      for (const r of t.rows) { const d = (r[iDay] || '').trim(), m = (r[iM] || '').toLowerCase(), u = (r[iU] || '').toLowerCase(), a = num(r[iA]); if (!okDay(d) || a == null) continue;
         let w = M.weights.find(x => x.d === d);
-        if (m === 'weight') { const kg = /lb/.test(u) ? a / KG_LB : a; if (w) w.kg = kg; else M.weights.push(w = {d, kg}); bio++; }
+        if (/^weight/.test(m)) { const kg = /lb/.test(u) ? a / KG_LB : a; if (w) w.kg = kg; else M.weights.push(w = {d, kg}); bio++; }
         else if (/body fat/.test(m) && w) w.bf = a;
         else if (/waist/.test(m) && w) w.waist = /in/.test(u) ? a * 2.54 : a;
       }
       save('main');
-    } else if (col('note') >= 0) {
-      const iN = col('note');
-      for (const r of rows.slice(1)) { const d = (r[iDay] || '').trim(), t = (r[iN] || '').trim(); if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !t) continue; const dd = day(d); if (!(dd.note || '').includes(t)) { dd.note = dd.note ? dd.note + '\n' + t : t; notes++; touchDay(d); } }
+    } else if (t.col('note') >= 0) {
+      const iN = t.col('note');
+      for (const r of t.rows) { const d = (r[iDay] || '').trim(), x = (r[iN] || '').trim(); if (!okDay(d) || !x) continue; const dd = day(d); if (!(dd.note || '').includes(x)) { dd.note = dd.note ? dd.note + '\n' + x : x; notes++; touchDay(d); } }
     }
   }
-  if (!foods && !entries && !ex && !bio && !notes) throw new Error("Didn't find Cronometer data in those files.");
+  if (!foods && !entries && !ex && !bio && !notes && !waterDays) throw new Error("Didn't find Cronometer data in those files.");
   flushSave();
-  return `Imported ${entries} food entr${entries === 1 ? 'y' : 'ies'} (${foods} foods), ${ex} exercise${ex === 1 ? '' : 's'}, ${bio} weigh-in${bio === 1 ? '' : 's'} and ${notes} note${notes === 1 ? '' : 's'}.`;
+  return `Imported ${entries} food entr${entries === 1 ? 'y' : 'ies'} (${foods} foods), ${waterDays} water${waterDays === 1 ? '' : 's'}, ${ex} exercise${ex === 1 ? '' : 's'}, ${bio} weigh-in${bio === 1 ? '' : 's'} and ${notes} note${notes === 1 ? '' : 's'}.`;
 }
 
 // ---------- appearance ----------
