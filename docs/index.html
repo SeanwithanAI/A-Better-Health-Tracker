@@ -19,6 +19,7 @@
   --shadow:0 10px 30px rgba(20,30,26,.14);
   --hdr:rgba(243,245,244,.92);--shead:rgba(255,255,255,.97);--text2:#38423e;--ontint:#064e3b;--tint:rgba(5,150,105,.12);
   --track:#e6ebe9;--gridline:rgba(20,30,26,.08);--toast:#1f2a26;--toastink:#f3f5f4;
+  --st-y:#eab308;--st-o:#f97316;--st-r:#dc2626;--st-y-ink:#854d0e;--st-o-ink:#9a3412;--st-r-ink:#b91c1c;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -28,6 +29,7 @@
   --shadow:0 10px 30px rgba(0,0,0,.35);
   --hdr:rgba(15,17,23,.92);--shead:rgba(23,26,33,.97);--text2:#cfd3dc;--ontint:#fff;--tint:rgba(16,185,129,.22);
   --track:#262b36;--gridline:rgba(255,255,255,.07);--toast:#262b3a;--toastink:#e7e9ee;
+  --st-y:#facc15;--st-o:#fb923c;--st-r:#f87171;--st-y-ink:#fde047;--st-o-ink:#fdba74;--st-r-ink:#fca5a5;
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
@@ -37,6 +39,7 @@
   --shadow:0 10px 30px rgba(0,0,0,.35);
   --hdr:rgba(15,17,23,.92);--shead:rgba(23,26,33,.97);--text2:#cfd3dc;--ontint:#fff;--tint:rgba(16,185,129,.22);
   --track:#262b36;--gridline:rgba(255,255,255,.07);--toast:#262b3a;--toastink:#e7e9ee;
+  --st-y:#facc15;--st-o:#fb923c;--st-r:#f87171;--st-y-ink:#fde047;--st-o-ink:#fdba74;--st-r-ink:#fca5a5;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -156,13 +159,29 @@ label.ck input{width:18px;height:18px;accent-color:var(--accent)}
 .waterbox .cup i{position:absolute;left:0;right:0;bottom:0;background:var(--water)}
 .ntgroup{margin-top:10px}
 .ntgroup>.gh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin:8px 0 4px;cursor:pointer;background:none;border:0;padding:4px 0;width:100%;text-align:left}
-.nrow{display:grid;grid-template-columns:minmax(90px,1.1fr) 1.6fr 64px;gap:10px;align-items:center;padding:5px 0;font-size:13px;cursor:pointer}
-.nrow .nn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nrow .nv{color:var(--muted);font-size:12px;white-space:nowrap}
-.nrow .pc{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-.nrow .track{height:10px;margin:0}
-.nrow .track i{background:var(--c)}
-@media(max-width:480px){.nrow{grid-template-columns:96px 1fr 52px;gap:8px}}
+.ngrid{display:grid;grid-template-columns:1fr;gap:2px 22px}
+@media(min-width:700px){.ngrid{grid-template-columns:1fr 1fr}}
+.nrow{padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.nrow:hover{background:var(--panel2)}
+.ntop{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
+.nrow .nn{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nrow .nv{font-size:13px;color:var(--muted);white-space:nowrap}
+.nrow .nv b{color:var(--text);font-size:14px}
+.nrow .track{height:8px;margin:0}
+.track s{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--panel);opacity:.9;z-index:1}
+.track i{position:relative}
+.nnote{font-size:12px;font-weight:700;margin-top:4px}
+.pbadge{display:inline-block;min-width:44px;text-align:center;font-size:12px;font-weight:800;padding:1px 7px;border-radius:999px;background:var(--panel2);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gh .pbadge{min-width:0;margin-left:6px;font-size:11px}
+.pbadge.l-y{background:rgba(234,179,8,.18);color:var(--st-y-ink)}
+.pbadge.l-o{background:rgba(249,115,22,.18);color:var(--st-o-ink)}
+.pbadge.l-r{background:rgba(220,38,38,.16);color:var(--st-r-ink)}
+.pbadge.l-g{background:rgba(16,185,129,.16);color:var(--accent2)}
+.wlegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin:8px 0 2px}
+.wlegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.stopnote{margin-top:10px;padding:8px 10px;border-radius:10px;font-weight:700;font-size:13.5px}
+.stopnote.l-r{background:rgba(220,38,38,.12);color:var(--st-r-ink)}
+.stopnote.l-o{background:rgba(249,115,22,.14);color:var(--st-o-ink)}
 .fab{position:fixed;right:max(18px, env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:30;width:60px;height:60px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:32px;line-height:1;box-shadow:0 8px 22px rgba(5,150,105,.45);display:grid;place-items:center}
 
 @media(min-width:960px){.dgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:start}}
@@ -250,7 +269,7 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
 <body>
 <div id="nojs">
   <h2>A Better Food Tracker</h2>
-  <p class="muted">by SeanwithanAI · 2026-11-30 mk3</p>
+  <p class="muted">by SeanwithanAI · 2026-11-30 mk4</p>
   <p style="margin:8px 0 0">This preview can’t run the app. Previews like the iPhone Files app show web pages without running them, so it stays blank here. To use it:</p>
   <p style="margin:8px 0 0"><b>Easiest, on any device:</b> use it online at <a href="https://seanwithanai.github.io/A-Better-Food-Tracker/">seanwithanai.github.io/A-Better-Food-Tracker</a>. Nothing to install, and your data stays in your browser on your device.</p>
   <p style="margin:8px 0 0"><b>On a computer:</b> double-click the file, or drag it onto Chrome, Edge, Firefox or Safari.</p>
@@ -674,7 +693,7 @@ document.getElementById('nojs').remove();
 document.getElementById('hdr').classList.remove('hidden');
 document.getElementById('main').classList.remove('hidden');
 
-const APP_NAME = 'A Better Food Tracker', APP_VERSION = '2026-11-30 mk3', APP_BY = 'SeanwithanAI';   // bump the version with every update
+const APP_NAME = 'A Better Food Tracker', APP_VERSION = '2026-11-30 mk4', APP_BY = 'SeanwithanAI';   // bump the version with every update
 // version = the date of the update; a second update that day is "mk1", then "mk2"…
 const FILE_BASE = APP_NAME.replace(/ /g, '-');   // A-Better-Food-Tracker
 const K_MAIN = 'abft-main-v1', K_FOODS = 'abft-foods-v1', K_DAYS = 'abft-days-';   // days are kept one key per year
@@ -803,7 +822,7 @@ function rdi(id, sex, age){
 function blankSettings(){
   return {theme:'auto', units:'us', sex:'male', age:30, heightCm:175, activity:1.375, goal:null, goalRate:-0.45, goalWeightKg:null, goalStartKg:null, adaptive:true, macroPlan:null,
     calMode:'auto', calories:2000, protein:null, fat:null, carbs:null, fiber:null, macroMode:'g', pctP:30, pctC:40, pctF:30,
-    exerciseBudget:true, waterTarget:2366, waterStep:236.6, meals:['Breakfast','Lunch','Dinner','Snacks'],
+    warnMode:'limits', warnAt:[50, 75, 100], exerciseBudget:true, waterTarget:2366, waterStep:236.6, meals:['Breakfast','Lunch','Dinner','Snacks'],
     overrides:{}, claudeKey:'', claudeModel:'claude-sonnet-5-5', usdaKey:'', ntOpen:{General:false, Carbohydrates:true, Lipids:true, Protein:true, Vitamins:true, Minerals:true}};
 }
 let M = {v:1, settings:blankSettings(), weights:[], lastBackup:null, backupSnooze:null, onboarded:false};   // main: settings and body
@@ -1198,23 +1217,50 @@ function ringSVG(t, B){
   }
   return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--track)" stroke-width="10"/>${arcs}</svg>`;
 }
-function bar(label, val, tg, unit, color, opt = {}){
-  const goal = tg && (tg.min || tg.max), pct = goal ? val / goal * 100 : 0, over = tg && tg.max && val > tg.max;
-  return `<div class="mbar"><div class="t"><span>${label}</span><span class="num"><b>${fmtN(val)}</b>${goal ? ' / ' + fmtN(goal) : ''} ${unit}${opt.sub ? ` <span class="muted small">${opt.sub}</span>` : ''}</span></div>
-    <div class="track ${over ? 'over' : ''}"><i style="width:${Math.min(100, pct)}%;--c:${color}"></i></div></div>`;
+/* Warning colors. Things to stay under (calories, carbs, fat and every limit) turn yellow at 50%, orange at 75%
+   and red at 100% (the thresholds can be changed in Settings). Things to reach (protein, fiber, vitamins…) turn
+   green when you reach them, unless "All nutrients" is chosen. Every color also comes with words, not color alone. */
+const STOP_IDS = ['kcal', 'carbs', 'fat'];
+const ST_COLOR = {y:'var(--st-y)', o:'var(--st-o)', r:'var(--st-r)', g:'var(--good)'};
+function nutStatus(id, v, t, avg){
+  const s = S(), mode = s.warnMode || 'limits', at = s.warnAt || [50, 75, 100], unit = id === 'kcal' ? 'kcal' : (NUT[id] || {unit:'g'}).unit;
+  t = t || {}; const stop = t.max != null || STOP_IDS.includes(id), goal = stop ? (t.max ?? t.min) : (t.min ?? t.max);
+  if (!goal) return {pct:null, lvl:'', note:'', stop};
+  const pct = v / goal * 100, warn = mode === 'all' || (mode === 'limits' && stop);
+  let lvl = '';
+  if (warn) lvl = pct >= at[2] ? 'r' : pct >= at[1] ? 'o' : pct >= at[0] ? 'y' : '';
+  else if (!stop && pct >= 100) lvl = 'g';
+  else if (t.max != null && v > t.max) lvl = 'r';
+  if (!stop && warn && pct >= 100) lvl = 'g';   // reaching protein or a vitamin is never a "stop"
+  const left = goal - v, amt = x => fmtN(Math.abs(x), unit), word = t.max != null ? 'limit' : 'target';
+  let note = '';
+  if (stop) {
+    if (lvl === 'r') note = v > goal * 1.005 ? `Over by ${amt(left)}${avg ? ' on average' : ' · stop for today'}` : `At your ${word}${avg ? '' : ' · stop for today'}`;
+    else if (lvl === 'o') note = `${amt(left)} left · almost at your ${word}`;
+    else if (lvl === 'y') note = `${amt(left)} left · halfway`;
+  } else if (lvl === 'g') note = avg ? 'Reached on average' : 'Reached ✓';
+  else if (lvl) note = `${amt(left)} to go`;
+  return {pct, goal, lvl, note, stop, color: ST_COLOR[lvl]};
 }
+const stBadge = st => st.pct == null ? '' : `<span class="pbadge ${st.lvl ? 'l-' + st.lvl : ''}">${st.lvl === 'r' ? '⛔ ' : st.lvl === 'o' ? '⚠ ' : st.lvl === 'g' ? '✓ ' : ''}${r0(st.pct)}%</span>`;
+function bar(id, label, val, tg, unit, color, opt = {}){
+  const st = nutStatus(id, val, tg), goal = st.goal, c = st.color || color;
+  return `<div class="mbar"><div class="t"><span>${label}</span><span class="num"><b>${fmtN(val)}</b>${goal ? ' / ' + fmtN(goal) : ''} ${unit}${opt.sub ? ` <span class="muted small">${opt.sub}</span>` : ''}</span></div>
+    <div class="track">${st.stop && (S().warnMode || 'limits') !== 'off' ? ticks() : ''}<i style="width:${Math.min(100, st.pct || 0)}%;--c:${c}"></i></div>${st.note ? `<div class="nnote" style="color:${c}">${esc(st.note)}</div>` : ''}</div>`;
+}
+const ticks = () => (S().warnAt || [50, 75, 100]).slice(0, 2).map(p => `<s style="left:${Math.min(99, p)}%"></s>`).join('');
 function renderDiary(){
   const d = curDate, dd = DAYS[d] || {e:[], x:[], w:0, note:''}, t = dayTotals(d), B = budget(d), tg = targets(B), bu = burned(d);
   const isToday = d === todayISO(), rel = isToday ? 'Today' : d === addDays(todayISO(), -1) ? 'Yesterday' : d === addDays(todayISO(), 1) ? 'Tomorrow' : fmtDay(d, {weekday:'long'});
-  const left = B - (t.kcal || 0), net = (t.carbs || 0) - (t.fiber || 0);
+  const left = B - (t.kcal || 0), net = (t.carbs || 0) - (t.fiber || 0), kst = nutStatus('kcal', t.kcal || 0, {min: B});
   let h = `<div class="datebar"><button class="iconbtn" id="dPrev" aria-label="Previous day">‹</button>
     <label class="d" style="position:relative;cursor:pointer">${rel}<small>${fmtDay(d, {weekday:'short', month:'long', day:'numeric', year:'numeric'})}${dd.done ? ' · ✓ complete' : ''}</small>
     <input type="date" id="dPick" value="${d}" style="position:absolute;inset:0;opacity:0;width:100%;cursor:pointer" aria-label="Pick a day"></label>
     <button class="iconbtn" id="dNext" aria-label="Next day">›</button>${isToday ? '' : '<button class="btn sm" id="dToday">Today</button>'}</div>`;
   if (!M.onboarded) h += `<div class="note" style="margin-bottom:12px"><b>Welcome!</b> Set your targets first so the numbers mean something: age, height, weight and goal. <button class="btn sm pri" id="goSetup" style="margin-left:6px">Set my targets</button> <button class="linkish small" id="skipSetup">Later</button></div>`;
-  h += `<div class="panel"><div class="sumgrid"><div class="ring">${ringSVG(t, B)}<div class="c"><b class="num">${r0(t.kcal).toLocaleString()}</b><span>of ${r0(B).toLocaleString()} kcal</span><span style="color:${left < 0 ? 'var(--bad)' : 'var(--good)'};font-weight:700">${left < 0 ? r0(-left).toLocaleString() + ' over' : r0(left).toLocaleString() + ' left'}</span></div></div>
-    <div>${bar('Protein', t.protein || 0, tg.protein, 'g', 'var(--pro)')}${bar('Carbs', t.carbs || 0, tg.carbs, 'g', 'var(--carb)', {sub: 'net ' + r0(net)})}${bar('Fat', t.fat || 0, tg.fat, 'g', 'var(--fat)')}${bar('Fiber', t.fiber || 0, tg.fiber, 'g', 'var(--accent)')}</div></div>
-    <div class="energyline"><span>Target <b>${calTarget().toLocaleString()}</b></span>${bu ? `<span>Exercise <b>${r0(bu)}</b>${S().exerciseBudget ? '' : ' (not added)'}</span>` : ''}<span>Eaten <b>${r0(t.kcal).toLocaleString()}</b></span>${t.alcohol ? `<span>Alcohol <b>${r1(t.alcohol)} g</b></span>` : ''}<span>Split ${macroSplit(t)}</span>${goalChip()}</div></div>`;
+  h += `<div class="panel"><div class="sumgrid"><div class="ring">${ringSVG(t, B)}<div class="c"><b class="num">${r0(t.kcal).toLocaleString()}</b><span>of ${r0(B).toLocaleString()} kcal</span><span style="color:${kst.color || 'var(--good)'};font-weight:700">${left < 0 ? r0(-left).toLocaleString() + ' over' : r0(left).toLocaleString() + ' left'}</span></div></div>
+    <div>${bar('protein', 'Protein', t.protein || 0, tg.protein, 'g', 'var(--pro)')}${bar('carbs', 'Carbs', t.carbs || 0, tg.carbs, 'g', 'var(--carb)', {sub: 'net ' + r0(net)})}${bar('fat', 'Fat', t.fat || 0, tg.fat, 'g', 'var(--fat)')}${bar('fiber', 'Fiber', t.fiber || 0, tg.fiber, 'g', 'var(--accent)')}</div></div>
+    ${kst.lvl === 'r' || kst.lvl === 'o' ? `<div class="stopnote l-${kst.lvl}">${kst.lvl === 'r' ? '⛔' : '⚠'} ${esc(kst.note)}</div>` : ''}<div class="energyline"><span>Target <b>${calTarget().toLocaleString()}</b></span>${bu ? `<span>Exercise <b>${r0(bu)}</b>${S().exerciseBudget ? '' : ' (not added)'}</span>` : ''}<span>Eaten <b>${r0(t.kcal).toLocaleString()}</b></span>${t.alcohol ? `<span>Alcohol <b>${r1(t.alcohol)} g</b></span>` : ''}<span>Split ${macroSplit(t)}</span>${goalChip()}</div></div>`;
   h += `<div class="dgrid"><div class="dcol">`;
   h += `<div class="quick"><button id="qScan"><span class="e">▥</span>Scan</button><button id="qClaude"><span class="e">📷</span>Snap meal</button><button id="qWater"><span class="e">💧</span>+ Water</button><button id="qWeight"><span class="e">⚖️</span>Weight</button></div>`;
   S().meals.forEach((name, mi) => {
@@ -1267,7 +1313,7 @@ function renderDiary(){
   $('#wPlus').onclick = () => addWater(step);
   $('#wMinus').onclick = () => addWater(-step);
   $('#wSet').onclick = () => openWaterSet();
-  $$('[data-nut]').forEach(r => r.onclick = () => openNutrient(r.dataset.nut));
+  $$('[data-nut]').forEach(r => { r.onclick = () => openNutrient(r.dataset.nut); r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNutrient(r.dataset.nut); } }; });
   $$('[data-grp]').forEach(b => b.onclick = () => { const g = b.dataset.grp; S().ntOpen[g] = !S().ntOpen[g]; save('main'); renderDiary(); });
   $('#dNote').oninput = e => { day(curDate).note = e.target.value; touchDay(curDate); };
   $('#dDone').onclick = () => { const x = day(curDate); x.done = !x.done; touchDay(curDate); renderDiary(); };
@@ -1287,19 +1333,22 @@ function macroSplit(t){
 }
 function nutColor(id){ return NUT[id] && NUT[id].group === 'Vitamins' ? 'var(--accent)' : NUT[id] && NUT[id].group === 'Minerals' ? 'var(--blue)' : MACRO_COLORS[id] || 'var(--accent)'; }
 function nutrientTargetsHTML(t, tg, days = 1){
-  let h = '';
+  const mode = S().warnMode || 'limits', at = S().warnAt || [50, 75, 100];
+  let h = mode !== 'off' ? `<div class="wlegend"><span><i style="background:var(--st-y)"></i>${at[0]}%</span><span><i style="background:var(--st-o)"></i>${at[1]}%</span><span><i style="background:var(--st-r)"></i>${at[2]}%+ stop</span><span><i style="background:var(--good)"></i>reached</span><span class="faint">${mode === 'all' ? 'all nutrients' : 'calories, carbs, fat and limits'}</span></div>` : '';
   for (const g of GROUPS) {
     const open = S().ntOpen[g] !== false, ids = NUTS.filter(n => n.group === g).map(n => n.id);
     if (g === 'Carbohydrates') ids.splice(2, 0, 'netCarbs');
-    h += `<div class="ntgroup"><button class="gh" data-grp="${g}" aria-expanded="${open}"><span>${open ? '▾' : '▸'}</span>${g}</button>`;
-    if (open) for (const id of ids) {
-      const n = id === 'netCarbs' ? {name:'Net carbs', unit:'g'} : NUT[id];
-      const v = (id === 'netCarbs' ? Math.max(0, (t.carbs || 0) - (t.fiber || 0)) : (t[id] || 0)) / days, x = tg[id] || {};
-      const goal = x.min || x.max, pct = goal ? v / goal * 100 : null, over = x.max != null && v > x.max;
-      const col = over ? 'var(--bad)' : x.min == null && x.max != null ? 'var(--warn)' : nutColor(id);
-      h += `<div class="nrow" ${id !== 'netCarbs' ? `data-nut="${id}"` : ''}><div class="nn">${esc(n.name)}<div class="nv num">${fmtN(v)}${goal ? ' / ' + (x.min == null ? '≤ ' : '') + fmtN(goal) : ''} ${n.unit}</div></div>
-        <div class="track"><i style="width:${pct == null ? 0 : Math.min(100, pct)}%;--c:${col}"></i></div><div class="pc" style="${over ? 'color:var(--bad)' : ''}">${pct == null ? '' : r0(pct) + '%'}</div></div>`;
-    }
+    // a closed group still shows how many are near or over
+    const sts = ids.map(id => { const v = (id === 'netCarbs' ? Math.max(0, (t.carbs || 0) - (t.fiber || 0)) : (t[id] || 0)) / days; return {id, v, st: nutStatus(id, v, tg[id], days > 1)}; });
+    const nOver = sts.filter(x => x.st.lvl === 'r').length, nNear = sts.filter(x => x.st.lvl === 'o').length;
+    h += `<div class="ntgroup"><button class="gh" data-grp="${g}" aria-expanded="${open}"><span>${open ? '▾' : '▸'}</span>${g}${nOver ? `<span class="pbadge l-r">⛔ ${nOver} over</span>` : ''}${nNear ? `<span class="pbadge l-o">⚠ ${nNear} near</span>` : ''}</button>`;
+    if (open) { h += '<div class="ngrid">'; for (const {id, v, st} of sts) {
+      const n = id === 'netCarbs' ? {name:'Net carbs', unit:'g'} : NUT[id], x = tg[id] || {}, col = st.color || (st.stop && !MACRO_COLORS[id] ? 'var(--muted)' : nutColor(id));
+      h += `<div class="nrow ${st.lvl ? 'l-' + st.lvl : ''}" ${id !== 'netCarbs' ? `data-nut="${id}" role="button" tabindex="0"` : ''}>
+        <div class="ntop"><span class="nn">${esc(n.name)}</span><span class="nv num"><b>${fmtN(v)}</b>${st.goal ? ` / ${x.min == null || (st.stop && x.max != null) ? '≤ ' : ''}${fmtN(st.goal)}` : ''} ${n.unit}</span>${stBadge(st)}</div>
+        ${st.goal ? `<div class="track">${st.stop && mode !== 'off' ? ticks() : ''}<i style="width:${Math.min(100, st.pct)}%;--c:${col}"></i></div>` : ''}
+        ${st.note ? `<div class="nnote" style="color:${col}">${esc(st.note)}</div>` : ''}</div>`;
+    } h += '</div>'; }
     h += '</div>';
   }
   return h;
@@ -2312,6 +2361,9 @@ $('#settingsBtn').onclick = () => {
   openModal(head('Settings &amp; backup') + `<div class="sbody">
     <label class="f">Appearance</label><div class="seg" id="stTheme">${[['light','☀️ Day'],['dark','🌙 Dark'],['auto','Auto']].map(([k, n]) => `<button data-t="${k}" class="${themeChoice() === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     <label class="f">Units</label><div class="seg" id="stUnits"><button data-u="us" class="${!metric() ? 'on' : ''}">lb, fl oz, ft/in</button><button data-u="metric" class="${metric() ? 'on' : ''}">kg, ml, cm</button></div>
+    <label class="f">Warning colors on nutrient bars</label><div class="seg" id="stWarn">${[['limits','Calories, carbs, fat & limits'],['all','All nutrients'],['off','Off']].map(([k, n]) => `<button data-w="${k}" class="${(s.warnMode || 'limits') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <p class="tiny muted" style="margin:4px 0 0">Bars turn yellow, then orange, then red at 100% or more to tell you to stop for the day. With the first choice, things you want to reach (protein, fiber, vitamins) turn green when you get there instead of red.</p>
+    <div class="three"><div><label class="f" for="stW1">Yellow at %</label><input type="number" inputmode="numeric" id="stW1" value="${(s.warnAt || [50, 75, 100])[0]}"></div><div><label class="f" for="stW2">Orange at %</label><input type="number" inputmode="numeric" id="stW2" value="${(s.warnAt || [50, 75, 100])[1]}"></div><div><label class="f" for="stW3">Red at %</label><input type="number" inputmode="numeric" id="stW3" value="${(s.warnAt || [50, 75, 100])[2]}"></div></div>
     <label class="f" for="stMeals">Meals (one per line)</label><textarea id="stMeals" style="min-height:96px">${esc(s.meals.join('\n'))}</textarea>
     <h3>Claude</h3>
     <p class="small muted" style="margin-top:0">Without a key, <b>Snap meal</b> copies instructions and opens Claude; you attach the photo there and paste the reply back. With an API key from <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (billed per use, usually about a cent a photo), photos go straight to Claude and back into your diary. The key stays in this app's data${PV ? ' on your server' : ' on this device'} and is only sent to Anthropic.</p>
@@ -2335,6 +2387,9 @@ $('#settingsBtn').onclick = () => {
   </div>`);
   $('#stTheme').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; s.theme = b.dataset.t; save('main'); applyTheme(); $$('#stTheme button').forEach(x => x.classList.toggle('on', x === b)); };
   $('#stUnits').onclick = e => { const b = e.target.closest('[data-u]'); if (!b) return; s.units = b.dataset.u; save('main'); $$('#stUnits button').forEach(x => x.classList.toggle('on', x === b)); };
+  $('#stWarn').onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; s.warnMode = b.dataset.w; save('main'); $$('#stWarn button').forEach(x => x.classList.toggle('on', x === b)); };
+  const wAt = () => { const v = ['#stW1', '#stW2', '#stW3'].map((id, i) => num($(id).value) ?? [50, 75, 100][i]); if (v[0] < v[1] && v[1] <= v[2]) { s.warnAt = v; save('main'); } else toast('Yellow must be below orange, and orange at or below red'); };
+  ['#stW1', '#stW2', '#stW3'].forEach(id => $(id).onchange = wAt);
   $('#stMeals').onchange = e => { const m = e.target.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 10); if (m.length) { s.meals = m; save('main'); } };
   $('#stKey').onchange = e => { s.claudeKey = e.target.value.trim(); save('main'); toast('Saved'); };
   $('#stModel').onchange = e => { s.claudeModel = e.target.value.trim() || 'claude-sonnet-5-5'; save('main'); };
