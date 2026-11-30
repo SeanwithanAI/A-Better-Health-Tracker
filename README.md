@@ -1,1 +1,152 @@
-# A-Better-Food-Tracker
+<div align="center">
+
+<img src="docs/logo.svg" width="96" alt="A Better Food Tracker logo">
+
+# A Better Food Tracker
+
+**Nutrition, Macros, Water & Weight: a Cronometer-style food diary in one file**
+
+![Version](https://img.shields.io/badge/version-2026--11--30_mk1-059669)
+![Single file](https://img.shields.io/badge/single%20file-HTML-047857)
+![No account needed](https://img.shields.io/badge/no%20sign--up-required-334155)
+![PageVault ready](https://img.shields.io/badge/PageVault-ready-2563eb)
+![License: MIT](https://img.shields.io/badge/license-MIT-16a34a)
+
+**[▶ Open it online](https://seanwithanai.github.io/A-Better-Food-Tracker/)** · nothing to install · your data stays on your device
+
+*by SeanwithanAI*
+
+</div>
+
+![Diary: calories ring split by protein, carbs and fat, macro bars, and the day's meals](docs/screenshots/diary.png)
+
+---
+
+## Overview
+
+A Better Food Tracker is a food diary in the spirit of Cronometer: log what you eat, see calories, macros and more than 35 vitamins and minerals against your own targets, and keep an eye on water and weight. Scan a barcode, search USDA and Open Food Facts, or snap a photo of your plate and let AI work out what's on it. Pick lose, maintain or gain and your calories and macros balance themselves, with a date for when you'll reach your goal weight. It's all in one HTML file, with nothing to install and no sign-up.
+
+## Features
+
+- **Daily diary.** Breakfast, lunch, dinner and snacks (rename them or add your own), with times. A calories ring split by protein, carbs and fat, bars for each macro and fiber, calories left, and your P/C/F split.
+- **Nutrient targets, like Cronometer.** Energy, carbs (net carbs, sugars, added sugars), fats (saturated, mono, poly, trans, omega-3, cholesterol), protein, 13 vitamins and 11 minerals, each as a bar against your target. Limits (sodium, saturated fat, added sugar, caffeine, alcohol) turn red when you go over. Tap any nutrient to see which foods it came from and your best sources of it.
+- **Scan barcodes.** On phones and computers with a camera, scan live. Where the browser can't use the camera live (PageVault over plain http), take a photo of the barcode and the app reads it. Or type the number. Reads EAN-13, UPC-A, EAN-8 and UPC-E. Products come from Open Food Facts, then USDA's branded foods.
+- **Search millions of foods.** USDA FoodData Central (whole foods with every vitamin and mineral, and branded foods) and Open Food Facts (packaged foods worldwide), plus a built-in list of common basics that works offline.
+- **Snap a meal with AI.** One tap copies ready-made instructions and opens the AI chat; attach a photo of your meal (or just describe it), send, then paste the reply back. Each food comes in as its own item with grams, calories, macros and micronutrients; change the grams and the numbers follow. With an Anthropic API key in Settings it's fully automatic: take the photo and the foods land in your diary. Also reads nutrition labels for products that aren't in any database.
+- **Your own foods and recipes.** Create foods from a label (per 100 g or per serving), add portions like "1 cup" or "1 bar", favorite them, and build recipes from any foods with a number of servings. Save a whole meal as a recipe in one tap.
+- **Quick add** for when you only know the calories and macros.
+- **Copy meals and days.** Copy yesterday's breakfast, copy a meal to another day, or copy a whole day.
+- **Lose, maintain or gain: macros balance themselves.** Pick a deficit, maintenance or a surplus and how fast, and your calories and macros are worked out and kept in balance. **Balanced** adapts to the goal: in a deficit, protein goes up (2 g per kg, based on your goal weight) to keep muscle and keep you full and fat sits at 25%; at maintenance it's 1.6 g per kg and 30% fat; in a surplus, 1.8 g per kg with more carbs. Or choose **High protein**, **Lower carb**, **Keto** or **Custom** (grams or percent). A bar shows the split, with grams per pound or kilo.
+- **Accurate calorie targets.** Resting energy from Mifflin-St Jeor, or Katch-McArdle when you log your body fat %. Targets use your smoothed trend weight, not one day's scale reading. **Learns your real maintenance:** after 2 weeks of logging and weighing in, it compares what you ate with how your weight actually moved (a best-fit line through your weigh-ins) and shifts your targets toward it, ignoring days that weren't fully logged and never double-counting exercise. It warns you about rates over 1% of body weight a week, targets below safe minimums, and a goal weight on the wrong side, and suggests switching to Maintain when you get there.
+- **When you'll reach your goal.** The Weight tab shows the date you'll hit your goal weight at your planned rate and at the pace your weigh-ins actually show, how far along you are, and a chart projecting both lines to your goal. The diary shows the date too.
+- **Targets worked out for you.** Vitamin and mineral targets from the US Dietary Reference Intakes for your age and sex, each one adjustable. Choose whether exercise calories add to your budget, or set your own calorie target.
+- **Water.** One tap per glass, with a daily target.
+- **Exercise.** Pick an activity and minutes and it estimates calories from your weight, or enter your watch's number.
+- **Weight.** Log weight, body fat and waist. A smoothed trend line takes out day-to-day water swings, with your weekly change, BMI, lean mass (with body fat %), and your real maintenance calories worked out from what you ate and how your weight moved.
+- **Trends.** 7 days to a year: average calories and protein, days logged, calories against target, macros over time, weight, water, average nutrients against targets, and your most logged foods.
+- **Copy for an AI chat.** Turn a day or a range into text to paste into an AI chat for coaching or a second opinion. The app never sends it anywhere.
+- **Import from Cronometer.** Bring over your food entries, exercises, weigh-ins and notes from Cronometer's data export. See [Moving from Cronometer](#moving-from-cronometer).
+- **Notes and day complete.** A note for each day, and mark days complete.
+- **Day or Dark,** metric or US units, and made for phones first.
+- **Backup and restore,** a CSV of every food entry, and a reminder when you haven't backed up in a week (outside PageVault).
+- **Download app + data.** In **Settings**, one click downloads a .zip with this version of the app, a backup of your data, and a short note on how to restore it.
+
+## Screenshots
+
+| Nutrient targets | Trends |
+|---|---|
+| ![Nutrient targets: bars for every nutrient against your targets](docs/screenshots/nutrients.png) | ![Trends: average calories and protein, calories against target, macros over time](docs/screenshots/trends.png) |
+
+| Weight and goal date | Macros for your goal |
+|---|---|
+| ![Weight: the goal card with the dates at your planned rate and at your actual pace, trend weight and weekly change](docs/screenshots/weight.png) | ![Macros: Balanced, High protein, Lower carb, Keto or Custom, with the split in grams and percent](docs/screenshots/macros.png) |
+
+| Snap a meal with AI | Scan a barcode |
+|---|---|
+| ![The AI's estimate of a meal, each food with grams you can change](docs/screenshots/photo.png) | ![Scanning a barcode, or typing the number](docs/screenshots/scan.png) |
+
+<sub>Screenshots with sample data.</sub>
+
+## Getting started
+
+1. Open `A-Better-Food-Tracker-<date>.html` in any modern browser, open the [web link](https://seanwithanai.github.io/A-Better-Food-Tracker/), or open it from **PageVault**.
+2. Go to **Targets**, enter your age, height and weight, and pick **Lose**, **Maintain** or **Gain** and a goal weight. Your calories, macros and nutrient targets fill in, with the date you'll reach your goal.
+3. Tap **+** to add food: search, scan a barcode, or snap a photo of your meal.
+4. Weigh in on the **Weight** tab, ideally at the same time each morning.
+
+No account and no tracking. The app only goes online for the lookups you use: food search and barcodes from [USDA FoodData Central](https://fdc.nal.usda.gov) and [Open Food Facts](https://world.openfoodfacts.org), and meal photos if you add an Anthropic API key. Everything else works offline.
+
+## Logging meals from a photo
+
+**Without a key (with your free AI chat account):**
+1. Tap **Snap meal** (or the 📷 button under a meal). Add a short description if you like ("7 oz chicken, 1¼ cup rice").
+2. Tap **Copy instructions & open**. The chat opens with the instructions filled in (they're also on your clipboard).
+3. Attach a photo of your meal and send. The reply is a short block of data.
+4. Copy the whole reply, come back, and paste it in the box. Check the foods and grams, then **Add to diary**.
+
+**With an API key (automatic):** create a key at [console.anthropic.com](https://console.anthropic.com/settings/keys) and paste it in **Settings**. Then **Take a photo** puts the foods straight into your diary for review. You pay Anthropic per use (usually around a cent a photo). The key is kept in the app's data (on your device, or on your PageVault server) and is sent only to Anthropic. Some browsers block this inside PageVault; the copy & paste way always works.
+
+Photo estimates can be off by 20% or more. Weigh portions when it matters, and change the grams before adding.
+
+## Moving from Cronometer
+
+1. In Cronometer on the web, go to **Settings → Account → Export Data**.
+2. Export **Food & Recipe Entries**, and if you want them, **Exercises**, **Biometrics** and **Notes**. Pick the date range you want.
+3. In the tracker, go to **Settings → Import backup or Cronometer files** and choose all the .csv files at once.
+
+Each food entry comes over with its full nutrients, meal and time. Weights come over in your chosen units. Importing the same files again doesn't add duplicates.
+
+## Opening the file on your devices
+
+**Easiest: the web link.** Open **[seanwithanai.github.io/A-Better-Food-Tracker](https://seanwithanai.github.io/A-Better-Food-Tracker/)** on any phone, tablet or computer. It's this same app, served by GitHub, and it always has the newest version. Your data is saved in that browser on that device, just like the downloaded file. There's no account and no tracking. Live barcode scanning works here. On iPhone or iPad, open it in Safari, tap **Share** (on iOS 26 and later, tap **•••** first), then **Add to Home Screen** to keep it like an app. **Do this on iPhone and iPad:** Safari can erase a website's saved data if you go 7 days of using Safari without opening it, but it keeps the data of pages added to the Home Screen. The app reminds you once. On Android, use Chrome's **⋮ → Add to Home screen**.
+
+Prefer to keep your own copy of the file? Download `A-Better-Food-Tracker-<date>.html`: open it in the file list above, then use the **Download raw file** button (↓) at the top right of the file view.
+
+**Desktop (Windows, macOS, Linux)**
+1. Download the file and move it somewhere permanent, like Documents.
+2. Double-click it. It opens in your default browser (Chrome, Edge, Firefox, Safari and Brave all work).
+3. Always open it the same way: same file, same place, same browser. Your data is saved in that browser for that file.
+
+**iPhone and iPad**
+**Because of iOS, an HTML file saved on your iPhone or iPad can't be opened in Safari.** Use the web link above, or **PageVault**: open the app's PageVault link in Safari, tap **Share**, then **Add to Home Screen**. Your data is then saved on your server and syncs with your other devices.
+
+**Android**
+1. Download the file in Chrome.
+2. Open it from Chrome: **⋮ → Downloads** and tap the file.
+3. Turn on backups (the app reminds you every 7 days), or use the web link or **PageVault** instead.
+
+**Moving to another device:** download a backup in the app, open the app on the new device, and restore the backup there. With PageVault there's nothing to move.
+
+## Where your data is stored
+
+| Opened from… | Saved to | Badge shown under the app's name |
+|---|---|---|
+| **PageVault** | Your own server only, separately for each signed-in person. Nothing is kept in the browser. No backup reminders. | *Saved to your server* |
+| **A local file or the web link** | This browser only. The app asks the browser to keep its data rather than clear it to free up space. Use **Settings → Back up** to keep a copy; a reminder appears after 7 days without one. | *Saved on this device only* |
+
+Each year of your diary is saved separately, so years of logging stay quick to save. Backups include your diary, foods, recipes, weights, targets and settings, including any API keys.
+
+**In PageVault**, barcode and food lookups go through your server first, so they work in browsers that block an app's own requests there (Brave on iPhone). That needs PageVault 2026-11-30 mk1 or newer; on older versions the app asks the food databases directly. PageVault over plain http can't use the live camera (browsers only allow it on secure pages), so scanning there takes a photo instead.
+
+## Versioning
+
+Only the newest release is kept in the repo: `A-Better-Food-Tracker-2026-11-30-mk1.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
+
+Releases are named with their date. The first release of a day is just the date; later releases that same day add `mk1`, `mk2`, `mk3`… (the count starts over each day). The version is also shown inside the app.
+
+### Changelog
+
+| Version | Notes |
+|---|---|
+| **2026-11-30 mk1** | **Lose, maintain or gain.** Pick a goal and your macros balance themselves: more protein in a deficit (2 g per kg, based on your goal weight), moderate at maintenance, more carbs in a surplus, with **High protein**, **Lower carb**, **Keto** and **Custom** plans. **When you'll reach your goal:** a goal card on the Weight tab with the date at your planned rate and at your actual pace, progress so far, and a chart that projects both to your goal; the date also shows on the diary and Targets. **More accurate targets:** based on your smoothed trend weight; Katch-McArdle when you log body fat %; learns your real maintenance from your logs and weigh-ins after 2 weeks (skipping days that weren't fully logged, without counting exercise twice, and moving at most 25% from the formula); a best-fit weekly rate instead of comparing two days; protein for higher body weights based on an adjusted weight; warnings for very fast rates, targets under safe minimums and a goal weight on the wrong side. Food you add goes to the likelier meal for the time of day (snacks mid-afternoon). Water defaults to 80 fl oz in 8 fl oz glasses. |
+| **2026-11-30** | First release: diary with meals, nutrient targets for 38 nutrients, barcode scanning (live or from a photo), USDA and Open Food Facts search, meals from a photo with AI (copy & paste, or automatic with an API key), custom foods, recipes, quick add, water, exercise, weight trend, trends, Cronometer import, backup and CSV export. |
+
+## Credits
+
+Food data from [USDA FoodData Central](https://fdc.nal.usda.gov) (public domain) and [Open Food Facts](https://world.openfoodfacts.org) (Open Database License). Nutrient targets from the US Dietary Reference Intakes. Not medical advice.
+
+## License
+
+[MIT](LICENSE): free to use, change and share, including in your own projects. Keep the copyright notice.
+
+<div align="center"><sub>A Better Food Tracker · Nutrition, Macros, Water & Weight · by SeanwithanAI</sub></div>
