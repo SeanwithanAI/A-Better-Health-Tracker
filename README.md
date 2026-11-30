@@ -6,7 +6,7 @@
 
 **Nutrition, Macros, Water & Weight: a Cronometer-style food diary in one file**
 
-![Version](https://img.shields.io/badge/version-2026--11--30_mk1-059669)
+![Version](https://img.shields.io/badge/version-2026--11--30_mk2-059669)
 ![Single file](https://img.shields.io/badge/single%20file-HTML-047857)
 ![No account needed](https://img.shields.io/badge/no%20sign--up-required-334155)
 ![PageVault ready](https://img.shields.io/badge/PageVault-ready-2563eb)
@@ -41,7 +41,7 @@ A Better Food Tracker is a food diary in the spirit of Cronometer: log what you 
 - **When you'll reach your goal.** The Weight tab shows the date you'll hit your goal weight at your planned rate and at the pace your weigh-ins actually show, how far along you are, and a chart projecting both lines to your goal. The diary shows the date too.
 - **Targets worked out for you.** Vitamin and mineral targets from the US Dietary Reference Intakes for your age and sex, each one adjustable. Choose whether exercise calories add to your budget, or set your own calorie target.
 - **Water.** One tap per glass, with a daily target.
-- **Exercise.** Pick an activity and minutes and it estimates calories from your weight, or enter your watch's number.
+- **Workouts and lifting, with the right calorie number.** Log lifting, circuit training, treadmill, running, walking, cycling, rowing, swimming, HIIT and more. Add what you know (minutes, average heart rate, speed and incline, distance, how hard it felt, your watch's number) and it shows every estimate side by side and recommends the most accurate one: speed and incline for walking and running (ACSM equations), heart rate for steady cardio, and effort for lifting, where heart rate reads high. Estimates count only the calories on top of resting, since your target already includes those. Log your lifts (sets × reps × weight) with total volume, and save workouts like "Workout A" to log them in one tap with last time's weights filled in.
 - **Weight.** Log weight, body fat and waist. A smoothed trend line takes out day-to-day water swings, with your weekly change, BMI, lean mass (with body fat %), and your real maintenance calories worked out from what you ate and how your weight moved.
 - **Trends.** 7 days to a year: average calories and protein, days logged, calories against target, macros over time, weight, water, average nutrients against targets, and your most logged foods.
 - **Copy for an AI chat.** Turn a day or a range into text to paste into an AI chat for coaching or a second opinion. The app never sends it anywhere.
@@ -64,6 +64,10 @@ A Better Food Tracker is a food diary in the spirit of Cronometer: log what you 
 | Snap a meal with AI | Scan a barcode |
 |---|---|
 | ![The AI's estimate of a meal, each food with grams you can change](docs/screenshots/photo.png) | ![Scanning a barcode, or typing the number](docs/screenshots/scan.png) |
+
+| Workout calories |
+|---|
+| ![Calories for a treadmill run estimated from pace and incline, heart rate, effort and a watch, with the recommended one picked](docs/screenshots/exercise.png) |
 
 <sub>Screenshots with sample data.</sub>
 
@@ -130,7 +134,7 @@ Each year of your diary is saved separately, so years of logging stay quick to s
 
 ## Versioning
 
-Only the newest release is kept in the repo: `A-Better-Food-Tracker-2026-11-30-mk1.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
+Only the newest release is kept in the repo: `A-Better-Food-Tracker-2026-11-30-mk2.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
 
 Releases are named with their date. The first release of a day is just the date; later releases that same day add `mk1`, `mk2`, `mk3`… (the count starts over each day). The version is also shown inside the app.
 
@@ -138,6 +142,7 @@ Releases are named with their date. The first release of a day is just the date;
 
 | Version | Notes |
 |---|---|
+| **2026-11-30 mk2** | **Workouts and lifting.** Exercise is now Lifting, Circuit training, Treadmill, Running, Walking, Hiking, Cycling, Stationary bike, Elliptical, Rowing, Swimming, HIIT, Sports, Yoga and Other. Enter minutes plus any of average heart rate, speed and incline, distance, how hard it felt, or your watch's calories, and every estimate shows side by side with the most accurate one recommended (pace and incline, then heart rate for cardio; effort for lifting, since heart rate reads high there). You can pick another or type your own. Estimates count only calories above resting, so they aren't counted twice with your daily target. Log lifts with sets, reps and weight, see total volume, and save workouts for one-tap logging that remember your latest weights. Workouts and lifts are included in **Copy day**. |
 | **2026-11-30 mk1** | **Lose, maintain or gain.** Pick a goal and your macros balance themselves: more protein in a deficit (2 g per kg, based on your goal weight), moderate at maintenance, more carbs in a surplus, with **High protein**, **Lower carb**, **Keto** and **Custom** plans. **When you'll reach your goal:** a goal card on the Weight tab with the date at your planned rate and at your actual pace, progress so far, and a chart that projects both to your goal; the date also shows on the diary and Targets. **More accurate targets:** based on your smoothed trend weight; Katch-McArdle when you log body fat %; learns your real maintenance from your logs and weigh-ins after 2 weeks (skipping days that weren't fully logged, without counting exercise twice, and moving at most 25% from the formula); a best-fit weekly rate instead of comparing two days; protein for higher body weights based on an adjusted weight; warnings for very fast rates, targets under safe minimums and a goal weight on the wrong side. Food you add goes to the likelier meal for the time of day (snacks mid-afternoon). Water defaults to 80 fl oz in 8 fl oz glasses. |
 | **2026-11-30** | First release: diary with meals, nutrient targets for 38 nutrients, barcode scanning (live or from a photo), USDA and Open Food Facts search, meals from a photo with AI (copy & paste, or automatic with an API key), custom foods, recipes, quick add, water, exercise, weight trend, trends, Cronometer import, backup and CSV export. |
 

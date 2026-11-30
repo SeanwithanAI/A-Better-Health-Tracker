@@ -250,7 +250,7 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
 <body>
 <div id="nojs">
   <h2>A Better Food Tracker</h2>
-  <p class="muted">by SeanwithanAI · 2026-11-30 mk1</p>
+  <p class="muted">by SeanwithanAI · 2026-11-30 mk2</p>
   <p style="margin:8px 0 0">This preview can’t run the app. Previews like the iPhone Files app show web pages without running them, so it stays blank here. To use it:</p>
   <p style="margin:8px 0 0"><b>Easiest, on any device:</b> use it online at <a href="https://seanwithanai.github.io/A-Better-Food-Tracker/">seanwithanai.github.io/A-Better-Food-Tracker</a>. Nothing to install, and your data stays in your browser on your device.</p>
   <p style="margin:8px 0 0"><b>On a computer:</b> double-click the file, or drag it onto Chrome, Edge, Firefox or Safari.</p>
@@ -674,7 +674,7 @@ document.getElementById('nojs').remove();
 document.getElementById('hdr').classList.remove('hidden');
 document.getElementById('main').classList.remove('hidden');
 
-const APP_NAME = 'A Better Food Tracker', APP_VERSION = '2026-11-30 mk1', APP_BY = 'SeanwithanAI';   // bump the version with every update
+const APP_NAME = 'A Better Food Tracker', APP_VERSION = '2026-11-30 mk2', APP_BY = 'SeanwithanAI';   // bump the version with every update
 // version = the date of the update; a second update that day is "mk1", then "mk2"…
 const FILE_BASE = APP_NAME.replace(/ /g, '-');   // A-Better-Food-Tracker
 const K_MAIN = 'abft-main-v1', K_FOODS = 'abft-foods-v1', K_DAYS = 'abft-days-';   // days are kept one key per year
@@ -1226,8 +1226,8 @@ function renderDiary(){
   });
   // exercise
   h += `<div class="panel meal"><div class="mhead"><span class="n">Exercise</span><span class="k num">${bu ? r0(bu) + ' kcal burned' : ''}</span></div>`;
-  for (const x of dd.x) h += `<div class="entry" data-x="${x.id}"><div class="grow"><div class="nm">${esc(x.name)}</div><div class="am">${x.min ? x.min + ' min' : ''}</div></div><div class="kc num">−${r0(x.kcal)}</div></div>`;
-  h += `<div class="madd"><button id="addEx">+ Add exercise</button></div></div>`;
+  for (const x of dd.x) h += `<div class="entry" data-x="${x.id}"><div class="grow"><div class="nm">${esc(x.name)}</div><div class="am">${esc(exSub(x))}</div></div><div class="kc num">−${r0(x.kcal)}</div></div>`;
+  h += `<div class="madd"><button id="addEx">+ Add exercise</button></div>${workoutChips()}</div>`;
   h += `</div><div class="dcol">`;
   // water
   const wt = S().waterTarget || 2000, step = S().waterStep || 250, cups = Math.max(1, Math.round(wt / step)), w = dd.w || 0;
@@ -1260,6 +1260,7 @@ function renderDiary(){
   $$('[data-e]').forEach(r => r.onclick = () => { const e = day(curDate).e.find(x => x.id === r.dataset.e); if (e) openServing(FOODS[e.f], {entry: e}); });
   $$('[data-x]').forEach(r => r.onclick = () => openExercise(day(curDate).x.find(x => x.id === r.dataset.x)));
   $('#addEx').onclick = () => openExercise(null);
+  $$('[data-wk]').forEach(b => b.onclick = () => { const w = (M.workouts || []).find(z => z.id === b.dataset.wk); if (w) openExercise(null, w); });
   $('#wPlus').onclick = () => addWater(step);
   $('#wMinus').onclick = () => addWater(-step);
   $('#wSet').onclick = () => openWaterSet();
@@ -1355,7 +1356,7 @@ function dayForClaude(d){
     L.push(name + ':');
     for (const e of es) { const n = entryN(e), f = FOODS[e.f]; L.push(`- ${f ? f.name : '?'}${f && f.brand ? ' (' + f.brand + ')' : ''}, ${fmtAmt(e.q, e.u)}: ${r0(n.kcal)} kcal, ${r0(n.protein)} g protein, ${r0(n.carbs)} g carbs, ${r0(n.fat)} g fat`); }
   });
-  if (dd.x.length) L.push('Exercise: ' + dd.x.map(x => `${x.name}${x.min ? ' ' + x.min + ' min' : ''} (${r0(x.kcal)} kcal)`).join(', '));
+  if (dd.x.length) L.push('Exercise: ' + dd.x.map(x => `${x.name}${exSub(x) ? ' (' + exSub(x) + ')' : ''}: ${r0(x.kcal)} kcal` + ((x.lifts || []).length ? ' [' + x.lifts.map(l => `${l.n} ${l.sets || ''}×${l.reps || ''}${l.w ? ' @ ' + kgShow(l.w) + ' ' + wUnit() : ''}`).join('; ') + ']' : '')).join(', '));
   if (dd.w) L.push(`Water: ${volShow(dd.w)} ${volUnit()}`);
   const wk = M.weights.find(w => w.d === d); if (wk) L.push(`Weight: ${wShow(wk.kg)} ${wUnit()}`);
   L.push('', `Totals: ${r0(t.kcal)} kcal (target ${r0(B)}), protein ${r0(t.protein)} g (target ${r0(tg.protein.min)}), carbs ${r0(t.carbs)} g, fat ${r0(t.fat)} g, fiber ${r0(t.fiber)} g, sodium ${r0(t.sodium)} mg.`);
@@ -1366,30 +1367,143 @@ function dayForClaude(d){
 }
 
 // ---------- exercise ----------
-const ACTS = [['Walking', 3.5], ['Walking, brisk', 4.3], ['Running', 9.8], ['Treadmill run', 9], ['Cycling', 7.5], ['Weight lifting', 5], ['Swimming', 6], ['HIIT', 8], ['Yoga', 2.5], ['Hiking', 6], ['Other', 0]];
-function openExercise(x){
-  const kg = latestWeightKg() || 75;
-  openModal(head(x ? 'Edit exercise' : 'Add exercise') + `<div class="sbody">
-    <label class="f">Activity</label><div class="seg" id="exActs">${ACTS.map(([n]) => `<button data-a="${esc(n)}" class="${x && x.name === n ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>
-    <label class="f" for="exName">Name</label><input type="text" id="exName" value="${esc(x ? x.name : '')}" placeholder="e.g. Treadmill run">
-    <div class="two"><div><label class="f" for="exMin">Minutes</label><input type="number" inputmode="decimal" id="exMin" value="${x && x.min || ''}"></div>
-    <div><label class="f" for="exKcal">Calories burned</label><input type="number" inputmode="decimal" id="exKcal" value="${x ? r0(x.kcal) : ''}"></div></div>
-    <p class="small muted">Picking an activity and minutes estimates calories from your weight. Your watch's number is usually better if you have one.</p></div>
-    <div class="sfoot">${x ? '<button class="btn danger" id="exDel">Delete</button>' : ''}<button class="btn pri block" id="exSave">${x ? 'Save' : 'Add'}</button></div>`);
-  let met = 0;
-  const est = () => { const m = num($('#exMin').value); if (met && m) $('#exKcal').value = r0(met * kg * m / 60); };
-  $('#exActs').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; $$('#exActs button').forEach(z => z.classList.toggle('on', z === b)); met = (ACTS.find(a => a[0] === b.dataset.a) || [0, 0])[1]; if (b.dataset.a !== 'Other') $('#exName').value = b.dataset.a; est(); };
-  $('#exMin').oninput = est;
-  $('#exSave').onclick = () => {
-    const kcal = num($('#exKcal').value), name = $('#exName').value.trim() || 'Exercise';
-    if (!kcal) { toast('Enter the calories burned'); return; }
-    const dd = day(curDate);
-    if (x) Object.assign(x, {name, min: num($('#exMin').value), kcal}); else dd.x.push({id:uid(), name, min: num($('#exMin').value), kcal});
-    touchDay(curDate); closeModal();
-  };
-  const del = $('#exDel'); if (del) del.onclick = () => { const dd = day(curDate); dd.x = dd.x.filter(z => z !== x); touchDay(curDate); closeModal(); };
+/* Activities and their MET values (2024 Adult Compendium of Physical Activities) for light / moderate / vigorous effort.
+   kind: cardio, lift or other. pace: walking/running, where speed and incline give the most accurate number. */
+const ACTIVITIES = [
+  {k:'lift', n:'Weight lifting', kind:'lift', met:[3.5, 5.0, 6.0]},
+  {k:'circuit', n:'Circuit training', kind:'lift', met:[4.3, 6.0, 8.0]},
+  {k:'treadmill', n:'Treadmill', kind:'cardio', pace:true, met:[4.3, 8.3, 10.5]},
+  {k:'run', n:'Running', kind:'cardio', pace:true, met:[7.0, 9.8, 11.5]},
+  {k:'walk', n:'Walking', kind:'cardio', pace:true, met:[2.8, 3.5, 4.8]},
+  {k:'hike', n:'Hiking', kind:'cardio', met:[5.3, 6.0, 7.8]},
+  {k:'cycle', n:'Cycling', kind:'cardio', met:[6.8, 8.0, 10.0]},
+  {k:'bike', n:'Stationary bike', kind:'cardio', met:[4.0, 6.8, 8.8]},
+  {k:'elliptical', n:'Elliptical', kind:'cardio', met:[4.0, 5.0, 6.8]},
+  {k:'row', n:'Rowing machine', kind:'cardio', met:[4.8, 7.0, 8.5]},
+  {k:'swim', n:'Swimming', kind:'cardio', met:[5.8, 8.3, 9.8]},
+  {k:'hiit', n:'HIIT', kind:'cardio', met:[6.0, 8.0, 10.0]},
+  {k:'sport', n:'Sports', kind:'cardio', met:[4.5, 6.5, 8.0]},
+  {k:'yoga', n:'Yoga / stretching', kind:'other', met:[2.3, 3.0, 4.0]},
+  {k:'other', n:'Other', kind:'other', met:[3.0, 4.5, 7.0]},
+];
+const ACT = Object.fromEntries(ACTIVITIES.map(a => [a.k, a]));
+const EFFORT = [['Light', "easy, you could sing"], ['Moderate', 'you can talk but not sing'], ['Vigorous', 'only a few words at a time']];
+const hrMax = () => 208 - 0.7 * (S().age || 30);   // Tanaka formula
+// effort from heart rate: under 64% of max is light, under 77% moderate, above that vigorous
+const effortFromHR = hr => { const p = hr / hrMax(); return p < 0.64 ? 0 : p < 0.77 ? 1 : 2; };
+/* Every way we can estimate a workout, as calories ABOVE what you'd burn resting anyway (your targets already
+   count resting energy, so counting it again would overstate the workout). Returns [{id, name, kcal, why, best}]. */
+function exerciseEstimates(x){
+  const kg = currentKg() || 75, s = S(), min = x.min || 0, a = ACT[x.act] || ACT.other, out = [];
+  if (!min) return out;
+  const restPerMin = bmr() / 1440;
+  // pace: ACSM walking/running equations (oxygen use from speed and incline)
+  let speed = x.speed || (x.dist && min ? x.dist / (min / 60) : null);   // km/h
+  if (a.pace && speed > 0) {
+    const mpm = speed * 1000 / 60, grade = (x.incline || 0) / 100, run = speed >= 6.4 || (x.act === 'run');
+    const vo2 = run ? 3.5 + 0.2 * mpm + 0.9 * mpm * grade : 3.5 + 0.1 * mpm + 1.8 * mpm * grade;
+    const gross = vo2 * kg / 1000 * 5 * min;
+    out.push({id:'pace', name:'Pace' + (x.incline ? ' & incline' : ''), kcal: gross - restPerMin * min, why:`ACSM ${run ? 'running' : 'walking'} equation from your ${x.speed ? 'speed' : 'distance and time'}${x.incline ? ' and incline' : ''}. The most accurate for steady walking and running (within about 10%).`});
+  }
+  // heart rate: Keytel et al. (2005), made for steady cardio
+  if (x.hr >= 80) {
+    const age = s.age || 30, perMin = s.sex === 'female' ? (-20.4022 + 0.4472 * x.hr - 0.1263 * kg + 0.074 * age) / 4.184 : (-55.0969 + 0.6309 * x.hr + 0.1988 * kg + 0.2017 * age) / 4.184;
+    if (perMin > 0) out.push({id:'hr', name:'Heart rate', kcal: perMin * min - restPerMin * min, why: a.kind === 'lift' ? 'Reads high for lifting: your heart rate climbs from straining and short rests, not just from burning energy.' : `From your average heart rate (${r0(x.hr / hrMax() * 100)}% of your max), weight, age and sex. Good for steady cardio, within about 15%.`});
+  }
+  // MET: activity and effort
+  const fromHR = x.effort == null && x.hr >= 80 && a.kind === 'cardio';   // heart rate says little about lifting effort
+  const eff = x.effort != null ? x.effort : fromHR ? effortFromHR(x.hr) : 1, met = a.met[eff];
+  out.push({id:'met', name: `${EFFORT[eff][0]} ${a.n.toLowerCase()}`, kcal: Math.max(0, (met * 3.5 * kg / 200 - restPerMin) * min), why: `Average for this activity at ${EFFORT[eff][0].toLowerCase()} effort${fromHR ? ' (from your heart rate)' : x.effort == null ? ' (pick how hard it was to change this)' : ''}, from the Compendium of Physical Activities.${a.kind === 'lift' ? ' The best estimate for lifting.' : ''}`});
+  if (x.device > 0) out.push({id:'device', name:'Your watch', kcal: x.device, why:'Active calories from your watch or machine. Often 20–40% high, especially from gym machines, so it isn\'t the default.'});
+  out.forEach(e => e.kcal = Math.max(0, Math.round(e.kcal)));
+  const pick = a.kind === 'lift' ? 'met' : ['pace', 'hr', 'met'].find(id => out.some(e => e.id === id));
+  out.forEach(e => e.best = e.id === pick);
+  return out;
 }
-
+const kgShow = kg => metric() ? r1(kg) : r0(kg * KG_LB * 2) / 2;   // lifts in lb round to 0.5
+const kgIn = v => v == null ? null : metric() ? v : v / KG_LB;
+function liftVolume(x){ return (x.lifts || []).reduce((s, l) => s + (l.sets || 0) * (l.reps || 0) * (l.w || 0), 0); }
+function exSub(x){
+  const bits = []; if (x.min) bits.push(x.min + ' min');
+  if (x.dist) bits.push(r1(metric() ? x.dist : x.dist / 1.609) + (metric() ? ' km' : ' mi'));
+  if (x.hr) bits.push('avg ' + r0(x.hr) + ' bpm');
+  if (x.lifts && x.lifts.length) { bits.push(x.lifts.length + ' lift' + (x.lifts.length === 1 ? '' : 's')); const v = liftVolume(x); if (v) bits.push(r0(metric() ? v : v * KG_LB).toLocaleString() + ' ' + wUnit() + ' volume'); }
+  return bits.join(' · ');
+}
+// saved workouts: one tap to start from, keeping the weights from last time
+function workoutChips(){
+  const ws = M.workouts || []; if (!ws.length) return '';
+  return `<div class="seg" style="padding:0 10px 4px">${ws.map(w => `<button data-wk="${w.id}">▸ ${esc(w.name)}</button>`).join('')}</div>`;
+}
+function openExercise(x, tpl){
+  const editing = !!x;
+  const d = x ? {...JSON.parse(JSON.stringify(x)), method: x.method || 'manual'} : tpl ? {...JSON.parse(JSON.stringify(tpl)), tpl: tpl.id, id: undefined} : {act:'lift', min:null, lifts:[]};
+  if (!d.lifts) d.lifts = [];
+  const sp = v => v == null ? '' : r1(metric() ? v : v / 1.609), spIn = v => v == null ? null : metric() ? v : v * 1.609;
+  const draw = () => {
+    const a = ACT[d.act] || ACT.other, est = exerciseEstimates(d);
+    if (!d.method || !est.some(e => e.id === d.method) && d.method !== 'manual') d.method = (est.find(e => e.best) || {}).id;
+    const ws = M.workouts || [];
+    openModal(head(editing ? 'Edit exercise' : 'Add exercise') + `<div class="sbody">
+      ${!editing && ws.length ? `<label class="f" style="margin-top:0">Your workouts</label><div class="seg" id="exTpl">${ws.map(w => `<button data-t="${w.id}" class="${d.tpl === w.id ? 'on' : ''}">${esc(w.name)}</button>`).join('')}</div>` : ''}
+      <label class="f">Activity</label><div class="seg" id="exAct">${ACTIVITIES.map(z => `<button data-a="${z.k}" class="${d.act === z.k ? 'on' : ''}">${esc(z.n)}</button>`).join('')}</div>
+      <label class="f" for="exName">Name</label><input type="text" id="exName" value="${esc(d.name || '')}" placeholder="${esc(a.n)}">
+      <div class="three"><div><label class="f" for="exMin">Minutes</label><input type="number" inputmode="decimal" id="exMin" value="${d.min || ''}"></div>
+        <div><label class="f" for="exHr">Avg heart rate</label><input type="number" inputmode="numeric" id="exHr" value="${d.hr || ''}" placeholder="bpm"></div>
+        <div><label class="f" for="exDev">Watch calories</label><input type="number" inputmode="numeric" id="exDev" value="${d.device || ''}" placeholder="active"></div></div>
+      ${a.pace ? `<div class="three"><div><label class="f" for="exSp">Speed (${metric() ? 'km/h' : 'mph'})</label><input type="number" inputmode="decimal" step="any" id="exSp" value="${sp(d.speed)}"></div>
+        <div><label class="f" for="exInc">Incline %</label><input type="number" inputmode="decimal" step="any" id="exInc" value="${d.incline || ''}" placeholder="0"></div>
+        <div><label class="f" for="exDist">Or distance (${metric() ? 'km' : 'mi'})</label><input type="number" inputmode="decimal" step="any" id="exDist" value="${sp(d.dist)}"></div></div>` : ''}
+      <label class="f">How hard was it?</label><div class="seg" id="exEff">${EFFORT.map(([n, t], i) => `<button data-e="${i}" class="${d.effort === i ? 'on' : ''}" title="${esc(t)}">${n}</button>`).join('')}</div>
+      <p class="tiny muted" style="margin:4px 0 0">${d.effort != null ? esc(EFFORT[d.effort][0] + ': ' + EFFORT[d.effort][1]) + '.' : d.hr >= 80 && a.kind === 'cardio' ? `From your heart rate: ${EFFORT[effortFromHR(d.hr)][0].toLowerCase()} (${r0(d.hr / hrMax() * 100)}% of your estimated max of ${r0(hrMax())}).` : 'Light: you could sing. Moderate: you can talk but not sing. Vigorous: only a few words at a time.'}</p>
+      ${a.kind === 'lift' ? `<label class="f">Lifts (optional)</label>${d.lifts.length ? `<div class="tiny muted" style="display:flex;gap:8px;margin-bottom:4px"><span style="flex:2.2">Lift</span><span style="flex:1.9">Sets × reps</span><span style="flex:1.1">${wUnit()}</span><span style="width:36px"></span></div>` : ''}<div id="exLifts">${d.lifts.map((l, i) => liftRow(l, i)).join('')}</div><button class="btn sm" id="exAddL">+ Add lift</button>` : ''}
+      <label class="f">Calories burned</label>
+      ${est.length ? `<div id="exEst">${est.map(e => `<label class="citem" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;${d.method === e.id ? 'border-color:var(--accent);background:var(--tint)' : ''}"><input type="radio" name="exM" value="${e.id}" ${d.method === e.id ? 'checked' : ''} style="margin-top:3px;accent-color:var(--accent)"><div class="grow"><div class="row"><b>${esc(e.name)}</b>${e.best ? '<span class="tag mine">Recommended</span>' : ''}<b class="right num">${e.kcal.toLocaleString()} kcal</b></div><div class="small muted">${esc(e.why)}</div></div></label>`).join('')}
+        <label class="citem" style="display:flex;gap:10px;align-items:center;cursor:pointer;${d.method === 'manual' ? 'border-color:var(--accent);background:var(--tint)' : ''}"><input type="radio" name="exM" value="manual" ${d.method === 'manual' ? 'checked' : ''} style="accent-color:var(--accent)"><b class="grow">My own number</b><input type="number" inputmode="numeric" id="exOwn" value="${d.method === 'manual' ? d.kcal || '' : ''}" style="width:110px" placeholder="kcal"></label></div>`
+      : `<p class="small muted" style="margin:0">Enter the minutes to see the estimates.</p>`}
+      <p class="tiny muted">Estimates are calories <b>on top of</b> what you'd burn resting, since your daily target already counts that. Add your average heart rate${a.pace ? ', or speed and incline,' : ''} for a better number.</p>
+      ${!d.tpl || editing ? `<label class="ck"><input type="checkbox" id="exSaveT" ${d.saveT ? 'checked' : ''}> Save as a workout for one-tap logging</label>` : `<p class="small muted">Saved workout: the lifts and weights update to today's when you save. <button class="linkish" id="exRmT">Remove from your workouts</button></p>`}
+    </div><div class="sfoot">${editing ? '<button class="btn danger" id="exDel">Delete</button>' : ''}<button class="btn pri block" id="exSave">${editing ? 'Save' : 'Add exercise'}</button></div>`);
+    const tp = $('#exTpl'); if (tp) tp.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const w = ws.find(z => z.id === b.dataset.t); if (w) { Object.assign(d, JSON.parse(JSON.stringify(w)), {tpl: w.id, id: undefined, method: null}); draw(); } };
+    $('#exAct').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; read(); d.act = b.dataset.a; d.method = null; draw(); };
+    $('#exEff').onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; read(); d.effort = d.effort === +b.dataset.e ? null : +b.dataset.e; d.method = null; draw(); };
+    for (const id of ['exMin', 'exHr', 'exDev', 'exSp', 'exInc', 'exDist']) { const el = $('#' + id); if (el) el.onchange = () => { read(); if (d.method !== 'manual') d.method = null; draw(); }; }
+    $$('[name=exM]').forEach(r => r.onchange = () => { read(); d.method = r.value; draw(); });
+    const own = $('#exOwn'); if (own) own.onfocus = () => { if (d.method !== 'manual') { read(); d.method = 'manual'; draw(); setTimeout(() => { const o = $('#exOwn'); if (o) o.focus(); }, 0); } };
+    const al = $('#exAddL'); if (al) al.onclick = () => { read(); d.lifts.push({n:'', sets:3, reps:8, w:null}); draw(); const r = $$('#exLifts .lrow'); if (r.length) $('input', r[r.length - 1]).focus(); };
+    $$('[data-rml]').forEach(b => b.onclick = () => { read(); d.lifts.splice(+b.dataset.rml, 1); draw(); });
+    const rt = $('#exRmT'); if (rt) rt.onclick = async () => { if (!await ask('Remove this from your saved workouts? Logged workouts stay in your diary.', 'Remove')) return; M.workouts = (M.workouts || []).filter(w => w.id !== d.tpl); d.tpl = null; save('main'); draw(); };
+    $('#exSave').onclick = () => {
+      read(); const est2 = exerciseEstimates(d), e = est2.find(z => z.id === d.method);
+      const kcal = d.method === 'manual' ? num(($('#exOwn') || {}).value) : e ? e.kcal : null;
+      if (!d.min && !kcal) { toast('Enter the minutes'); return; }
+      if (!kcal && kcal !== 0) { toast('Pick or enter the calories burned'); return; }
+      d.kcal = kcal; d.name = d.name || (ACT[d.act] || ACT.other).n;
+      const rec = {name: d.name, act: d.act, min: d.min, hr: d.hr, device: d.device, speed: d.speed, incline: d.incline, dist: d.dist, effort: d.effort, lifts: d.lifts.filter(l => l.n), method: d.method, kcal};
+      const dd = day(curDate);
+      if (editing) Object.assign(x, rec); else dd.x.push({id: uid(), ...rec});
+      // saved workouts keep the latest lifts, weights and settings (not the date-specific numbers)
+      const keep = {name: rec.name, act: rec.act, min: rec.min, speed: rec.speed, incline: rec.incline, effort: rec.effort, lifts: rec.lifts};
+      M.workouts = M.workouts || [];
+      const t = M.workouts.find(w => w.id === d.tpl);
+      if (t) Object.assign(t, keep);
+      else if ($('#exSaveT') && $('#exSaveT').checked) M.workouts.push({id: uid(), ...keep});
+      save('main'); touchDay(curDate); closeModal(); toast(`${rec.name}: ${r0(kcal)} kcal`);
+    };
+    const del = $('#exDel'); if (del) del.onclick = () => { const dd = day(curDate); dd.x = dd.x.filter(z => z !== x); touchDay(curDate); closeModal(); };
+  };
+  const read = () => {
+    const v = id => { const el = $('#' + id); return el ? num(el.value) : undefined; };
+    const nm = $('#exName'); if (nm) d.name = nm.value.trim();
+    if ($('#exMin')) d.min = v('exMin'); if ($('#exHr')) d.hr = v('exHr'); if ($('#exDev')) d.device = v('exDev');
+    if ($('#exSp')) { d.speed = spIn(v('exSp')); d.incline = v('exInc'); d.dist = spIn(v('exDist')); }
+    const st = $('#exSaveT'); if (st) d.saveT = st.checked;
+    const own = $('#exOwn'); if (own && d.method === 'manual') d.kcal = num(own.value);
+    $$('#exLifts .lrow').forEach((r, i) => { const l = d.lifts[i]; if (!l) return; const ins = $$('input', r); l.n = ins[0].value.trim(); l.sets = num(ins[1].value); l.reps = num(ins[2].value); l.w = kgIn(num(ins[3].value)); });
+  };
+  draw();
+}
+const liftRow = (l, i) => `<div class="row lrow" style="margin-bottom:6px;flex-wrap:nowrap"><input type="text" value="${esc(l.n || '')}" placeholder="Bench press" style="flex:2.2;min-width:0"><input type="number" inputmode="numeric" value="${l.sets ?? ''}" placeholder="sets" aria-label="Sets" style="flex:.8;min-width:0;padding:9px 6px"><span class="small muted">×</span><input type="number" inputmode="numeric" value="${l.reps ?? ''}" placeholder="reps" aria-label="Reps" style="flex:.8;min-width:0;padding:9px 6px"><input type="number" inputmode="decimal" step="any" value="${l.w != null ? kgShow(l.w) : ''}" placeholder="${wUnit()}" aria-label="Weight in ${wUnit()}" style="flex:1.1;min-width:0;padding:9px 6px"><button class="iconbtn" data-rml="${i}" aria-label="Remove lift" style="width:36px;height:36px">✕</button></div>`;
 // ---------- add food ----------
 let addCtx = {meal:0};
 let recipeDraft = null;
