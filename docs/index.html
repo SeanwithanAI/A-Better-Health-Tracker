@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>A Better Food Tracker</title>
-<meta name="apple-mobile-web-app-title" content="A Better Food Tracker">
-<meta name="application-name" content="A Better Food Tracker">
-<meta name="description" content="A Better Food Tracker: nutrition, macros, water and weight by SeanwithanAI">
+<title>A Better Health Tracker</title>
+<meta name="apple-mobile-web-app-title" content="A Better Health Tracker">
+<meta name="application-name" content="A Better Health Tracker">
+<meta name="description" content="A Better Health Tracker: food, nutrition, macros, water, weight and workouts by SeanwithanAI">
 <meta name="theme-color" content="#0f1117">
 <link id="favicon" rel="icon" href="">
 <style>
@@ -69,6 +69,17 @@ header{position:sticky;top:0;z-index:20;background:var(--hdr);backdrop-filter:bl
 .ver{display:inline-block;padding:1px 8px;border-radius:999px;background:rgba(16,185,129,.14);color:var(--accent2);font-size:11px;font-weight:700;border:1px solid rgba(16,185,129,.35)}
 .iconbtn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;width:40px;height:40px;display:grid;place-items:center;flex:none;font-size:16px}
 .iconbtn:hover{border-color:var(--accent)}
+.lplist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.lrowp,.lgex,.exedit{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--panel2);display:flex;flex-direction:column;gap:2px}
+.lgex{margin:8px 0;display:block}.exedit{margin:8px 0;gap:6px}.exedit label{display:flex;flex-direction:column;gap:3px}
+.ltip{color:var(--accent2);font-weight:600}
+.lgrow{display:grid;grid-template-columns:minmax(84px,1.4fr) repeat(auto-fit,minmax(48px,1fr));gap:6px;margin-top:6px}
+.lgrow label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted)}
+.lgrow input{padding:7px 4px;text-align:center}
+.ltable{display:flex;flex-direction:column}
+.lex{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.lex:last-child{border-bottom:0}
+.lex input[type=text]{width:84px;flex:none;text-align:center;padding:7px 6px}
+.ltips{margin:0;padding-left:18px}.ltips li{margin:3px 0}
 nav.tabs{display:flex;gap:4px;max-width:1100px;margin:10px auto 0;overflow-x:auto;scrollbar-width:none}
 nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:9px 12px 11px;font-weight:600;white-space:nowrap}
@@ -347,10 +358,10 @@ input[type=text],input[type=number],input[type=date],input[type=time],input[type
 </head>
 <body>
 <div id="nojs">
-  <h2>A Better Food Tracker</h2>
-  <p class="muted">by SeanwithanAI · 2026-11-30 mk8</p>
+  <h2>A Better Health Tracker</h2>
+  <p class="muted">by SeanwithanAI · 2026-12-01</p>
   <p style="margin:8px 0 0">This preview can’t run the app. Previews like the iPhone Files app show web pages without running them, so it stays blank here. To use it:</p>
-  <p style="margin:8px 0 0"><b>Easiest, on any device:</b> use it online at <a href="https://seanwithanai.github.io/A-Better-Food-Tracker/">seanwithanai.github.io/A-Better-Food-Tracker</a>. Nothing to install, and your data stays in your browser on your device.</p>
+  <p style="margin:8px 0 0"><b>Easiest, on any device:</b> use it online at <a href="https://seanwithanai.github.io/A-Better-Health-Tracker/">seanwithanai.github.io/A-Better-Health-Tracker</a>. Nothing to install, and your data stays in your browser on your device.</p>
   <p style="margin:8px 0 0"><b>On a computer:</b> double-click the file, or drag it onto Chrome, Edge, Firefox or Safari.</p>
   <p style="margin:8px 0 0"><b>On Android:</b> open it in Chrome (Chrome menu → Downloads, then tap the file).</p>
   <p style="margin:8px 0 0"><b>On iPhone or iPad:</b> because of iOS, an HTML file saved on your iPhone or iPad can’t be opened in Safari. Use the web link above instead, then tap Share → Add to Home Screen to keep it like an app. A PageVault link works too.</p>
@@ -362,8 +373,8 @@ input[type=text],input[type=number],input[type=date],input[type=time],input[type
     <div class="brand">
       <div class="logo" id="logo"></div>
       <div class="btext">
-        <div class="bname">A Better Food Tracker</div>
-        <div class="bsub">Nutrition, Macros, Water &amp; Weight</div>
+        <div class="bname">A Better Health Tracker</div>
+        <div class="bsub">Food, Nutrition, Weight &amp; Workouts</div>
         <div class="bby"><em>by SeanwithanAI</em><span class="ver" id="appVer"></span><span id="storeChip"></span></div>
       </div>
     </div>
@@ -375,6 +386,7 @@ input[type=text],input[type=number],input[type=date],input[type=time],input[type
     <button data-v="diary" class="on">Diary</button>
     <button data-v="trends">Trends</button>
     <button data-v="weight">Weight</button>
+    <button data-v="lifting">Lifting</button>
     <button data-v="foods">My foods</button>
     <button data-v="targets">Targets</button>
   </nav>
@@ -387,6 +399,7 @@ input[type=text],input[type=number],input[type=date],input[type=time],input[type
   <section class="view" id="v-weight"></section>
   <section class="view" id="v-foods"></section>
   <section class="view" id="v-targets"></section>
+  <section class="view" id="v-lifting"></section>
   <section class="view" id="v-more"></section>
   <div class="appinfo" id="appInfo"></div>
 </main>
@@ -780,12 +793,12 @@ document.getElementById('nojs').remove();
 document.getElementById('hdr').classList.remove('hidden');
 document.getElementById('main').classList.remove('hidden');
 
-const APP_NAME = 'A Better Food Tracker', APP_VERSION = '2026-11-30 mk8', APP_BY = 'SeanwithanAI';   // bump the version with every update
+const APP_NAME = 'A Better Health Tracker', APP_VERSION = '2026-12-01', APP_BY = 'SeanwithanAI';   // bump the version with every update
 // version = the date of the update; a second update that day is "mk1", then "mk2"…
-const FILE_BASE = APP_NAME.replace(/ /g, '-');   // A-Better-Food-Tracker
+const FILE_BASE = APP_NAME.replace(/ /g, '-');   // A-Better-Health-Tracker
 const K_MAIN = 'abft-main-v1', K_FOODS = 'abft-foods-v1', K_DAYS = 'abft-days-';   // days are kept one key per year
 
-const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="A Better Food Tracker logo"><defs><linearGradient id="fbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10B981"/><stop offset="1" stop-color="#065F46"/></linearGradient><linearGradient id="fgl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#fbg)"/><rect width="64" height="64" rx="15" fill="url(#fgl)"/><circle cx="32" cy="33" r="21" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="4.5"/><circle cx="32" cy="33" r="21" fill="none" stroke="#FBBF24" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="96 132" transform="rotate(-90 32 33)"/><path fill="#fff" d="M32 25.5c-2.3-2.2-6.6-2.5-9 0-3 3.1-2.4 9.3.6 13.6 2 2.9 4.3 4.6 6.2 4.1.8-.2 1.4-.6 2.2-.6s1.4.4 2.2.6c1.9.5 4.2-1.2 6.2-4.1 3-4.3 3.6-10.5.6-13.6-2.4-2.5-6.7-2.2-9 0z"/><path fill="#A7F3D0" d="M32.6 24.6c.2-3 1.9-5.4 4.9-6.3.3 3-1.6 5.6-4.9 6.3z"/><path fill="none" stroke="#065F46" stroke-width="1.6" stroke-linecap="round" d="M32 25.5c0-2 .3-3.4 1.1-4.6"/></svg>`;
+const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="A Better Health Tracker logo"><defs><linearGradient id="fbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10B981"/><stop offset="1" stop-color="#065F46"/></linearGradient><linearGradient id="fgl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#fbg)"/><rect width="64" height="64" rx="15" fill="url(#fgl)"/><circle cx="32" cy="33" r="21" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="4.5"/><circle cx="32" cy="33" r="21" fill="none" stroke="#FBBF24" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="96 132" transform="rotate(-90 32 33)"/><path fill="#fff" d="M32 25.5c-2.3-2.2-6.6-2.5-9 0-3 3.1-2.4 9.3.6 13.6 2 2.9 4.3 4.6 6.2 4.1.8-.2 1.4-.6 2.2-.6s1.4.4 2.2.6c1.9.5 4.2-1.2 6.2-4.1 3-4.3 3.6-10.5.6-13.6-2.4-2.5-6.7-2.2-9 0z"/><path fill="#A7F3D0" d="M32.6 24.6c.2-3 1.9-5.4 4.9-6.3.3 3-1.6 5.6-4.9 6.3z"/><path fill="none" stroke="#065F46" stroke-width="1.6" stroke-linecap="round" d="M32 25.5c0-2 .3-3.4 1.1-4.6"/></svg>`;
 
 // ---------- helpers ----------
 const $ = (s, el=document) => el.querySelector(s);
@@ -1294,7 +1307,7 @@ function show(v){
   if (v === 'more' && window.innerWidth >= 760) v = 'targets';
   view = v; $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   // on phones, My foods and Targets live under More
-  $$('#bnav [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v || (b.dataset.v === 'more' && (v === 'foods' || v === 'targets'))));
+  $$('#bnav [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v || (b.dataset.v === 'more' && (v === 'foods' || v === 'targets' || v === 'lifting'))));
   $$('section.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   $('#fab').classList.toggle('hidden', v !== 'diary');
   render(); window.scrollTo(0, 0);
@@ -1304,7 +1317,7 @@ $('#bnav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) show(
 $('#bnPlus').onclick = () => openPlus();
 function render(){
   if (view === 'diary') renderDiary(); else if (view === 'trends') renderTrends(); else if (view === 'weight') renderWeight();
-  else if (view === 'foods') renderFoods(); else if (view === 'targets') renderTargets(); else if (view === 'more') renderMore();
+  else if (view === 'foods') renderFoods(); else if (view === 'targets') renderTargets(); else if (view === 'more') renderMore(); else if (view === 'lifting') renderLifting();
   renderBackupBanner(); updStoreChip();
 }
 $('#fab').onclick = () => openPlus();
@@ -1316,12 +1329,12 @@ const IC = {
   scale:'<path d="M5 7h14l-1.5 13h-11z"/><path d="M9 11a3 3 0 0 1 6 0"/><path d="M12 11l1.5-2"/>', note:'<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h5"/>',
   recipe:'<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>', apple:'<path d="M12 7c-2-2-6-2-7.5 1-1.5 3 .5 8 3 10.5 1.5 1.5 3 1.5 4.5.7 1.5.8 3 .8 4.5-.7C19 16 21 11 19.5 8 18 5 14 5 12 7z"/><path d="M12 7c0-2 1-3.5 3-4"/>',
   target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.5"/>', gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
-  chev:'<path d="M9 6l6 6-6 6"/>'
+  chev:'<path d="M9 6l6 6-6 6"/>', dumbbell:'<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>'
 };
 const icon = (k, s = 24) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 // the + menu: everything you can add, in one place
 function openPlus(){
-  const meal = guessMeal(), items = [['pFood','search','Food'],['pScan','barcode','Barcode'],['pSnap','camera','Snap meal'],['pQuick','bolt','Quick add'],['pWater','drop','Water'],['pEx','run','Exercise'],['pWeight','scale','Weight'],['pNote','note','Note']];
+  const meal = guessMeal(), items = [['pFood','search','Food'],['pScan','barcode','Barcode'],['pSnap','camera','Snap meal'],['pQuick','bolt','Quick add'],['pWater','drop','Water'],['pEx','run','Exercise'],['pLift','dumbbell','Lifting'],['pWeight','scale','Weight'],['pNote','note','Note']];
   openModal(head('Add to ' + (curDate === todayISO() ? 'today' : fmtDay(curDate))) + `<div class="sbody"><div class="pgrid">${items.map(([id, ic, l]) => `<button id="${id}"><span class="pi">${icon(ic)}</span>${l}</button>`).join('')}</div></div>`);
   $('#pFood').onclick = () => openAdd({meal});
   $('#pScan').onclick = () => openScan({meal});
@@ -1329,11 +1342,12 @@ function openPlus(){
   $('#pQuick').onclick = () => openQuickAdd(meal);
   $('#pWater').onclick = () => openWaterSet();
   $('#pEx').onclick = () => openExercise(null);
+  $('#pLift').onclick = () => { if (!LF().A.length && !LF().B.length) { closeModal(); show('lifting'); } else logWorkout(null, curDate); };
   $('#pWeight').onclick = () => openWeightEntry(curDate);
   $('#pNote').onclick = () => { closeModal(); show('diary'); setTimeout(() => { const n = $('#dNote'); if (n) { n.scrollIntoView({block:'center'}); n.focus(); } }, 80); };
 }
 function renderMore(){
-  const rows = [['foods','apple','My foods','Your foods, recipes and favorites'],['targets','target','Targets','Calories, macros, vitamins and goal'],['settings','gear','Settings & backup','AI, units, import, backup']];
+  const rows = [['lifting','dumbbell','Lifting','Workout A and B, weights, reps and progress'],['foods','apple','My foods','Your foods, recipes and favorites'],['targets','target','Targets','Calories, macros, vitamins and goal'],['settings','gear','Settings & backup','AI, units, import, backup']];
   $('#v-more').innerHTML = `<h2>More</h2><div class="panel" style="padding:4px 6px"><div class="list mlist">${rows.map(([k, ic, n, s]) => `<div class="it" data-go="${k}"><span class="ic">${icon(ic, 20)}</span><div class="grow"><div class="nm">${n}</div><div class="sub">${s}</div></div><span class="faint">${icon('chev', 18)}</span></div>`).join('')}</div></div>`;
   $$('#v-more [data-go]').forEach(r => r.onclick = () => r.dataset.go === 'settings' ? $('#settingsBtn').click() : show(r.dataset.go));
 }
@@ -1546,7 +1560,7 @@ function topFoodsFor(id){
 }
 function dayForClaude(d){
   const dd = DAYS[d] || {e:[], x:[]}, t = dayTotals(d), B = budget(d), tg = targets(B);
-  const L = [`My food diary for ${fmtDay(d, {weekday:'long', month:'long', day:'numeric', year:'numeric'})} (from A Better Food Tracker). Please look it over and tell me what to change:`, ''];
+  const L = [`My food diary for ${fmtDay(d, {weekday:'long', month:'long', day:'numeric', year:'numeric'})} (from A Better Health Tracker). Please look it over and tell me what to change:`, ''];
   S().meals.forEach((name, mi) => {
     const es = dd.e.filter(e => e.m === mi); if (!es.length) return;
     L.push(name + ':');
@@ -2071,6 +2085,255 @@ function prompt2(msg, val){
   });
 }
 
+// ---------- lifting: a Workout A / B plan, a log of the weight and reps for every set, progress, and a summary for an AI ----------
+// Weights in the lifting log stay in the unit you logged them in (lb or kg), with dumbbell weights per dumbbell.
+function LF(){
+  if (!M.lift || typeof M.lift !== 'object') M.lift = {A:[], B:[], runs:'', tips:'', log:[], unit: metric() ? 'kg' : 'lb', goal:''};
+  const l = M.lift; ['A', 'B', 'log'].forEach(k => { if (!Array.isArray(l[k])) l[k] = []; });
+  if (l.unit !== 'kg') l.unit = 'lb'; ['runs', 'tips', 'goal'].forEach(k => { if (typeof l[k] !== 'string') l[k] = ''; });
+  return l;
+}
+const EXP = (name, sets, rest, note) => ({id: uid(), name, sets, rest, note, weight:''});
+const samplePlan = () => ({
+  A:[EXP('Goblet squat', '3 × 8–12', '90 sec', 'One dumbbell held at the chest'), EXP('Dumbbell bench press', '3 × 8–12', '90 sec', 'Flat bench'),
+     EXP('Cable row (low pulley)', '3 × 10–12', '90 sec', 'Seated or kneeling, squeeze the shoulder blades'), EXP('Dumbbell Romanian deadlift', '3 × 8–12', '90 sec', 'Slow on the way down'),
+     EXP('Pallof press (cable)', '2 × 10 per side', '60 sec', 'Core: resists twisting')],
+  B:[EXP('Bulgarian split squat', '3 × 8–10 per leg', '90 sec', 'Back foot on the bench'), EXP('Lat pulldown (high pulley)', '3 × 10–12', '90 sec', 'Kneeling if there’s no seat'),
+     EXP('Incline dumbbell press', '3 × 8–12', '90 sec', 'Bench on incline, if it adjusts'), EXP('Dumbbell hip thrust', '3 × 10–12', '90 sec', 'Upper back on the bench'),
+     EXP('Cable woodchop (high to low)', '2 × 10 per side', '60 sec', 'Core: obliques')],
+  runs:'Easy runs: conversational pace, 30–40 minutes.\nIntervals (one run a week, optional): 5 min warm-up, 6 × (1 min hard / 2 min easy), 5 min cool-down.',
+  tips:'Warm up for 5 minutes before the first exercise.\nStop 1–2 reps short of failure and rest the full time between sets.\nWhen every set hits the top of the rep range, add weight next time.'
+});
+// "3 × 8–12" → 3 sets of 8 to 12 reps; "2 × 10 per side" → 2 sets of 10
+function parseSets(s){ const m = String(s || '').match(/(\d+)\s*[×xX*]\s*(\d+)(?:\s*[–\-]\s*(\d+))?/); return m ? {n:+m[1], lo:+m[2], hi:+(m[3] || m[2])} : {n:3, lo:0, hi:0}; }
+const sumReps = e => (e.reps || []).reduce((t, r) => t + (r || 0), 0);
+// strength estimate from the best set (Epley); with no weight (bodyweight), the total reps
+const strength = e => e.wt > 0 ? Math.max(0, ...(e.reps || []).filter(r => r > 0).map(r => e.wt * (1 + r / 30))) : sumReps(e);
+const fmtWt = w => (Math.round(w * 10) / 10).toLocaleString(undefined, {maximumFractionDigits:1}) + ' ' + LF().unit;
+const setText = e => (e.wt > 0 ? fmtWt(e.wt) : 'Bodyweight') + ' × ' + (e.reps || []).filter(r => r > 0).join(', ');
+const logsSorted = () => LF().log.slice().sort((a, b) => a.date.localeCompare(b.date) || (a.t || 0) - (b.t || 0));
+const sameEx = (a, b) => (a.id && b.id && a.id === b.id) || String(a.name).trim().toLowerCase() === String(b.name).trim().toLowerCase();
+function prevEx(e, log){ const all = logsSorted(), i = all.indexOf(log);
+  for (let k = (i < 0 ? all.length : i) - 1; k >= 0; k--) { const x = all[k].ex.find(y => sameEx(y, e) && sumReps(y) > 0); if (x) return {e:x, date:all[k].date}; } return null; }
+const planEx = e => [...LF().A, ...LF().B].find(x => sameEx(x, e));
+function compareEx(e, log){
+  const p = prevEx(e, log), plan = planEx(e), rng = parseSets(plan ? plan.sets : ''), done = (e.reps || []).filter(r => r > 0);
+  const topped = rng.hi > 0 && done.length >= rng.n && done.slice(0, rng.n).every(r => r >= rng.hi);
+  const out = {e, prev:p, status:'new', change:'First time logged', next:''};
+  if (p) {
+    const dw = e.wt - p.e.wt, dr = sumReps(e) - sumReps(p.e), s1 = strength(e), s0 = strength(p.e), pct = s0 ? (s1 - s0) / s0 * 100 : 0;
+    const reps = n => Math.abs(n) + (Math.abs(n) === 1 ? ' rep' : ' reps');
+    if (dw > 0) { out.status = pct >= -5 ? 'up' : 'down'; out.change = '+' + fmtWt(dw) + (dr ? ', ' + (dr > 0 ? '+' : '−') + reps(dr) + ' in total' : ', same reps'); }
+    else if (dw < 0) { out.status = pct > 1 ? 'up' : 'down'; out.change = '−' + fmtWt(-dw) + (dr ? ', ' + (dr > 0 ? '+' : '−') + reps(dr) + ' in total' : ', same reps'); }
+    else { out.status = dr > 0 ? 'up' : dr < 0 ? 'down' : 'same'; out.change = dr ? (dr > 0 ? '+' : '−') + reps(dr) + ' at the same weight' : 'Same weight and reps'; }
+    if (s0 && e.wt > 0 && Math.abs(pct) >= 0.5) out.change += ' · strength ' + (pct > 0 ? '+' : '−') + Math.abs(Math.round(pct)) + '%';
+  }
+  const w = e.wt > 0 ? fmtWt(e.wt) : 'bodyweight';
+  out.next = topped ? 'Every set hit ' + rng.hi + ': go up one weight next time.'
+    : out.status === 'down' ? 'Stay at ' + w + ' and aim to match last time.'
+    : rng.hi ? 'Stay at ' + w + ' and add a rep or two, working up to ' + rng.n + ' × ' + rng.hi + '.' : 'Stay at ' + w + ' and add a rep or two.';
+  return out;
+}
+// Monday-to-Sunday week holding date d
+const weekMon = d => addDays(d, -((parseISO(d).getDay() + 6) % 7));
+function weekProgress(d){
+  const mon = weekMon(d), sun = addDays(mon, 6), logs = logsSorted().filter(l => l.date >= mon && l.date <= sun), last = {};
+  logs.forEach(l => l.ex.forEach(e => { if (sumReps(e) > 0) last[(e.id || e.name).toLowerCase()] = {e, log:l}; }));
+  const rows = Object.values(last).map(({e, log}) => ({...compareEx(e, log), date:log.date, w:log.w}));
+  const n = k => rows.filter(r => r.status === k).length;
+  return {rows, logs, up:n('up'), same:n('same'), down:n('down'), fresh:n('new')};
+}
+const nextLetter = () => { const l = logsSorted().pop(); return l ? (l.w === 'A' ? 'B' : 'A') : 'A'; };
+const LST = {up:['Improving', 'l-g'], same:['Same', ''], down:['Down', 'l-o'], new:['First time', '']};
+function progressHTML(compact){
+  const p = weekProgress(todayISO()), all = logsSorted();
+  const btns = `<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm pri" data-wlog="new">Log Workout ${nextLetter()}</button>${all.length ? '<button class="btn sm" data-wai>Copy for AI</button>' : ''}${compact ? '<button class="btn sm" data-golift>Lifting</button>' : ''}</div>`;
+  if (!p.rows.length) {
+    const lastL = all[all.length - 1];
+    return `<div class="panel"><h3 style="margin:0 0 6px">Lifting this week</h3><p class="small muted" style="margin:0">${lastL ? 'Nothing logged this week yet. Last logged: Workout ' + esc(lastL.w) + ' on ' + esc(fmtDay(lastL.date, {weekday:'long', month:'short', day:'numeric'})) + '.' : 'Log the weight and reps after each lift, and this shows whether you’re improving, holding or slipping, exercise by exercise, with what to try next time.'}</p>${btns}</div>`;
+  }
+  const head = p.down > p.up ? ['Down this week', 'l-o'] : p.up > 0 && p.up >= p.down ? ['Improving this week', 'l-g'] : ['Holding steady this week', ''];
+  const parts = [p.up && p.up + ' improving', p.same && p.same + ' the same', p.down && p.down + ' down', p.fresh && p.fresh + ' first time'].filter(Boolean).join(' · ');
+  const tip = p.down >= 2 ? 'Several lifts went down. Check your sleep and food (a big calorie deficit makes this common), and repeat the same weights next time rather than dropping them.'
+    : p.up && !p.down ? 'Everything that moved went the right way. Keep going.' : '';
+  const rows = p.rows.map(r => `<div class="lrowp"><div class="row" style="justify-content:space-between;gap:6px;flex-wrap:nowrap"><b>${esc(r.e.name)}</b><span class="pbadge ${LST[r.status][1]}">${LST[r.status][0]}</span></div>
+    <div class="small">${esc(setText(r.e))} <span class="muted">· ${esc(fmtDay(r.date))}</span></div>
+    ${r.prev ? `<div class="small muted">Last time: ${esc(setText(r.prev.e))} · ${esc(fmtDay(r.prev.date))}</div>` : ''}
+    <div class="small">${esc(r.change)}</div><div class="small ltip">${esc(r.next)}</div></div>`).join('');
+  return `<div class="panel"><h3 style="margin:0 0 6px">Lifting this week</h3><div class="row" style="gap:8px;flex-wrap:wrap"><span class="pbadge ${head[1]}" style="font-size:13px">${head[0]}</span><span class="muted small">${parts} · ${p.logs.length} session${p.logs.length === 1 ? '' : 's'}</span></div>
+    ${tip ? `<p class="small muted" style="margin:8px 0 0">${tip}</p>` : ''}
+    ${compact ? '' : `<div class="lplist">${rows}</div>`}${btns}</div>`;
+}
+function wireLift(el){
+  $$('[data-wlog]', el).forEach(b => b.onclick = () => logWorkout(b.dataset.wlog === 'new' ? null : LF().log.find(l => l.id === b.dataset.wlog)));
+  $$('[data-wai]', el).forEach(b => b.onclick = copyLiftForAI);
+  $$('[data-golift]', el).forEach(b => b.onclick = () => show('lifting'));
+}
+// the diary exercise entry that carries a logged workout's calories
+function liftToDiary(log){
+  const L = LF(), toKg = w => w > 0 ? (L.unit === 'kg' ? w : w / KG_LB) : null;
+  const old = log.xd && DAYS[log.xd] ? DAYS[log.xd].x.find(x => x.id === log.xid) : null;
+  if (old) { DAYS[log.xd].x = DAYS[log.xd].x.filter(x => x !== old); touchDay(log.xd); }
+  if (!log.min) { delete log.xid; delete log.xd; return; }
+  const rec = {name: 'Workout ' + log.w, act:'lift', min: log.min, effort: log.effort ?? 1, hr: old ? old.hr : null, device: old ? old.device : null,
+    lifts: log.ex.map(e => { const n = e.reps.filter(r => r > 0); return {n: e.name, sets: n.length, reps: Math.round(sumReps(e) / (n.length || 1)), w: toKg(e.wt)}; }), wlog: log.id};
+  const est = exerciseEstimates(rec), keepOwn = old && old.method && old.method !== 'met' && est.some(e => e.id === old.method);
+  rec.method = keepOwn ? old.method : 'met';
+  rec.kcal = old && old.method === 'manual' ? old.kcal : (est.find(e => e.id === rec.method) || {}).kcal || 0;
+  if (old && old.method === 'manual') rec.method = 'manual';
+  const x = {id: old ? old.id : uid(), ...rec};
+  day(log.date).x.push(x); touchDay(log.date); log.xid = x.id; log.xd = log.date;
+}
+function logWorkout(log, onDate){
+  const L = LF(), d0 = log ? log.date : (onDate || curDate || todayISO()), lastL = logsSorted().pop();
+  let w = log ? log.w : nextLetter();
+  const minDef = log ? log.min : lastL && lastL.min != null ? lastL.min : 45, effDef = log ? (log.effort ?? 1) : lastL ? (lastL.effort ?? 1) : 1;
+  const draw = () => {
+    const list = L[w] || [];
+    $('#lgList').innerHTML = list.length ? list.map(x => { const rng = parseSets(x.sets), was = log && log.ex.find(e => sameEx(e, x)), p = prevEx(x, log || {date:'9999'}), n = Math.max(rng.n, was ? was.reps.length : 0, 1);
+      const wt = was ? was.wt : p ? p.e.wt : parseFloat(x.weight) || '';
+      return `<div class="lgex" data-lx="${x.id}"><div class="row" style="justify-content:space-between;gap:6px"><b>${esc(x.name)}</b><span class="muted small">${esc(x.sets)}</span></div>
+        <div class="small muted">${p ? 'Last time: ' + esc(setText(p.e)) + ' · ' + esc(fmtDay(p.date)) : 'Not logged before'}</div>
+        <div class="lgrow"><label>Weight (${L.unit})<input type="number" inputmode="decimal" min="0" step="any" data-wt value="${wt === '' ? '' : wt}"></label>
+        ${Array.from({length:n}, (_, i) => `<label>Set ${i + 1}<input type="number" inputmode="numeric" min="0" max="999" data-rep value="${was && was.reps[i] ? was.reps[i] : ''}" placeholder="${p && p.e.reps[i] ? p.e.reps[i] : rng.hi || ''}"></label>`).join('')}</div></div>`; }).join('')
+      : '<p class="small muted">This workout has no exercises yet. Add them on the Lifting page.</p>';
+  };
+  openModal(head((log ? 'Edit' : 'Log') + ' a workout') + `<div class="sbody">
+    <div class="two"><div><label class="f" for="lgDate" style="margin-top:0">Date</label><input type="date" id="lgDate" value="${d0}"></div>
+      <div><label class="f" for="lgW" style="margin-top:0">Workout</label><select id="lgW"><option value="A" ${w === 'A' ? 'selected' : ''}>Workout A</option><option value="B" ${w === 'B' ? 'selected' : ''}>Workout B</option></select></div></div>
+    <div class="row" style="gap:8px;margin-top:10px"><span class="small muted">Weights in</span><div class="seg" id="lgU"><button data-u="lb" class="${L.unit === 'lb' ? 'on' : ''}">lb</button><button data-u="kg" class="${L.unit === 'kg' ? 'on' : ''}">kg</button></div></div>
+    <p class="tiny muted">Enter the weight you used (one dumbbell, or the cable stack) and the reps for each set. Leave an exercise blank if you skipped it. The grey numbers are last time’s reps.</p>
+    <div id="lgList"></div>
+    <label class="f">Calories burned (added to your diary as exercise)</label>
+    <div class="two"><div><label class="tiny muted" for="lgMin">Minutes (blank: don't add)</label><input type="number" inputmode="numeric" id="lgMin" value="${minDef ?? ''}"></div>
+      <div><label class="tiny muted">How hard</label><div class="seg" id="lgEff">${EFFORT.map(([n], i) => `<button data-e="${i}" class="${effDef === i ? 'on' : ''}">${n}</button>`).join('')}</div></div></div>
+    <p class="tiny muted">Uses the weight-lifting estimate, net of what you'd burn resting. Tap the entry in your diary to add your heart rate or watch calories.</p>
+  </div><div class="sfoot">${log ? '<button class="btn danger" id="lgDel">Delete</button>' : ''}<button class="btn pri block" id="lgSave">${log ? 'Save' : 'Log workout'}</button></div>`);
+  let eff = effDef;
+  draw();
+  $('#lgW').onchange = () => { w = $('#lgW').value; draw(); };
+  $('#lgU').onclick = e => { const b = e.target.closest('[data-u]'); if (!b) return; L.unit = b.dataset.u; save('main'); $$('#lgU button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
+  $('#lgEff').onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; eff = +b.dataset.e; $$('#lgEff button').forEach(x => x.classList.toggle('on', x === b)); };
+  if (log) $('#lgDel').onclick = async () => { if (!await ask('Delete this workout log? Its calories come out of your diary too.', 'Delete', true)) return; log.min = null; liftToDiary(log); L.log = L.log.filter(l => l !== log); save('main'); closeModal(); render(); toast('Deleted'); };
+  $('#lgSave').onclick = () => {
+    const date = $('#lgDate').value; if (!date) { toast('Pick a date'); return; }
+    const ex = $$('#lgList [data-lx]').map(r => { const x = L[w].find(y => y.id === r.dataset.lx);
+      return {id: x.id, name: x.name, wt: Math.max(0, num($('[data-wt]', r).value) || 0), reps: $$('[data-rep]', r).map(i => Math.max(0, parseInt(i.value, 10) || 0))}; })
+      .filter(e => sumReps(e) > 0).map(e => { while (e.reps.length && !e.reps[e.reps.length - 1]) e.reps.pop(); return e; });
+    if (!ex.length) { toast('Enter the reps for at least one exercise'); return; }
+    const v = {date, w, ex, min: num($('#lgMin').value), effort: eff};
+    let rec = log; if (rec) Object.assign(rec, v); else { rec = {id: uid(), t: Date.now(), ...v}; L.log.push(rec); }
+    // remember the latest weight on the plan
+    ex.forEach(e => { const x = L[w].find(y => y.id === e.id); if (x && e.wt > 0) x.weight = fmtWt(e.wt); });
+    liftToDiary(rec);
+    save('main'); closeModal(); render(); toast(log ? 'Saved' : 'Workout ' + w + ' logged');
+  };
+}
+// a plain-text summary to paste into an AI chat, with your food and weight for context
+function liftAIText(){
+  const L = LF(), all = logsSorted(), since = addDays(todayISO(), -56), recent = all.filter(l => l.date >= since).reverse(), p = weekProgress(todayISO());
+  const plan = k => L[k].map(x => `- ${x.name}: ${x.sets}, rest ${x.rest}${x.weight ? ', current weight ' + x.weight : ''}`).join('\n') || '- (empty)';
+  const ds = Array.from({length:7}, (_, i) => addDays(todayISO(), -1 - i)).filter(d => DAYS[d] && DAYS[d].e.length);
+  const avg = k => ds.length ? ds.reduce((s, d) => s + (dayTotals(d)[k] || 0), 0) / ds.length : null, tg = targets(), kg = currentKg(), wt = v => v == null ? '?' : metric() ? r1(v) + ' kg' : r1(v * KG_LB) + ' lb';
+  const s = S(), gw = s.goalWeightKg;
+  const food = ds.length ? `Last ${ds.length} logged day${ds.length === 1 ? '' : 's'}: about ${r0(avg('kcal'))} kcal a day (target ${r0(tg.kcal.min)}), ${r0(avg('protein'))} g protein (target ${r0(tg.protein.min)} g).` : 'No food logged in the last week.';
+  const ago = addDays(todayISO(), -28), w0 = M.weights.filter(x => x.d >= ago && x.d <= addDays(todayISO(), -7)).sort((a, b) => a.d < b.d ? -1 : 1)[0];
+  return [
+    'Here is my strength training from my tracker. Please suggest the weight and target reps for each exercise in my next Workout A and Workout B so I keep making progress, and point out anything that looks stalled, too aggressive, or worth changing.',
+    'Answer with a short table for each workout (exercise, next weight, target reps, why), then any other advice.',
+    '', 'ABOUT ME AND MY GOAL', L.goal.trim() || '(not filled in)',
+    '', 'BODY AND FOOD', `Weight now: ${wt(kg)}${w0 ? ` (${wt(w0.kg)} on ${w0.d})` : ''}${gw ? `, goal ${wt(gw)}` : ''}. Goal: ${goalKind() === 'lose' ? 'lose weight' : goalKind() === 'gain' ? 'gain weight' : 'maintain'}.`, food,
+    '', 'SCHEDULE', `Lifts alternate Workout A and B. Weights are in ${L.unit}; dumbbell weights are per dumbbell.`,
+    '', 'WORKOUT A', plan('A'), '', 'WORKOUT B', plan('B'),
+    ...(L.tips ? ['', 'MY CURRENT RULES', L.tips] : []),
+    '', 'THIS WEEK', p.rows.length ? p.rows.map(r => `- ${r.e.name}: ${LST[r.status][0].toLowerCase()} (${r.change})`).join('\n') : '- Nothing logged yet this week.',
+    '', 'LOG, LAST 8 WEEKS (newest first)', recent.length ? recent.map(l => `${l.date} (${fmtDay(l.date, {weekday:'short'})}) Workout ${l.w}\n` + l.ex.map(e => `- ${e.name}: ${setText(e)}`).join('\n')).join('\n\n') : '(no sessions logged)'
+  ].join('\n');
+}
+function copyLiftForAI(){
+  const L = LF();
+  openModal(head('Copy for an AI chat') + `<div class="sbody">
+    <p class="small muted" style="margin-top:0">Paste this into any AI chat to get advice on your next weights and reps. Nothing is sent anywhere; it only copies text. It includes your recent calories, protein and weight, since they affect strength.</p>
+    <label class="f" for="aiGoal">About you and your goal (saved for next time)</label><textarea id="aiGoal" rows="3" placeholder="e.g. Losing fat while keeping strength; dumbbells go up in 5 lb steps">${esc(L.goal)}</textarea>
+    <label class="f" for="aiTxt">What gets copied</label><textarea id="aiTxt" rows="10" readonly></textarea>
+  </div><div class="sfoot"><button class="btn pri block" id="aiCopy">Copy</button></div>`);
+  const fill = () => { $('#aiTxt').value = liftAIText(); }; fill();
+  $('#aiGoal').oninput = () => { L.goal = $('#aiGoal').value; save('main'); fill(); };
+  $('#aiCopy').onclick = async () => {
+    const txt = liftAIText(), ta = $('#aiTxt');
+    try { await navigator.clipboard.writeText(txt); toast('Copied. Paste it into your AI chat'); return; } catch(e) {}
+    try { ta.removeAttribute('readonly'); ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length); const ok = document.execCommand('copy'); ta.setAttribute('readonly', ''); if (ok) { toast('Copied. Paste it into your AI chat'); return; } } catch(e) {}
+    toast('Select the text and copy it');
+  };
+}
+// bring the plan and log over from an A Better Life Tracker backup
+function importLifeTracker(json){
+  const s = json && json.data && json.data.workouts ? json.data : json && json.workouts ? json : null;
+  if (!s || !s.workouts || (!Array.isArray(s.workouts.A) && !Array.isArray(s.wlog))) return null;
+  const L = LF(), had = L.A.length + L.B.length, ids = new Set(L.log.map(l => l.id));
+  const clean = a => (Array.isArray(a) ? a : []).filter(x => x && x.name).map(x => ({id: String(x.id || uid()), name: String(x.name), sets: String(x.sets || ''), rest: String(x.rest || ''), note: String(x.note || ''), weight: String(x.weight || '')}));
+  L.A = clean(s.workouts.A); L.B = clean(s.workouts.B);
+  if (typeof s.workouts.runs === 'string') L.runs = s.workouts.runs;
+  if (typeof s.workouts.tips === 'string') L.tips = s.workouts.tips;
+  if (s.wUnit === 'kg' || s.wUnit === 'lb') L.unit = s.wUnit;
+  if (typeof s.wGoal === 'string' && s.wGoal.trim() && !L.goal.trim()) L.goal = s.wGoal;
+  let n = 0;
+  (Array.isArray(s.wlog) ? s.wlog : []).forEach(l => {
+    if (!l || !/^\d{4}-\d\d-\d\d$/.test(l.date) || !Array.isArray(l.ex) || ids.has(l.id)) return;
+    L.log.push({id: String(l.id || uid()), t: l.t || 0, date: l.date, w: l.w === 'B' ? 'B' : 'A', ex: l.ex.filter(e => e && e.name).map(e => ({id: e.id, name: String(e.name), wt: +e.wt || 0, reps: (e.reps || []).map(r => +r || 0)}))}); n++;
+  });
+  save('main');
+  return {plan: L.A.length + L.B.length, replaced: had, logs: n};
+}
+function pickLifeTracker(){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    let j; try { j = JSON.parse(await f.text()); } catch(e) { toast('That file isn’t a backup'); return; }
+    if (LF().A.length + LF().B.length && !await ask('Replace your Workout A and B with the plan from this backup? Logged workouts are kept, and new ones from the backup are added.', 'Replace')) return;
+    const r = importLifeTracker(j);
+    if (!r) { toast('No workout plan in that file. Use a backup from A Better Life Tracker.'); return; }
+    render(); toast(`Imported ${r.plan} exercise${r.plan === 1 ? '' : 's'} and ${r.logs} logged workout${r.logs === 1 ? '' : 's'}`, 4000);
+  };
+  inp.click();
+}
+let liftEdit = false;
+function renderLifting(){
+  const L = LF(), el = $('#v-lifting'), empty = !L.A.length && !L.B.length;
+  const exEdit = (k, x, i, n) => `<div class="exedit" data-ex="${x.id}" data-w="${k}">
+      <label class="tiny muted">Exercise<input type="text" data-f="name" value="${esc(x.name)}" maxlength="80"></label>
+      <div class="two"><label class="tiny muted">Sets × reps<input type="text" data-f="sets" value="${esc(x.sets)}" placeholder="3 × 8–12"></label><label class="tiny muted">Rest<input type="text" data-f="rest" value="${esc(x.rest)}" placeholder="90 sec"></label></div>
+      <label class="tiny muted">Weight<input type="text" data-f="weight" value="${esc(x.weight)}" placeholder="e.g. 30 lb"></label>
+      <label class="tiny muted">How to do it<textarea data-f="note" rows="2">${esc(x.note)}</textarea></label>
+      <div class="row" style="gap:6px"><button class="btn sm" data-mv="-1" ${i ? '' : 'disabled'} aria-label="Move up">↑ Up</button><button class="btn sm" data-mv="1" ${i < n - 1 ? '' : 'disabled'} aria-label="Move down">↓ Down</button><button class="btn sm danger" data-rm="${x.id}" style="margin-left:auto">Remove</button></div></div>`;
+  const table = k => `<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Workout ${k}</h3><button class="btn sm" data-ledit>${liftEdit ? 'Done' : 'Edit'}</button></div>
+    ${liftEdit ? `<p class="tiny muted" style="margin:0">Changes save as you type. Sets × reps grades your progress, so keep it like “3 × 8–12”.</p>${L[k].map((x, i) => exEdit(k, x, i, L[k].length)).join('') || '<p class="small muted">No exercises yet.</p>'}<button class="btn sm" data-add="${k}" style="margin-top:6px">+ Add exercise</button>`
+    : `<div class="ltable">${L[k].map(x => `<div class="lex" data-ex="${x.id}" data-w="${k}"><div class="grow"><b>${esc(x.name)}</b><div class="tiny muted">${esc(x.sets)}${x.rest ? ' · rest ' + esc(x.rest) : ''}${x.note ? ' · ' + esc(x.note) : ''}</div></div><input type="text" data-f="weight" value="${esc(x.weight)}" placeholder="${L.unit}" aria-label="Weight for ${esc(x.name)}"></div>`).join('') || '<p class="small muted">No exercises yet. Tap Edit to add some.</p>'}</div>`}</div>`;
+  const lines = t => (t || '').split('\n').filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('');
+  const hist = logsSorted().reverse().slice(0, 15);
+  el.innerHTML = `<div class="row" style="margin-bottom:12px"><h2 style="margin:0">Lifting</h2><button class="btn pri right" data-wlog="new">+ Log Workout ${nextLetter()}</button></div>
+    ${empty ? `<div class="panel"><h3 style="margin:0 0 6px">Set up your workouts</h3><p class="small muted" style="margin:0 0 10px">Two workouts, A and B, that you alternate. Bring yours over from A Better Life Tracker (download a backup there, then pick it here), start from a sample plan, or type your own.</p>
+      <div class="row" style="gap:8px"><button class="btn sm pri" id="lfImp">Import from Life Tracker</button><button class="btn sm" id="lfSample">Use the sample plan</button><button class="btn sm" id="lfOwn">Start empty</button></div></div>` : progressHTML(false)}
+    ${empty ? '' : table('A') + table('B')}
+    ${hist.length ? `<div class="panel"><h3 style="margin:0 0 6px">Logged workouts</h3><div class="list">${hist.map(l => { const x = l.xd && DAYS[l.xd] ? DAYS[l.xd].x.find(z => z.id === l.xid) : null;
+      return `<div class="it" data-wlog="${l.id}"><div class="grow"><div class="nm"><b>Workout ${esc(l.w)}</b> · ${esc(fmtDay(l.date, {weekday:'short', month:'short', day:'numeric'}))}</div><div class="tiny muted">${l.ex.map(e => esc(e.name.split(' (')[0]) + ' ' + esc(e.wt > 0 ? fmtWt(e.wt) : 'BW')).join(' · ')}</div></div>${x ? `<span class="small muted num">${r0(x.kcal)} kcal</span>` : ''}</div>`; }).join('')}</div></div>` : ''}
+    ${empty ? '' : `<div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Runs</h3><button class="btn sm" data-ledit>${liftEdit ? 'Done' : 'Edit'}</button></div>${liftEdit ? `<textarea id="lfRuns" rows="4">${esc(L.runs)}</textarea>` : L.runs ? `<ul class="ltips">${lines(L.runs)}</ul>` : '<p class="small muted" style="margin:0">Nothing yet.</p>'}</div>
+    <div class="panel"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Tips</h3><button class="btn sm" data-ledit>${liftEdit ? 'Done' : 'Edit'}</button></div>${liftEdit ? `<textarea id="lfTips" rows="4">${esc(L.tips)}</textarea>` : L.tips ? `<ul class="ltips">${lines(L.tips)}</ul>` : '<p class="small muted" style="margin:0">Nothing yet.</p>'}</div>
+    <p class="tiny muted">Logging a workout also adds its calories to that day's exercise. Have a plan in A Better Life Tracker? <button class="linkish" id="lfImp2">Import it from a backup</button>.</p>`}`;
+  $$('[data-ex] input, [data-ex] textarea', el).forEach(i => i.onchange = () => { const r = i.closest('[data-ex]'), x = L[r.dataset.w].find(y => y.id === r.dataset.ex); if (x) { x[i.dataset.f] = i.value.trim(); save('main'); } });
+  $$('[data-rm]', el).forEach(b => b.onclick = async () => { const r = b.closest('[data-ex]'), k = r.dataset.w, x = L[k].find(y => y.id === b.dataset.rm);
+    if (!await ask('Remove ' + (x ? x.name : 'this exercise') + ' from Workout ' + k + '? Your logged workouts keep it.', 'Remove', true)) return; L[k] = L[k].filter(y => y.id !== b.dataset.rm); save('main'); renderLifting(); });
+  $$('[data-mv]', el).forEach(b => b.onclick = () => { const r = b.closest('[data-ex]'), A = L[r.dataset.w], i = A.findIndex(y => y.id === r.dataset.ex), j = i + +b.dataset.mv;
+    if (i < 0 || j < 0 || j >= A.length) return; [A[i], A[j]] = [A[j], A[i]]; save('main'); renderLifting(); });
+  $$('[data-ledit]', el).forEach(b => b.onclick = () => { liftEdit = !liftEdit; renderLifting(); });
+  $$('[data-add]', el).forEach(b => b.onclick = () => { L[b.dataset.add].push(EXP('New exercise', '3 × 10', '90 sec', '')); save('main'); renderLifting(); });
+  [['lfRuns', 'runs'], ['lfTips', 'tips']].forEach(([id, k]) => { const t = $('#' + id); if (t) t.onchange = () => { L[k] = t.value; save('main'); }; });
+  [$('#lfImp'), $('#lfImp2')].forEach(b => { if (b) b.onclick = pickLifeTracker; });
+  const sm = $('#lfSample'); if (sm) sm.onclick = () => { Object.assign(L, samplePlan()); save('main'); renderLifting(); };
+  const ow = $('#lfOwn'); if (ow) ow.onclick = () => { L.A.push(EXP('New exercise', '3 × 10', '90 sec', '')); L.B.push(EXP('New exercise', '3 × 10', '90 sec', '')); liftEdit = true; save('main'); renderLifting(); };
+  wireLift(el);
+}
+
 // ---------- barcode scanning ----------
 let camStream = null, camTimer = null;
 function stopCamera(){ clearTimeout(camTimer); camTimer = null; if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } }
@@ -2366,7 +2629,7 @@ function topFoods(days){
   return Object.entries(c).filter(([id]) => FOODS[id]).map(([id, x]) => ({f: FOODS[id], ...x})).sort((a, b) => b.k - a.k).slice(0, 10);
 }
 function rangeForClaude(ds, T, n, tg){
-  const L = [`My nutrition from ${fmtDay(ds[0])} to ${fmtDay(ds[ds.length - 1])} (A Better Food Tracker), averages over ${n} logged days:`,
+  const L = [`My nutrition from ${fmtDay(ds[0])} to ${fmtDay(ds[ds.length - 1])} (A Better Health Tracker), averages over ${n} logged days:`,
     `Calories ${r0(T.kcal / n)} (target ${calTarget()}), protein ${r0(T.protein / n)} g (target ${r0(tg.protein.min)}), carbs ${r0(T.carbs / n)} g, fat ${r0(T.fat / n)} g, fiber ${r0((T.fiber || 0) / n)} g, sodium ${r0((T.sodium || 0) / n)} mg.`];
   const w = M.weights.filter(x => x.d >= ds[0]).sort((a, b) => a.d < b.d ? -1 : 1);
   if (w.length > 1) L.push(`Weight: ${wShow(w[0].kg)} → ${wShow(w[w.length - 1].kg)} ${wUnit()} (${w.length} weigh-ins).`);
@@ -2621,7 +2884,7 @@ $('#settingsBtn').onclick = () => {
     <label class="f" for="stUsda">USDA API key (optional)</label><input type="text" id="stUsda" value="${esc(s.usdaKey)}" placeholder="DEMO_KEY is used if empty" autocomplete="off">
     <h3>Import</h3>
     <p class="small muted" style="margin-top:0">Coming from Cronometer? In Cronometer go to <b>Settings → Account → Export Data</b> and export <b>Daily Nutrition</b>, <b>Servings</b> (food &amp; recipe entries), <b>Exercises</b>, <b>Biometrics</b> and <b>Notes</b>. Choose all the .csv files here at once. Days already in this tracker get the imported foods added.</p>
-    <div class="row"><button class="btn" id="stImp">Import backup or Cronometer files</button></div><div class="small muted" id="stImpMsg" style="margin-top:6px"></div>
+    <div class="row"><button class="btn" id="stImp">Import a backup, Cronometer or Life Tracker files</button></div><div class="small muted" id="stImpMsg" style="margin-top:6px"></div>
     <h3>Backup</h3>
     <p class="small" style="margin-top:0">${PV ? '<span class="schip c-ok">Saved to your server</span> Your diary is kept on your PageVault server. A backup is still handy to move it somewhere else.' : `<span class="schip c-info">Saved on this device only</span> ${M.lastBackup ? 'Last backup ' + agoTxt(M.lastBackup) + '.' : 'Never backed up.'} You'll get a reminder after 7 days without one.`}</p>
     <div class="row"><button class="btn" id="stExp">Back up (download)</button><button class="btn" id="stCsv">All food entries (.csv)</button></div>
@@ -2660,6 +2923,10 @@ $('#impFile').onchange = async e => {
     const json = files.find(f => /\.json$/i.test(f.name) || f.type === 'application/json');
     if (json) {
       const j = JSON.parse(await json.text()), d = j && j.data;
+      if (d && d.workouts && !d.main) {   // a backup from A Better Life Tracker: bring over its workout plan and lifting log
+        if ((LF().A.length || LF().B.length) && !await ask('Replace your Workout A and B with the plan from this Life Tracker backup? Logged workouts are kept, and new ones are added.', 'Replace')) return;
+        const r = importLifeTracker(j); msg(`Imported ${r.plan} exercises and ${r.logs} logged workouts from A Better Life Tracker.`); toast('Workouts imported'); render(); return;
+      }
       if (!d || !d.main || !d.foods) throw new Error("That isn't a backup from this app.");
       if (!await ask('Restore this backup? It replaces everything in the tracker now.', 'Restore', true)) return;
       for (const k in DAYS) dirtyYears.add(k.slice(0, 4));
