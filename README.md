@@ -6,7 +6,7 @@
 
 **Nutrition, Macros, Water & Weight: a Cronometer-style food diary in one file**
 
-![Version](https://img.shields.io/badge/version-2026--11--30_mk4-059669)
+![Version](https://img.shields.io/badge/version-2026--11--30_mk5-059669)
 ![Single file](https://img.shields.io/badge/single%20file-HTML-047857)
 ![No account needed](https://img.shields.io/badge/no%20sign--up-required-334155)
 ![PageVault ready](https://img.shields.io/badge/PageVault-ready-2563eb)
@@ -134,7 +134,7 @@ Each year of your diary is saved separately, so years of logging stay quick to s
 
 ## Versioning
 
-Only the newest release is kept in the repo: `A-Better-Food-Tracker-2026-11-30-mk4.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
+Only the newest release is kept in the repo: `A-Better-Food-Tracker-2026-11-30-mk5.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
 
 Releases are named with their date. The first release of a day is just the date; later releases that same day add `mk1`, `mk2`, `mk3`… (the count starts over each day). The version is also shown inside the app.
 
@@ -142,6 +142,7 @@ Releases are named with their date. The first release of a day is just the date;
 
 | Version | Notes |
 |---|---|
+| **2026-11-30 mk5** | **Macros in color too.** On the diary, the calories number and the protein, carbs, fat and fiber amounts turn yellow, orange or red text as they near or pass their targets (green when protein or fiber is reached), with a percent badge next to each and a short note under the bar ("38 g left", "64 g over · stop"). Net carbs moved under the carbs bar. Colored text uses darker shades so it stays readable in Day and Dark. |
 | **2026-11-30 mk4** | **Easier-to-read nutrients and warning colors.** Nutrient rows are larger, with the amount against your target, a percent badge, and what's left or how far over you are; two columns on wider screens, and rows without a target show just the amount. Calories, carbs, fat and limits turn yellow at 50%, orange at 75% and red at 100% with "stop for today" (on the diary's calories and macro bars too); protein, fiber and vitamins turn green when reached. Settings has **Warning colors** (calories, carbs, fat & limits, all nutrients, or off) and the three percentages. Every color also has words and an icon. |
 | **2026-11-30 mk3** | **More accurate goal dates and trend.** When you set your own calories, the goal date now uses the rate those calories actually give against your maintenance, instead of your chosen goal rate. A weigh-in after more than 2 weeks without one starts the trend over, so an old reading (like last year's body scan) no longer drags it, and the 7- and 30-day changes only show when you weighed in around then. **Cronometer import** now works with the basic export, where foods are listed without nutrients: each meal comes in with its exact totals from Daily Nutrition. Water logged as food goes on the water tracker, and importing again doesn't double it. |
 | **2026-11-30 mk2** | **Workouts and lifting.** Exercise is now Lifting, Circuit training, Treadmill, Running, Walking, Hiking, Cycling, Stationary bike, Elliptical, Rowing, Swimming, HIIT, Sports, Yoga and Other. Enter minutes plus any of average heart rate, speed and incline, distance, how hard it felt, or your watch's calories, and every estimate shows side by side with the most accurate one recommended (pace and incline, then heart rate for cardio; effort for lifting, since heart rate reads high there). You can pick another or type your own. Estimates count only calories above resting, so they aren't counted twice with your daily target. Log lifts with sets, reps and weight, see total volume, and save workouts for one-tap logging that remember your latest weights. Workouts and lifts are included in **Copy day**. |
