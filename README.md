@@ -6,7 +6,7 @@
 
 **Food, Nutrition, Weight & Workouts: a Cronometer-style food diary and lifting log in one file**
 
-![Version](https://img.shields.io/badge/version-2026--12--01-059669)
+![Version](https://img.shields.io/badge/version-2026--12--01_mk1-059669)
 ![Single file](https://img.shields.io/badge/single%20file-HTML-047857)
 ![No account needed](https://img.shields.io/badge/no%20sign--up-required-334155)
 ![PageVault ready](https://img.shields.io/badge/PageVault-ready-2563eb)
@@ -24,7 +24,7 @@
 
 ## Overview
 
-A Better Health Tracker (formerly A Better Food Tracker) is a food diary in the spirit of Cronometer, with a lifting log built in: log what you eat, see calories, macros and more than 35 vitamins and minerals against your own targets, and keep an eye on water and weight. Scan a barcode, search USDA and Open Food Facts, or snap a photo of your plate and let AI work out what's on it. Pick lose, maintain or gain and your calories and macros balance themselves, with a date for when you'll reach your goal weight. Follow a Workout A / Workout B plan, log the weight and reps for every set, and see whether each lift is improving. It's all in one HTML file, with nothing to install and no sign-up.
+A Better Health Tracker (formerly A Better Food Tracker) is a food diary in the spirit of Cronometer, with a lifting log built in: log what you eat, see calories, macros and more than 35 vitamins and minerals against your own targets, and keep an eye on water and weight. Scan a barcode, search USDA and Open Food Facts, or snap a photo of your plate and let AI work out what's on it. Pick lose, maintain or gain and your calories and macros balance themselves, with a date for when you'll reach your goal weight. Plan your meals for the week with your own recipes, log a planned meal in one tap, follow a Workout A / Workout B plan, log the weight and reps for every set, and see whether each lift is improving. It's all in one HTML file, with nothing to install and no sign-up.
 
 ## Features
 
@@ -43,6 +43,7 @@ A Better Health Tracker (formerly A Better Food Tracker) is a food diary in the 
 - **Targets worked out for you.** Vitamin and mineral targets from the US Dietary Reference Intakes for your age and sex, each one adjustable. Choose whether exercise calories add to your budget, or set your own calorie target.
 - **Water.** One tap per glass, with a daily target.
 - **Workouts and lifting, with the right calorie number.** Log lifting, circuit training, treadmill, running, walking, cycling, rowing, swimming, HIIT and more. Add what you know (minutes, average heart rate, speed and incline, distance, how hard it felt, your watch's number) and it shows every estimate side by side and recommends the most accurate one: speed and incline for walking and running (ACSM equations), heart rate for steady cardio, and effort for lifting, where heart rate reads high. Estimates count only the calories on top of resting, since your target already includes those. Log your lifts (sets × reps × weight) with total volume, and save workouts like "Workout A" to log them in one tap with last time's weights filled in.
+- **Meal plan.** Your go-to meals with their recipe, ingredients, calories and macros, and how many times a month you have each. **This week** spreads them across the days (a meal planned 15 times a month shows up about every other day), marks prep days (a step that starts with "Sunday batch cook"), and lets you swap a day's meal for another. Each day's planned meals sit under the matching meal in your diary, one tap to log. Meals for guests stay out of your own week. Bring your meals over from A Better Ledger's grocery plan, where the shopping list and grocery budget stay.
 - **Lifting log with progress.** Keep a Workout A and Workout B plan (exercise, sets × reps, rest, weight and how to do it), and log the weight and reps for each set after a session, with last time's numbers shown. Each lift is graded against last time (improving, the same or down, with an estimated strength change) with what to try next, like "every set hit 12: go up one weight". Logging a workout also adds its calories to that day's exercise. **Copy for AI** turns your plan, the last 8 weeks of lifts, your recent calories, protein and weight into text to paste into any AI chat for advice on your next weights. Bring your plan and log over from A Better Life Tracker with one backup file.
 - **Weight.** Log weight, body fat and waist. A smoothed trend line takes out day-to-day water swings, with your weekly change, BMI, lean mass (with body fat %), and your real maintenance calories worked out from what you ate and how your weight moved.
 - **Trends.** 7 days to a year: average calories and protein, days logged, calories against target, macros over time, weight, water, average nutrients against targets, and your most logged foods.
@@ -67,9 +68,13 @@ A Better Health Tracker (formerly A Better Food Tracker) is a food diary in the 
 |---|---|
 | ![The AI's estimate of a meal, each food with grams you can change](docs/screenshots/photo.png) | ![Scanning a barcode, or typing the number](docs/screenshots/scan.png) |
 
-| Lifting progress | Workout calories |
+| Meal plan | Lifting progress |
 |---|---|
-| ![Lifting: this week's lifts graded against last time, with what to try next](docs/screenshots/lifting.png) | ![Calories for a treadmill run estimated from pace and incline, heart rate, effort and a watch, with the recommended one picked](docs/screenshots/exercise.png) |
+| ![Meal plan: this week's breakfast, lunch, snack and dinner, and your meals with calories and protein](docs/screenshots/meals.png) | ![Lifting: this week's lifts graded against last time, with what to try next](docs/screenshots/lifting.png) |
+
+| Workout calories |
+|---|
+| ![Calories for a treadmill run estimated from pace and incline, heart rate, effort and a watch, with the recommended one picked](docs/screenshots/exercise.png) |
 
 <sub>Screenshots with sample data.</sub>
 
@@ -79,7 +84,8 @@ A Better Health Tracker (formerly A Better Food Tracker) is a food diary in the 
 2. Go to **Targets**, enter your age, height and weight, and pick **Lose**, **Maintain** or **Gain** and a goal weight. Your calories, macros and nutrient targets fill in, with the date you'll reach your goal.
 3. Tap **+** to add food: search, scan a barcode, or snap a photo of your meal.
 4. Weigh in on the **Weight** tab, ideally at the same time each morning.
-5. Lifting? Open **More → Lifting** to set up Workout A and B, or import them from A Better Life Tracker.
+5. Planning meals? Open **More → Meal plan** to add your recipes, or import them from A Better Ledger.
+6. Lifting? Open **More → Lifting** to set up Workout A and B, or import them from A Better Life Tracker.
 
 No account and no tracking. The app only goes online for the lookups you use: food search and barcodes from [USDA FoodData Central](https://fdc.nal.usda.gov) and [Open Food Facts](https://world.openfoodfacts.org), and meal photos if you add an Anthropic API key. Everything else works offline.
 
@@ -103,9 +109,18 @@ Photo estimates can be off by 20% or more. Weigh portions when it matters, and c
 
 1. In Cronometer on the web, go to **Settings → Account → Export Data**.
 2. Export **Daily Nutrition** and **Servings** (your food entries), and if you want them, **Exercises**, **Biometrics** and **Notes**. Pick the date range you want.
-3. In the tracker, go to **Settings → Import a backup, Cronometer or Life Tracker files** and choose all the .csv files at once.
+3. In the tracker, go to **Settings → Import a backup, Cronometer, Life Tracker or Ledger files** and choose all the .csv files at once.
 
 If your Servings export includes nutrients, each food comes over on its own with its full nutrients, meal and time. If it only lists the foods, each meal comes over as one entry named after its foods, with the meal's exact totals from Daily Nutrition. Water logged as food goes on the water tracker. Weights come over in your chosen units. Importing the same files again doesn't add duplicates.
+
+## Moving your meals from A Better Ledger
+
+Recipes, calories and protein, and the week plan used to live on A Better Ledger's Groceries page. The shopping list, prices and grocery budget stay in the Ledger; the meals now live here, next to your diary.
+
+1. In A Better Ledger, download a backup (**Data**), or a plan file (**Groceries → Import / export → Download plan**).
+2. Here, open **More → Meal plan → Import from A Better Ledger** (or **Settings → Import**) and choose that file (unzip a .zip backup first).
+
+Each meal comes over with its ingredients, steps, calories, protein, times a month and any swaps. Importing again updates the same meals instead of adding copies. Add carbs and fat to a meal (tap it, then **Edit**) so logging it counts every macro.
 
 ## Moving your workouts from A Better Life Tracker
 
@@ -144,13 +159,13 @@ Prefer to keep your own copy of the file? Download `A-Better-Health-Tracker-<dat
 | **PageVault** | Your own server only, separately for each signed-in person. Nothing is kept in the browser. No backup reminders. | *Saved to your server* |
 | **A local file or the web link** | This browser only. The app asks the browser to keep its data rather than clear it to free up space. Use **Settings → Back up** to keep a copy; a reminder appears after 7 days without one. | *Saved on this device only* |
 
-Each year of your diary is saved separately, so years of logging stay quick to save. Backups include your diary, foods, recipes, weights, workout plan and lifting log, targets and settings, including any API keys.
+Each year of your diary is saved separately, so years of logging stay quick to save. Backups include your diary, foods, recipes, meal plan, weights, workout plan and lifting log, targets and settings, including any API keys.
 
 **In PageVault**, barcode and food lookups go through your server first, so they work in browsers that block an app's own requests there (Brave on iPhone). That needs PageVault 2026-11-30 mk1 or newer (mk2 or newer for supplements); on older versions the app asks the databases directly. PageVault over plain http can't use the live camera (browsers only allow it on secure pages), so scanning there takes a photo instead.
 
 ## Versioning
 
-Only the newest release is kept in the repo: `A-Better-Health-Tracker-2026-12-01.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
+Only the newest release is kept in the repo: `A-Better-Health-Tracker-2026-12-01-mk1.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
 
 Releases are named with their date. The first release of a day is just the date; later releases that same day add `mk1`, `mk2`, `mk3`… (the count starts over each day). The version is also shown inside the app.
 
@@ -158,6 +173,7 @@ Releases are named with their date. The first release of a day is just the date;
 
 | Version | Notes |
 |---|---|
+| **2026-12-01 mk1** | **Meal plan.** A new **Meal plan** page (More → Meal plan on phones, a tab on computers): your meals with their recipe, ingredients, calories, protein, carbs, fat and fiber, and how many times a month you have each. **This week** spreads them across the days, marks prep days, shows the day's calories and protein against your targets, and lets you swap a day's meal. The planned meals also show under each meal in the diary: tap one to log it. Each meal gets a food of its own, so it can be searched and its numbers stay in step when you edit the meal. Imports meals from an A Better Ledger backup or grocery plan file, whose shopping list and budget stay in the Ledger. |
 | **2026-12-01** | **Now A Better Health Tracker, with a lifting log.** Renamed from A Better Food Tracker; your data carries over as it is. New **Lifting** page (More → Lifting on phones, a tab on computers, and Lifting in the **+** menu): a Workout A and B plan you can edit, logging the weight and reps for each set with last time's numbers shown, progress graded exercise by exercise with what to try next, a history of sessions, and run notes and tips. Logging a workout adds its calories to the day's exercise (and editing or deleting it updates them). **Copy for AI** includes your plan, the last 8 weeks of lifts, and your recent calories, protein and weight. Import the plan and log from an A Better Life Tracker backup. |
 | **2026-11-30 mk8** | **New, modern look.** On phones, a bottom tab bar (Diary, Trends, Weight, More) with a center **+** that opens one menu for food, barcode, snap meal, quick add, water, exercise, weight and notes; My foods, Targets and Settings sit under More. The diary has a week strip (dots on logged days, arrows move a week), an energy summary with Consumed, Burned and Remaining rings plus energy and macro bars, cleaner meal cards and section headings. Pop-ups slide up from the bottom with rounded corners. The weight trend line no longer stretches across months without weigh-ins. On wide screens the diary and nutrients sit side by side without overflowing. |
 | **2026-11-30 mk7** | **Any AI.** Snap meal, label reading and the copy-for-coaching buttons now work with any AI chat: the app asks which you use (ChatGPT, Gemini, Copilot or another one, with its web address) and opens it. Automatic mode takes an OpenAI, Google (Gemini) or Anthropic API key, with the model changeable. Replies are read more flexibly (like "Protein (g)" or "Calories"). **Edit numbers** on each item before adding it. **Recipes** can have their per-serving numbers typed in, replacing the ingredient totals, or be saved with no ingredients at all. Earlier AI settings carry over. |
