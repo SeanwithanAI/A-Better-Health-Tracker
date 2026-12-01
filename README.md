@@ -6,7 +6,7 @@
 
 **Nutrition, Macros, Water & Weight: a Cronometer-style food diary in one file**
 
-![Version](https://img.shields.io/badge/version-2026--11--30_mk7-059669)
+![Version](https://img.shields.io/badge/version-2026--11--30_mk8-059669)
 ![Single file](https://img.shields.io/badge/single%20file-HTML-047857)
 ![No account needed](https://img.shields.io/badge/no%20sign--up-required-334155)
 ![PageVault ready](https://img.shields.io/badge/PageVault-ready-2563eb)
@@ -28,7 +28,8 @@ A Better Food Tracker is a food diary in the spirit of Cronometer: log what you 
 
 ## Features
 
-- **Daily diary.** Breakfast, lunch, dinner and snacks (rename them or add your own), with times. A calories ring split by protein, carbs and fat, bars for each macro and fiber, calories left, and your P/C/F split.
+- **A modern, phone-first design.** A bottom tab bar (Diary, Trends, Weight, More) with a big **+** that opens one menu for everything you can add: food, barcode, snap meal, quick add, water, exercise, weight and a note. A week strip to jump between days (dots mark the days you logged), cards, and pop-ups that slide up from the bottom. Computers keep the tabs along the top.
+- **Daily diary.** Breakfast, lunch, dinner and snacks (rename them or add your own), with times. An energy summary with Consumed (split by protein, carbs and fat), Burned and Remaining rings, bars for energy and each macro, fiber, and your P/C/F split.
 - **Nutrient targets, like Cronometer.** Energy, carbs (net carbs, sugars, added sugars), fats (saturated, mono, poly, trans, omega-3, cholesterol), protein, 13 vitamins and 11 minerals, each as a bar against your target. Each row shows the amount against your target, a percent badge and how much is left. **Warning colors:** calories, carbs, fat and limits (sodium, saturated fat, added sugar, cholesterol, caffeine, alcohol) turn yellow at 50%, orange at 75% and red at 100% with "stop for today"; things to reach, like protein, fiber and vitamins, turn green when you get there. Choose all nutrients or turn it off in Settings, and change the percentages. Closed groups show how many are near or over. Tap any nutrient to see which foods it came from and your best sources of it.
 - **Scan barcodes.** On phones and computers with a camera, scan live. Where the browser can't use the camera live (PageVault over plain http), take a photo of the barcode and the app reads it. Or type the number. Reads EAN-13, UPC-A, EAN-8 and UPC-E. Products come from Open Food Facts, then USDA's branded foods, then the NIH supplement database. When a product is known by name but has no nutrition facts anywhere, the name and brand are filled in for you, ready to snap the label.
 - **Search millions of foods and supplements.** USDA FoodData Central (whole foods with every vitamin and mineral, and branded foods), Open Food Facts (packaged foods worldwide) and the NIH Dietary Supplement Label Database (over 200,000 US vitamins, probiotics and other supplements, with their full Supplement Facts), plus a built-in list of common basics that works offline.
@@ -138,7 +139,7 @@ Each year of your diary is saved separately, so years of logging stay quick to s
 
 ## Versioning
 
-Only the newest release is kept in the repo: `A-Better-Food-Tracker-2026-11-30-mk7.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
+Only the newest release is kept in the repo: `A-Better-Food-Tracker-2026-11-30-mk8.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
 
 Releases are named with their date. The first release of a day is just the date; later releases that same day add `mk1`, `mk2`, `mk3`… (the count starts over each day). The version is also shown inside the app.
 
@@ -146,6 +147,7 @@ Releases are named with their date. The first release of a day is just the date;
 
 | Version | Notes |
 |---|---|
+| **2026-11-30 mk8** | **New, modern look.** On phones, a bottom tab bar (Diary, Trends, Weight, More) with a center **+** that opens one menu for food, barcode, snap meal, quick add, water, exercise, weight and notes; My foods, Targets and Settings sit under More. The diary has a week strip (dots on logged days, arrows move a week), an energy summary with Consumed, Burned and Remaining rings plus energy and macro bars, cleaner meal cards and section headings. Pop-ups slide up from the bottom with rounded corners. The weight trend line no longer stretches across months without weigh-ins. On wide screens the diary and nutrients sit side by side without overflowing. |
 | **2026-11-30 mk7** | **Any AI.** Snap meal, label reading and the copy-for-coaching buttons now work with any AI chat: the app asks which you use (ChatGPT, Gemini, Copilot or another one, with its web address) and opens it. Automatic mode takes an OpenAI, Google (Gemini) or Anthropic API key, with the model changeable. Replies are read more flexibly (like "Protein (g)" or "Calories"). **Edit numbers** on each item before adding it. **Recipes** can have their per-serving numbers typed in, replacing the ingredient totals, or be saved with no ingredients at all. Earlier AI settings carry over. |
 | **2026-11-30 mk6** | **Supplements.** Barcodes and search now also look in the NIH Dietary Supplement Label Database, so multivitamins, probiotics and other supplements come in with their Supplement Facts: every vitamin and mineral counts toward your targets (IU converted, folic acid counted as folate), and anything else on the label (biotin, iodine, probiotic strains) is listed under "Also contains". Supplements show their serving, like "2 gummies". When a barcode is known by name but has no nutrition facts anywhere, the name and brand are kept and you can snap the label. **Read the label with AI** now reads Supplement Facts too. |
 | **2026-11-30 mk5** | **Macros in color too.** On the diary, the calories number and the protein, carbs, fat and fiber amounts turn yellow, orange or red text as they near or pass their targets (green when protein or fiber is reached), with a percent badge next to each and a short note under the bar ("38 g left", "64 g over · stop"). Net carbs moved under the carbs bar. Colored text uses darker shades so it stays readable in Day and Dark. |
