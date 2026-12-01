@@ -272,7 +272,7 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
 <body>
 <div id="nojs">
   <h2>A Better Food Tracker</h2>
-  <p class="muted">by SeanwithanAI · 2026-11-30 mk6</p>
+  <p class="muted">by SeanwithanAI · 2026-11-30 mk7</p>
   <p style="margin:8px 0 0">This preview can’t run the app. Previews like the iPhone Files app show web pages without running them, so it stays blank here. To use it:</p>
   <p style="margin:8px 0 0"><b>Easiest, on any device:</b> use it online at <a href="https://seanwithanai.github.io/A-Better-Food-Tracker/">seanwithanai.github.io/A-Better-Food-Tracker</a>. Nothing to install, and your data stays in your browser on your device.</p>
   <p style="margin:8px 0 0"><b>On a computer:</b> double-click the file, or drag it onto Chrome, Edge, Firefox or Safari.</p>
@@ -696,7 +696,7 @@ document.getElementById('nojs').remove();
 document.getElementById('hdr').classList.remove('hidden');
 document.getElementById('main').classList.remove('hidden');
 
-const APP_NAME = 'A Better Food Tracker', APP_VERSION = '2026-11-30 mk6', APP_BY = 'SeanwithanAI';   // bump the version with every update
+const APP_NAME = 'A Better Food Tracker', APP_VERSION = '2026-11-30 mk7', APP_BY = 'SeanwithanAI';   // bump the version with every update
 // version = the date of the update; a second update that day is "mk1", then "mk2"…
 const FILE_BASE = APP_NAME.replace(/ /g, '-');   // A-Better-Food-Tracker
 const K_MAIN = 'abft-main-v1', K_FOODS = 'abft-foods-v1', K_DAYS = 'abft-days-';   // days are kept one key per year
@@ -826,7 +826,7 @@ function blankSettings(){
   return {theme:'auto', units:'us', sex:'male', age:30, heightCm:175, activity:1.375, goal:null, goalRate:-0.45, goalWeightKg:null, goalStartKg:null, adaptive:true, macroPlan:null,
     calMode:'auto', calories:2000, protein:null, fat:null, carbs:null, fiber:null, macroMode:'g', pctP:30, pctC:40, pctF:30,
     warnMode:'limits', warnAt:[50, 75, 100], exerciseBudget:true, waterTarget:2366, waterStep:236.6, meals:['Breakfast','Lunch','Dinner','Snacks'],
-    overrides:{}, claudeKey:'', claudeModel:'claude-sonnet-5-5', usdaKey:'', ntOpen:{General:false, Carbohydrates:true, Lipids:true, Protein:true, Vitamins:true, Minerals:true}};
+    overrides:{}, aiChat:'', aiOtherUrl:'', aiApi:'none', aiKey:'', aiModel:'', usdaKey:'', ntOpen:{General:false, Carbohydrates:true, Lipids:true, Protein:true, Vitamins:true, Minerals:true}};
 }
 let M = {v:1, settings:blankSettings(), weights:[], lastBackup:null, backupSnooze:null, onboarded:false};   // main: settings and body
 let FOODS = {};   // id -> food
@@ -849,7 +849,7 @@ function updStoreChip(){ const el = $('#storeChip'); if (el) el.innerHTML = stor
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e) { canStore = false; return null; } }
 function lsSet(k, v){ try { localStorage.setItem(k, v); return true; } catch(e) { canStore = false; updStoreChip(); toast("Couldn't save: this browser's storage is full or blocked. Download a backup in Settings.", 6000); return false; } }
 function load(){
-  try { const m = JSON.parse(lsGet(K_MAIN)); if (m && m.settings) { M = m; M.settings = Object.assign(blankSettings(), m.settings); M.weights = M.weights || []; } } catch(e) {}
+  try { const m = JSON.parse(lsGet(K_MAIN)); if (m && m.settings) { M = m; M.settings = Object.assign(blankSettings(), m.settings); M.weights = M.weights || []; migrateSettings(M.settings); } } catch(e) {}
   try { FOODS = JSON.parse(lsGet(K_FOODS)) || {}; } catch(e) { FOODS = {}; }
   DAYS = {};
   let keys = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(K_DAYS)) keys.push(k); } } catch(e) {}
@@ -875,6 +875,20 @@ function flushSave(){
 }
 window.addEventListener('pagehide', flushSave);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
+// older versions had Claude-only settings; they become the general AI settings
+function migrateSettings(s){
+  if (s.claudeKey && !s.aiKey) { s.aiApi = 'anthropic'; s.aiKey = s.claudeKey; s.aiModel = s.claudeModel || ''; }
+  if (('claudeKey' in s || 'claudeModel' in s) && !s.aiChat) s.aiChat = 'claude';
+  delete s.claudeKey; delete s.claudeModel;
+}
+/* AI chats for "Snap meal". Any chat that reads photos works: the app copies the instructions, you attach the photo
+   there and paste the reply back. Claude's address can carry the instructions; the others get them from the clipboard. */
+const AI_CHATS = {claude:{n:'Claude', url:'https://claude.ai/new', q:true}, chatgpt:{n:'ChatGPT', url:'https://chatgpt.com/'}, gemini:{n:'Gemini', url:'https://gemini.google.com/app'}, copilot:{n:'Copilot', url:'https://copilot.microsoft.com/'}, other:{n:'your AI chat', url:''}};
+const aiChat = () => AI_CHATS[S().aiChat] || null;
+const aiName = () => (aiChat() || {n:'your AI chat'}).n;
+// automatic mode: an API key from one of these sends photos straight to the AI and back
+const AI_APIS = {anthropic:{n:'Anthropic (Claude)', model:'claude-sonnet-5-5', keys:'https://console.anthropic.com/settings/keys', ph:'sk-ant-…'}, openai:{n:'OpenAI (ChatGPT)', model:'gpt-5-mini', keys:'https://platform.openai.com/api-keys', ph:'sk-…'}, gemini:{n:'Google (Gemini)', model:'gemini-2.5-flash', keys:'https://aistudio.google.com/app/apikey', ph:'AIza…'}};
+const aiApi = () => S().aiApi && S().aiApi !== 'none' && (S().aiKey || '').trim() ? AI_APIS[S().aiApi] : null;
 const dayHasData = d => d && ((d.e && d.e.length) || (d.x && d.x.length) || d.w || d.note || d.done);
 function day(d){ return DAYS[d] || (DAYS[d] = {e:[], x:[], w:0, note:'', done:false}); }
 const S = () => M.settings;
@@ -933,7 +947,7 @@ function fmtAmt(q, u){
 function coverage(d, id){ let all = 0, has = 0; for (const e of (DAYS[d]?.e || [])) { const f = FOODS[e.f], k = entryN(e).kcal || 0; all += k; if (f && f.n && f.n[id] != null) has += k; } return all ? has / all : 0; }
 function srcTag(f){
   return f.src === 'off' ? '<span class="tag off">Open Food Facts</span>' : f.src === 'usda' ? '<span class="tag usda">USDA</span>'
-    : f.src === 'claude' ? '<span class="tag claude">Claude</span>' : f.src === 'recipe' ? '<span class="tag mine">Recipe</span>'
+    : f.src === 'claude' ? '<span class="tag claude">AI</span>' : f.src === 'recipe' ? '<span class="tag mine">Recipe</span>'
     : f.src === 'basic' ? '<span class="tag">Basic</span>' : f.src === 'dsld' ? '<span class="tag usda">Supplement</span>' : f.src === 'cronometer' ? '<span class="tag">Imported</span>' : '<span class="tag mine">My food</span>';
 }
 function macroHTML(n){ return `<span class="macros"><span class="p">${r0(n.protein)}P</span><span class="c">${r0(n.carbs)}C</span><span class="f">${r0(n.fat)}F</span></span>`; }
@@ -1278,7 +1292,7 @@ function renderDiary(){
       const f = FOODS[e.f], n = entryN(e);
       h += `<div class="entry" data-e="${e.id}"><div class="grow"><div class="nm">${esc(f ? f.name : 'Missing food')}</div><div class="am">${esc(fmtAmt(e.q, e.u))}${f && f.brand ? ' · ' + esc(f.brand) : ''}${e.t ? ' · ' + e.t : ''}</div></div><div class="kc num">${r0(n.kcal)}<small>${r0(n.protein)}P ${r0(n.carbs)}C ${r0(n.fat)}F</small></div></div>`;
     }
-    h += `<div class="madd"><button data-add="${mi}">+ Add food</button><button data-scan="${mi}">▥ Scan</button><button data-claude="${mi}">📷 Claude</button></div></div>`;
+    h += `<div class="madd"><button data-add="${mi}">+ Add food</button><button data-scan="${mi}">▥ Scan</button><button data-claude="${mi}">📷 AI</button></div></div>`;
   });
   // exercise
   h += `<div class="panel meal"><div class="mhead"><span class="n">Exercise</span><span class="k num">${bu ? r0(bu) + ' kcal burned' : ''}</span></div>`;
@@ -1294,7 +1308,7 @@ function renderDiary(){
   h += `<div class="panel"><div class="row"><b>Nutrient targets</b><span class="small muted">tap a nutrient to see where it came from</span></div>${thin ? `<p class="tiny muted" style="margin:6px 0 0">${thin} of today's ${dd.e.length} foods list only the basics, so vitamin and mineral totals may read low. USDA foods list them all.</p>` : ''}${nutrientTargetsHTML(t, tg)}</div>`;
   // note and day tools
   h += `<div class="panel"><label class="f" style="margin-top:0" for="dNote">Note for this day</label><textarea id="dNote" placeholder="How you felt, hunger, sleep, anything worth remembering…">${esc(dd.note || '')}</textarea>
-    <div class="row" style="margin-top:10px"><button class="btn sm" id="dDone">${dd.done ? '✓ Day complete' : 'Mark day complete'}</button><button class="btn sm" id="dCopyPrev">Copy ${esc(fmtDay(addDays(d, -1), {weekday:'short'}))}'s food</button><button class="btn sm" id="dForClaude">Copy day for Claude</button></div></div>`;
+    <div class="row" style="margin-top:10px"><button class="btn sm" id="dDone">${dd.done ? '✓ Day complete' : 'Mark day complete'}</button><button class="btn sm" id="dCopyPrev">Copy ${esc(fmtDay(addDays(d, -1), {weekday:'short'}))}'s food</button><button class="btn sm" id="dForClaude">Copy day for AI</button></div></div>`;
   h += `</div></div>`;
   $('#v-diary').innerHTML = h;
   // wire up
@@ -1325,7 +1339,7 @@ function renderDiary(){
   $('#dNote').oninput = e => { day(curDate).note = e.target.value; touchDay(curDate); };
   $('#dDone').onclick = () => { const x = day(curDate); x.done = !x.done; touchDay(curDate); renderDiary(); };
   $('#dCopyPrev').onclick = () => copyDay(addDays(curDate, -1), curDate);
-  $('#dForClaude').onclick = async () => toast(await copyText(dayForClaude(curDate)) ? 'Copied. Paste it into a chat with Claude.' : "Couldn't copy here", 3500);
+  $('#dForClaude').onclick = async () => toast(await copyText(dayForClaude(curDate)) ? 'Copied. Paste it into your AI chat.' : "Couldn't copy here", 3500);
 }
 function goalChip(){
   const gp = goalProjection(); if (!gp) return '';
@@ -1409,7 +1423,7 @@ function topFoodsFor(id){
 }
 function dayForClaude(d){
   const dd = DAYS[d] || {e:[], x:[]}, t = dayTotals(d), B = budget(d), tg = targets(B);
-  const L = [`My food diary for ${fmtDay(d, {weekday:'long', month:'long', day:'numeric', year:'numeric'})} (from A Better Food Tracker):`, ''];
+  const L = [`My food diary for ${fmtDay(d, {weekday:'long', month:'long', day:'numeric', year:'numeric'})} (from A Better Food Tracker). Please look it over and tell me what to change:`, ''];
   S().meals.forEach((name, mi) => {
     const es = dd.e.filter(e => e.m === mi); if (!es.length) return;
     L.push(name + ':');
@@ -1584,7 +1598,7 @@ function openAdd(opt = {}){
   const picking = !!addCtx.pick;
   openModal(head(picking ? 'Add an ingredient' : `Add to ${esc(S().meals[addCtx.meal] || '')}`, picking) + `<div class="sbody">
     <input type="search" id="aQ" placeholder="Search foods, brands or barcode…" value="${esc(addCtx.q)}" autocomplete="off">
-    ${picking ? '' : `<div class="quick" style="margin-top:10px;grid-template-columns:repeat(3,1fr)"><button id="aScan"><span class="e">▥</span>Scan barcode</button><button id="aClaude"><span class="e">📷</span>Snap with Claude</button><button id="aQuick"><span class="e">⚡</span>Quick add</button></div>`}
+    ${picking ? '' : `<div class="quick" style="margin-top:10px;grid-template-columns:repeat(3,1fr)"><button id="aScan"><span class="e">▥</span>Scan barcode</button><button id="aClaude"><span class="e">📷</span>Snap with AI</button><button id="aQuick"><span class="e">⚡</span>Quick add</button></div>`}
     <div class="seg" id="aFilt" style="margin:10px 0">${[['all','All'],['recent','Recent'],['fav','Favorites'],['recipe','Recipes']].map(([k, n]) => `<button data-f="${k}" class="${addCtx.filter === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div id="aRes"></div>
     <div class="row" style="margin-top:12px"><button class="btn sm" id="aNew">+ New food</button><button class="btn sm" id="aRecipe">+ New recipe</button></div></div>`);
@@ -1888,30 +1902,37 @@ function recipeTotals(items){
   return {t, g: gramsKnown ? g : null};
 }
 function openRecipe(r){
-  if (r && r.src === 'recipe') recipeDraft = {id: r.id, name: r.name, servings: r.servings || 1, items: (r.items || []).map(x => ({...x}))};
+  if (r && r.src === 'recipe') recipeDraft = {id: r.id, name: r.name, servings: r.servings || 1, items: (r.items || []).map(x => ({...x})), ov: {...(r.ov || {})}};
   else recipeDraft = r && r.items ? r : (r || {name:'', servings:1, items:[]});
   if (!recipeDraft.items) recipeDraft = {name:'', servings:1, items:[]};
-  const R = recipeDraft, {t, g} = recipeTotals(R.items), sv = Math.max(0.1, R.servings || 1);
+  const R = recipeDraft, {t, g} = recipeTotals(R.items), sv = Math.max(0.1, R.servings || 1); R.ov = R.ov || {};
+  // per-serving numbers you type in win over the sum of the ingredients
+  const per = id => R.ov[id] != null ? R.ov[id] : (t[id] || 0) / sv;
   openModal(head(R.id ? 'Edit recipe' : 'New recipe') + `<div class="sbody">
     <label class="f" for="rN">Name</label><input type="text" id="rN" value="${esc(R.name)}" placeholder="e.g. Chicken &amp; rice bowl">
     <label class="f" for="rS">Makes how many servings?</label><input type="number" inputmode="decimal" id="rS" value="${R.servings || 1}" step="any" style="max-width:140px">
     <label class="f">Ingredients</label>
     <div class="list">${R.items.map((it, i) => { const f = FOODS[it.f], n = f ? scaled(f, it.q, it.u) : {}; return `<div class="it" data-ri="${i}"><div class="grow"><div class="nm">${esc(f ? f.name : '?')}</div><div class="sub">${esc(fmtAmt(it.q, it.u))} · ${r0(n.kcal)} kcal</div></div><button class="iconbtn" data-rrm="${i}" aria-label="Remove">✕</button></div>`; }).join('') || '<div class="empty">No ingredients yet.</div>'}</div>
     <button class="btn" id="rAdd" style="margin-top:8px">+ Add ingredient</button>
-    ${R.items.length ? `<h3>Per serving${g ? ` (${r0(g / sv)} g)` : ''}</h3><div class="facts"><div class="fact"><b>${r0((t.kcal || 0) / sv)}</b><span>kcal</span></div><div class="fact"><b style="color:var(--pro)">${r1((t.protein || 0) / sv)}</b><span>Protein</span></div><div class="fact"><b style="color:var(--carb)">${r1((t.carbs || 0) / sv)}</b><span>Carbs</span></div><div class="fact"><b style="color:var(--fat)">${r1((t.fat || 0) / sv)}</b><span>Fat</span></div></div>` : ''}
+    ${R.items.length || Object.keys(R.ov).length ? `<h3>Per serving${g ? ` (${r0(g / sv)} g)` : ''}</h3><div class="facts"><div class="fact"><b>${r0(per('kcal'))}</b><span>kcal</span></div><div class="fact"><b style="color:var(--pro)">${r1(per('protein'))}</b><span>Protein</span></div><div class="fact"><b style="color:var(--carb)">${r1(per('carbs'))}</b><span>Carbs</span></div><div class="fact"><b style="color:var(--fat)">${r1(per('fat'))}</b><span>Fat</span></div></div>` : ''}
+    <details ${Object.keys(R.ov).length ? 'open' : ''}><summary class="small" style="cursor:pointer;font-weight:700">Set the numbers yourself</summary>
+      <p class="tiny muted" style="margin:6px 0">Per serving. Anything you fill in replaces the total from the ingredients; leave a box empty to use the ingredients. You can save a recipe with no ingredients this way too.</p>
+      <div class="nutgrid">${['kcal','protein','carbs','fat','fiber','sugar','satFat','sodium'].map(id => `<label><span>${esc(NUT[id].name)} <span class="faint">${NUT[id].unit}</span></span><input type="number" inputmode="decimal" step="any" data-rov="${id}" value="${R.ov[id] != null ? R.ov[id] : ''}" placeholder="${R.items.length ? r1((t[id] || 0) / sv) : ''}"></label>`).join('')}</div></details>
   </div><div class="sfoot">${R.id ? '<button class="btn danger" id="rDel">Delete</button>' : ''}<button class="btn pri block" id="rSave">Save recipe</button></div>`);
   const sync = () => { R.name = $('#rN').value; R.servings = num($('#rS').value) || 1; };
   $('#rN').oninput = sync; $('#rS').onchange = () => { sync(); openRecipe(R); };
+  $$('[data-rov]').forEach(i => i.onchange = () => { sync(); const v = num(i.value); if (v == null) delete R.ov[i.dataset.rov]; else R.ov[i.dataset.rov] = v; openRecipe(R); });
   $('#rAdd').onclick = () => { sync(); openAdd({pick:true}); };
   $$('[data-rrm]').forEach(b => b.onclick = e => { e.stopPropagation(); sync(); R.items.splice(+b.dataset.rrm, 1); openRecipe(R); });
   $$('[data-ri]').forEach(r => r.onclick = () => { sync(); const it = R.items[+r.dataset.ri], f = FOODS[it.f]; if (!f) return;
     const q = prompt2(`Amount of ${f.name} (${it.u})`, it.q); q.then(v => { if (v != null) { it.q = v; } openRecipe(R); }); });
   $('#rSave').onclick = () => {
-    sync(); if (!R.name.trim()) { toast('Give it a name'); return; } if (!R.items.length) { toast('Add an ingredient'); return; }
+    sync(); if (!R.name.trim()) { toast('Give it a name'); return; } if (!R.items.length && R.ov.kcal == null) { toast('Add an ingredient, or set the calories yourself'); return; }
     const {t, g} = recipeTotals(R.items), s = Math.max(0.1, R.servings), n = {}; for (const k in t) n[k] = t[k] / s;
+    Object.assign(n, R.ov); if (n.kcal == null) n.kcal = 0;
     const f = R.id && FOODS[R.id] ? FOODS[R.id] : {src:'recipe', added: Date.now()};
     const units = [{l:'serving', f:1}]; if (g) units.push({l:'g', f: s / g}, {l:'oz', f: s / g * 28.3495});
-    Object.assign(f, {name: R.name.trim(), servings: s, items: R.items, base:'serving', n, sg: g ? g / s : null, units, du:'serving'});
+    Object.assign(f, {name: R.name.trim(), servings: s, items: R.items, ov: {...R.ov}, base:'serving', n, sg: g && R.items.length ? g / s : null, units: R.items.length ? units : [{l:'serving', f:1}], du:'serving'});
     saveFood(f); recipeDraft = null; toast('Recipe saved'); openServing(f, {meal: addCtx.meal});
   };
   const del = $('#rDel'); if (del) del.onclick = async () => { const f = FOODS[R.id]; if (!f || !await ask(`Delete the recipe "${f.name}"?`, 'Delete', true)) return;
@@ -1954,10 +1975,10 @@ function openScan(opt = {}){
     const f = await lookupBarcode(code);
     if (!$('#scOut')) return;
     if (f && !f.partial) { if (navigator.vibrate) try { navigator.vibrate(40); } catch(e) {} openServing(f, {meal}); return; }
-    $('#scOut').innerHTML = f ? `<div class="warnbox">Found <b>${esc(f.name)}</b>${f.brand ? ' (' + esc(f.brand) + ')' : ''}, but no database has its nutrition or supplement facts yet. Snap the label and Claude fills them in, or type them in.</div>`
-      : `<div class="warnbox"><b>${esc(code)}</b> isn't in Open Food Facts, USDA or the NIH supplement database yet. Snap the label and Claude fills it in, or type it in.</div>`;
+    $('#scOut').innerHTML = f ? `<div class="warnbox">Found <b>${esc(f.name)}</b>${f.brand ? ' (' + esc(f.brand) + ')' : ''}, but no database has its nutrition or supplement facts yet. Snap the label and an AI fills them in, or type them in.</div>`
+      : `<div class="warnbox"><b>${esc(code)}</b> isn't in Open Food Facts, USDA or the NIH supplement database yet. Snap the label and an AI fills it in, or type it in.</div>`;
     $('#scOut').insertAdjacentHTML('beforeend', `
-      <div class="two" style="margin-top:10px"><button class="btn pri" id="scClaude">📷 Read the label with Claude</button><button class="btn" id="scNew">Type in the label</button></div>`);
+      <div class="two" style="margin-top:10px"><button class="btn pri" id="scClaude">📷 Read the label with AI</button><button class="btn" id="scNew">Type in the label</button></div>`);
     $('#scNew').onclick = () => openFoodEditor(null, {code, name: f ? f.name : '', brand: f ? f.brand : ''});
     $('#scClaude').onclick = () => openClaude({meal, label:true, code});
   };
@@ -2018,73 +2039,99 @@ function resizeForClaude(file){
   });
 }
 async function askClaudeAPI(prompt, dataUrl){
-  const content = []; if (dataUrl) content.push({type:'image', source:{type:'base64', media_type:'image/jpeg', data: dataUrl.split(',')[1]}});
+  const s = S(), key = (s.aiKey || '').trim(), api = s.aiApi, model = (s.aiModel || '').trim() || (AI_APIS[api] || {}).model, b64 = dataUrl ? dataUrl.split(',')[1] : null;
+  let r, j;
+  if (api === 'openai') {
+    const content = [{type:'text', text: prompt}]; if (dataUrl) content.push({type:'image_url', image_url:{url: dataUrl}});
+    r = await fetch('https://api.openai.com/v1/chat/completions', {method:'POST', headers:{'content-type':'application/json', authorization:'Bearer ' + key}, body: JSON.stringify({model, messages:[{role:'user', content}], max_completion_tokens: 4000})});
+    j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j && j.error && j.error.message || 'HTTP ' + r.status);
+    return ((j.choices || [])[0] || {}).message?.content || '';
+  }
+  if (api === 'gemini') {
+    const parts = [{text: prompt}]; if (b64) parts.push({inline_data:{mime_type:'image/jpeg', data: b64}});
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({contents:[{parts}]})});
+    j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j && j.error && j.error.message || 'HTTP ' + r.status);
+    return (((j.candidates || [])[0] || {}).content?.parts || []).map(p => p.text || '').join('\n');
+  }
+  const content = []; if (b64) content.push({type:'image', source:{type:'base64', media_type:'image/jpeg', data: b64}});
   content.push({type:'text', text: prompt});
-  const r = await fetch('https://api.anthropic.com/v1/messages', {method:'POST', headers:{'content-type':'application/json', 'x-api-key': S().claudeKey.trim(), 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
-    body: JSON.stringify({model: S().claudeModel || 'claude-sonnet-5-5', max_tokens: 3000, messages:[{role:'user', content}]})});
-  const j = await r.json().catch(() => ({}));
+  r = await fetch('https://api.anthropic.com/v1/messages', {method:'POST', headers:{'content-type':'application/json', 'x-api-key': key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
+    body: JSON.stringify({model, max_tokens: 3000, messages:[{role:'user', content}]})});
+  j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j && j.error && j.error.message || 'HTTP ' + r.status);
   return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n');
 }
-// pulls the JSON out of Claude's reply (code block or not)
+// pulls the JSON out of the AI's reply (code block or not), whichever AI wrote it
 function parseClaude(txt){
   let s = String(txt || ''); const m = s.match(/```(?:json)?\s*([\s\S]*?)```/); if (m) s = m[1];
   const a = s.indexOf('{'), b = s.lastIndexOf('}'); if (a < 0 || b < a) throw new Error("Couldn't find the food list in that reply.");
   const j = JSON.parse(s.slice(a, b + 1).replace(/,\s*([}\]])/g, '$1'));
   const items = Array.isArray(j.items) ? j.items : Array.isArray(j) ? j : j.name ? [j] : [];
   if (!items.length) throw new Error('The reply has no foods in it.');
-  const alias = {calories:'kcal', energy:'kcal', protein_g:'protein', carbs_g:'carbs', carbohydrates:'carbs', fat_g:'fat', fiber_g:'fiber', sugar_g:'sugar', sugars:'sugar', saturated_fat:'satFat', sat_fat:'satFat', sodium_mg:'sodium'};
+  const alias = {calories:'kcal', energy:'kcal', energy_kcal:'kcal', protein_g:'protein', carbs_g:'carbs', carbohydrates:'carbs', carbohydrate:'carbs', total_carbs:'carbs', fat_g:'fat', total_fat:'fat', fiber_g:'fiber', dietary_fiber:'fiber', sugar_g:'sugar', sugars:'sugar', saturated_fat:'satFat', sat_fat:'satFat', satfat:'satFat', sodium_mg:'sodium', added_sugar:'addedSugar', added_sugars:'addedSugar'};
   return {meal: j.meal, note: j.note || '', items: items.map(it => {
-    const n = {}; for (const k in it) { const id = NUT[k] ? k : alias[k]; const v = +it[k]; if (id && !isNaN(v)) n[id] = v; }
+    const n = {}; for (const k in it) { const kl = k.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').replace(/_(g|mg|mcg|ug|kcal)$/, ''), id = NUT[k] ? k : alias[k] || alias[kl] || NUTS.find(d => d.id.toLowerCase() === kl.replace(/_/g, ''))?.id; const v = parseFloat(it[k]); if (id && !isNaN(v)) n[id] = v; }
     return {name: String(it.name || 'Food'), portion: String(it.portion || ''), grams: +it.grams > 0 ? +it.grams : null, n, on: true};
   })};
 }
 function openClaude(opt = {}){
-  const o = Object.assign({meal:0, desc:''}, opt), hasKey = !!(S().claudeKey || '').trim();
+  const o = Object.assign({meal:0, desc:''}, opt), api = aiApi(), chat = aiChat(), nm = aiName();
+  if (!chat && !api) { pickAIChat(() => openClaude(opt)); return; }
   let photo = null;
-  openModal(head(o.label ? 'Read a label with Claude' : 'Log a meal with Claude') + `<div class="sbody">
+  openModal(head(o.label ? 'Read a label with AI' : 'Log a meal with AI') + `<div class="sbody">
     ${o.label ? '' : `<label class="f" for="clM">Meal</label><select id="clM">${S().meals.map((m, i) => `<option value="${i}" ${i === o.meal ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>`}
     <label class="f" for="clD">${o.label ? 'Anything to add (optional)' : 'Describe it (optional, helps a lot)'}</label><textarea id="clD" placeholder="${o.label ? '' : 'e.g. 7 oz chicken, 1¼ cup jasmine rice, 1 tsp olive oil'}">${esc(o.desc)}</textarea>
-    ${hasKey ? `<div class="two" style="margin-top:10px"><button class="btn pri" id="clShot">📷 Take a photo</button><button class="btn" id="clPick">🖼 Choose a picture</button></div>
-      <div id="clPrev"></div><button class="btn pri block" id="clAsk" style="margin-top:10px">Ask Claude</button><div id="clStat" class="small muted" style="text-align:center;margin-top:6px"></div>
-      <details style="margin-top:14px"><summary class="small" style="cursor:pointer;font-weight:700">Or use the Claude app (copy &amp; paste)</summary>${manualSteps()}</details>`
-    : `${manualSteps()}<p class="tiny muted" style="margin-top:12px">Want it fully automatic? Add a Claude API key in Settings and photos go straight to Claude and back into your diary.</p>`}
+    ${api ? `<div class="two" style="margin-top:10px"><button class="btn pri" id="clShot">📷 Take a photo</button><button class="btn" id="clPick">🖼 Choose a picture</button></div>
+      <div id="clPrev"></div><button class="btn pri block" id="clAsk" style="margin-top:10px">Ask ${esc(api.n.replace(/ \(.*/, ''))}</button><div id="clStat" class="small muted" style="text-align:center;margin-top:6px"></div>
+      <details style="margin-top:14px"><summary class="small" style="cursor:pointer;font-weight:700">Or copy &amp; paste with ${esc(nm)}</summary>${manualSteps()}</details>`
+    : `${manualSteps()}<p class="tiny muted" style="margin-top:12px">Want it fully automatic? Add an API key in Settings → AI and photos go straight to the AI and back into your diary.</p>`}
   </div>`);
-  function manualSteps(){ return `<div class="note" style="margin-top:10px"><b>1.</b> Tap below: the instructions are copied and Claude opens. <b>Attach your ${o.label ? 'label' : 'meal'} photo</b> there (or skip it if you described the meal) and send.<br><b>2.</b> Copy Claude's whole reply, come back and paste it in the box.</div>
-    <button class="btn pri block" id="clCopy" style="margin-top:10px">Copy instructions &amp; open Claude</button>
-    <label class="f" for="clR">Paste Claude's reply</label><textarea id="clR" placeholder="Paste the reply here"></textarea>
+  function manualSteps(){ return `<div class="note" style="margin-top:10px"><b>1.</b> Tap below: the instructions are copied and ${esc(nm)} opens. Paste them if they aren't there, <b>attach your ${o.label ? 'label' : 'meal'} photo</b> (or skip it if you described the meal) and send.<br><b>2.</b> Copy the whole reply, come back and paste it in the box.</div>
+    <button class="btn pri block" id="clCopy" style="margin-top:10px">${chat && chat.url || (S().aiOtherUrl || '').trim() ? `Copy instructions &amp; open ${esc(nm)}` : 'Copy instructions'}</button>
+    <div class="row" style="justify-content:center;margin-top:6px"><button class="linkish small" id="clChange">Use a different AI</button></div>
+    <label class="f" for="clR">Paste the reply</label><textarea id="clR" placeholder="Paste the reply here"></textarea>
     <div class="row" style="margin-top:8px">${navigator.clipboard && navigator.clipboard.readText && window.isSecureContext ? '<button class="btn" id="clPaste">📋 Paste</button>' : ''}<button class="btn pri grow" id="clRead">Add to my diary</button></div>`; }
   const cur = () => ({...o, meal: $('#clM') ? +$('#clM').value : o.meal, desc: $('#clD').value.trim()});
   $('#clCopy').onclick = async () => {
-    const c = cur(), p = claudePrompt(c);
+    const c = cur(), p = claudePrompt(c), ch = aiChat() || {}, url = ch.url || (S().aiOtherUrl || '').trim();
     const ok = await copyText(p);
-    toast(ok ? 'Copied. Attach your photo in Claude and send.' : 'Copy the instructions from the box', 4000);
-    try { window.open('https://claude.ai/new?q=' + encodeURIComponent(p), '_blank', 'noopener'); } catch(e) {}
+    toast(ok ? `Copied. Paste it in ${aiName()}, attach your photo and send.` : 'Copy the instructions from the box', 4500);
+    if (url) try { window.open(ch.q ? url + '?q=' + encodeURIComponent(p) : url, '_blank', 'noopener'); } catch(e) {}
     if (!ok) { $('#clR').value = p; $('#clR').select(); }
   };
+  $('#clChange').onclick = () => pickAIChat(() => openClaude({...opt, desc: $('#clD') ? $('#clD').value : opt.desc}));
   const ps = $('#clPaste'); if (ps) ps.onclick = async () => { try { $('#clR').value = await navigator.clipboard.readText(); } catch(e) { toast('Long-press the box and choose Paste'); } };
   $('#clR').onpaste = () => setTimeout(() => { if (/"items"/.test($('#clR').value)) $('#clRead').click(); }, 50);
   $('#clRead').onclick = () => { try { const r = parseClaude($('#clR').value); openClaudeReview(r, cur()); } catch(e) { toast(e.message || "Couldn't read that reply", 4500); } };
-  if (!hasKey) return;
+  if (!api) return;
   const setPhoto = async file => { if (!file) return; try { photo = await resizeForClaude(file); $('#clPrev').innerHTML = `<img class="photo-prev" src="${photo}" alt="Your photo">`; } catch(e) { toast("Couldn't open that picture"); } };
   $('#clShot').onclick = async () => setPhoto(await pickImage(true));
   $('#clPick').onclick = async () => setPhoto(await pickImage(false));
   $('#clAsk').onclick = async () => {
     const c = cur(); if (!photo && !c.desc) { toast('Add a photo or describe the meal'); return; }
-    const b = $('#clAsk'); b.disabled = true; $('#clStat').innerHTML = '<span class="spin"></span> Claude is looking…';
+    const b = $('#clAsk'); b.disabled = true; $('#clStat').innerHTML = '<span class="spin"></span> Looking at it…';
     try { const txt = await askClaudeAPI(claudePrompt({...c, photo: !!photo}), photo); openClaudeReview(parseClaude(txt), c); }
-    catch(e) { if ($('#clStat')) { $('#clStat').textContent = "Couldn't reach Claude: " + (e.message || 'error') + (PV ? ' (some browsers block this inside PageVault; the copy & paste way below always works)' : ''); b.disabled = false; } }
+    catch(e) { if ($('#clStat')) { $('#clStat').textContent = "Couldn't reach the AI: " + (e.message || 'error') + (PV ? ' (some browsers block this inside PageVault; the copy & paste way below always works)' : ''); b.disabled = false; } }
   };
+}
+// which AI chat you use (asked the first time, changeable any time)
+function pickAIChat(then){
+  const s = S();
+  openModal(head('Which AI do you use?') + `<div class="sbody"><p class="small muted" style="margin-top:0">Any AI chat that can look at photos works. The app copies the instructions; you attach your photo there and paste the reply back.</p>
+    <div class="list">${Object.entries(AI_CHATS).map(([k, c]) => `<div class="it" data-ai="${k}"><div class="grow"><div class="nm">${k === 'other' ? 'Another AI' : esc(c.n)}</div><div class="sub">${k === 'other' ? 'Copy the instructions and open it yourself, or add its web address below' : esc(c.url.replace(/^https:\/\//, ''))}</div></div>${s.aiChat === k ? '<span class="star">✓</span>' : '<span class="faint">›</span>'}</div>`).join('')}</div>
+    <label class="f" for="aiUrl">Web address for "Another AI" (optional)</label><input type="text" id="aiUrl" value="${esc(s.aiOtherUrl || '')}" placeholder="https://…" autocomplete="off"></div>`);
+  $$('[data-ai]').forEach(r => r.onclick = () => { s.aiChat = r.dataset.ai; s.aiOtherUrl = $('#aiUrl').value.trim(); save('main'); then ? then() : closeModal(); });
 }
 function openClaudeReview(r, o){
   const items = r.items, mi = o.label ? (o.meal || 0) : (o.meal != null ? o.meal : Math.max(0, S().meals.findIndex(m => m.toLowerCase() === String(r.meal || '').toLowerCase())));
   const draw = () => {
     const tot = {}; items.filter(i => i.on).forEach(i => addN(tot, i.n));
-    openModal(head(o.label ? 'Check the label' : 'Check what Claude found') + `<div class="sbody">
+    openModal(head(o.label ? 'Check the label' : 'Check what the AI found') + `<div class="sbody">
       ${r.note ? `<div class="note" style="margin-bottom:10px">${esc(r.note)}</div>` : ''}
       ${items.map((it, i) => `<div class="citem ${it.on ? '' : 'off'}"><div class="row"><input type="checkbox" data-on="${i}" ${it.on ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--accent)" aria-label="Include">
         <input type="text" data-nm="${i}" value="${esc(it.name)}" class="grow" style="flex:1">${it.grams ? `<input type="number" inputmode="decimal" data-g="${i}" value="${r0(it.grams)}" aria-label="Grams"><span class="small muted">g</span>` : ''}</div>
-        <div class="small muted" style="margin-top:6px">${it.portion ? esc(it.portion) + ' · ' : ''}<b class="num" style="color:var(--text)">${r0(it.n.kcal)} kcal</b> ${macroHTML(it.n)}</div></div>`).join('')}
+        <div class="small muted row" style="margin-top:6px">${it.portion ? esc(it.portion) + ' · ' : ''}<b class="num" style="color:var(--text)">${r0(it.n.kcal)} kcal</b> ${macroHTML(it.n)}<button class="linkish small right" data-ed="${i}">${it.ed ? 'Done' : 'Edit numbers'}</button></div>
+        ${it.ed ? `<div class="nutgrid" style="margin-top:8px">${['kcal','protein','carbs','fat','fiber','sugar','satFat','sodium'].map(id => `<label><span>${esc(NUT[id].name)} <span class="faint">${NUT[id].unit}</span></span><input type="number" inputmode="decimal" step="any" data-ni="${i}" data-nid="${id}" value="${it.n[id] != null ? r1(it.n[id]) : ''}"></label>`).join('')}</div>` : ''}</div>`).join('')}
       <div class="facts"><div class="fact"><b>${r0(tot.kcal)}</b><span>kcal</span></div><div class="fact"><b style="color:var(--pro)">${r0(tot.protein)}</b><span>Protein</span></div><div class="fact"><b style="color:var(--carb)">${r0(tot.carbs)}</b><span>Carbs</span></div><div class="fact"><b style="color:var(--fat)">${r0(tot.fat)}</b><span>Fat</span></div></div>
       ${o.label ? '' : `<label class="f" for="crM">Meal</label><select id="crM">${S().meals.map((m, i) => `<option value="${i}" ${i === mi ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>`}
       <label class="ck"><input type="checkbox" id="crKeep" ${o.label ? 'checked' : ''}> Save ${o.label ? 'it' : 'these'} to My foods for next time</label>
@@ -2092,6 +2139,8 @@ function openClaudeReview(r, o){
       <div class="sfoot"><button class="btn pri block" id="crGo">${o.label ? 'Save & log it' : 'Add to diary'}</button></div>`);
     $$('[data-on]').forEach(c => c.onchange = () => { items[+c.dataset.on].on = c.checked; draw(); });
     $$('[data-nm]').forEach(c => c.oninput = () => { items[+c.dataset.nm].name = c.value; });
+    $$('[data-ed]').forEach(b => b.onclick = () => { const it = items[+b.dataset.ed]; it.ed = !it.ed; draw(); });
+    $$('[data-ni]').forEach(c => c.onchange = () => { const it = items[+c.dataset.ni], v = num(c.value); if (v == null) delete it.n[c.dataset.nid]; else it.n[c.dataset.nid] = v; draw(); });
     $$('[data-g]').forEach(c => c.onchange = () => { const it = items[+c.dataset.g], g = num(c.value); if (!g || !it.grams) return; const k = g / it.grams; for (const id in it.n) it.n[id] *= k; it.grams = g; it.portion = ''; draw(); });
     $('#crGo').onclick = () => {
       const keep = $('#crKeep').checked, meal = $('#crM') ? +$('#crM').value : mi, use = items.filter(i => i.on); if (!use.length) { toast('Nothing selected'); return; }
@@ -2182,11 +2231,11 @@ function renderTrends(){
   if (water.some(v => v)) h += `<div class="panel"><b>Water (${volUnit()})</b>${chartHTML({id:'trWa', title:'Water', labels: lab, tipLabels: tip, unit: volUnit(), target: r1(metric() ? S().waterTarget : S().waterTarget / 29.5735), series:[{name:'Water', color:'var(--water)', type:'bar', vals: water}]})}</div>`;
   h += `<div class="panel"><div class="row"><b>Average nutrients</b><span class="small muted">per logged day</span></div>${nutrientTargetsHTML(T, tg, n)}</div>`;
   h += `<div class="panel"><b>Most logged foods</b><table class="t" style="margin-top:6px">${topFoods(logged).map(x => `<tr><td>${esc(x.f.name)}</td><td class="n">${x.c}×</td><td class="n">${r0(x.k).toLocaleString()} kcal</td></tr>`).join('')}</table></div>`;
-  h += `<div class="row"><button class="btn sm" id="trCsv">Download this range (.csv)</button><button class="btn sm" id="trClaude">Copy ${trRange === 7 ? 'week' : 'range'} summary for Claude</button></div>`;
+  h += `<div class="row"><button class="btn sm" id="trCsv">Download this range (.csv)</button><button class="btn sm" id="trClaude">Copy ${trRange === 7 ? 'week' : 'range'} summary for AI</button></div>`;
   $('#v-trends').innerHTML = h; wireTr(); wireCharts();
   $$('#v-trends [data-grp]').forEach(b => b.onclick = () => { const g = b.dataset.grp; S().ntOpen[g] = !S().ntOpen[g]; save('main'); renderTrends(); });
   $('#trCsv').onclick = () => download(`${FILE_BASE}-diary-${ds[0]}-to-${ds[ds.length - 1]}.csv`, diaryCSV(ds), 'text/csv');
-  $('#trClaude').onclick = async () => toast(await copyText(rangeForClaude(ds, T, n, tg)) ? 'Copied. Paste it into a chat with Claude.' : "Couldn't copy here", 3500);
+  $('#trClaude').onclick = async () => toast(await copyText(rangeForClaude(ds, T, n, tg)) ? 'Copied. Paste it into your AI chat.' : "Couldn't copy here", 3500);
 }
 function wireTr(){ $('#trR').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { trRange = +b.dataset.r; renderTrends(); } }; }
 function topFoods(days){
@@ -2431,12 +2480,16 @@ $('#settingsBtn').onclick = () => {
     <p class="tiny muted" style="margin:4px 0 0">Bars turn yellow, then orange, then red at 100% or more to tell you to stop for the day. With the first choice, things you want to reach (protein, fiber, vitamins) turn green when you get there instead of red.</p>
     <div class="three"><div><label class="f" for="stW1">Yellow at %</label><input type="number" inputmode="numeric" id="stW1" value="${(s.warnAt || [50, 75, 100])[0]}"></div><div><label class="f" for="stW2">Orange at %</label><input type="number" inputmode="numeric" id="stW2" value="${(s.warnAt || [50, 75, 100])[1]}"></div><div><label class="f" for="stW3">Red at %</label><input type="number" inputmode="numeric" id="stW3" value="${(s.warnAt || [50, 75, 100])[2]}"></div></div>
     <label class="f" for="stMeals">Meals (one per line)</label><textarea id="stMeals" style="min-height:96px">${esc(s.meals.join('\n'))}</textarea>
-    <h3>Claude</h3>
-    <p class="small muted" style="margin-top:0">Without a key, <b>Snap meal</b> copies instructions and opens Claude; you attach the photo there and paste the reply back. With an API key from <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (billed per use, usually about a cent a photo), photos go straight to Claude and back into your diary. The key stays in this app's data${PV ? ' on your server' : ' on this device'} and is only sent to Anthropic.</p>
-    <label class="f" for="stKey">Claude API key (optional)</label><input type="password" id="stKey" value="${esc(s.claudeKey)}" placeholder="sk-ant-…" autocomplete="off">
-    <label class="f" for="stModel">Model</label><input type="text" id="stModel" value="${esc(s.claudeModel)}">
+    <h3>AI</h3>
+    <p class="small muted" style="margin-top:0"><b>Snap meal</b> works with any AI chat that reads photos: the app copies the instructions and opens it, you attach the photo and paste the reply back. Or add an API key and photos go straight to the AI and back into your diary (billed per use by that company, usually about a cent a photo). The key stays in this app's data${PV ? ' on your server' : ' on this device'} and is only sent to that company.</p>
+    <label class="f">Your AI chat</label><div class="row"><span class="grow"><b>${esc(S().aiChat ? (S().aiChat === 'other' ? 'Another AI' : aiName()) : 'Not chosen yet')}</b></span><button class="btn sm" id="stAiChat">Change</button></div>
+    <label class="f" for="stAiApi">Automatic (optional API key)</label><select id="stAiApi"><option value="none">Off: copy &amp; paste</option>${Object.entries(AI_APIS).map(([k, a]) => `<option value="${k}" ${s.aiApi === k ? 'selected' : ''}>${esc(a.n)}</option>`).join('')}</select>
+    <div id="stAiKeyBox" class="${s.aiApi && s.aiApi !== 'none' ? '' : 'hidden'}">
+      <label class="f" for="stKey">API key <a class="small" id="stKeyLink" href="${(AI_APIS[s.aiApi] || {}).keys || '#'}" target="_blank" rel="noopener">get one</a></label><input type="password" id="stKey" value="${esc(s.aiKey || '')}" placeholder="${(AI_APIS[s.aiApi] || {}).ph || ''}" autocomplete="off">
+      <label class="f" for="stModel">Model</label><input type="text" id="stModel" value="${esc(s.aiModel || '')}" placeholder="${(AI_APIS[s.aiApi] || {}).model || ''}">
+      <p class="tiny muted" style="margin:4px 0 0">Leave the model empty for the default shown. Some browsers block this inside PageVault; copy &amp; paste always works.</p></div>
     <h3>Food databases</h3>
-    <p class="small muted" style="margin-top:0">Barcodes and online search use <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (no key) and <a href="https://fdc.nal.usda.gov" target="_blank" rel="noopener">USDA FoodData Central</a>. USDA works without a key for a few searches an hour; a free key from <a href="https://fdc.nal.usda.gov/api-key-signup" target="_blank" rel="noopener">api.data.gov</a> removes the limit.</p>
+    <p class="small muted" style="margin-top:0">Barcodes and online search use <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> and the <a href="https://dsld.od.nih.gov" target="_blank" rel="noopener">NIH supplement database</a> (no keys) and <a href="https://fdc.nal.usda.gov" target="_blank" rel="noopener">USDA FoodData Central</a>. USDA works without a key for a few searches an hour; a free key from <a href="https://fdc.nal.usda.gov/api-key-signup" target="_blank" rel="noopener">api.data.gov</a> removes the limit.</p>
     <label class="f" for="stUsda">USDA API key (optional)</label><input type="text" id="stUsda" value="${esc(s.usdaKey)}" placeholder="DEMO_KEY is used if empty" autocomplete="off">
     <h3>Import</h3>
     <p class="small muted" style="margin-top:0">Coming from Cronometer? In Cronometer go to <b>Settings → Account → Export Data</b> and export <b>Daily Nutrition</b>, <b>Servings</b> (food &amp; recipe entries), <b>Exercises</b>, <b>Biometrics</b> and <b>Notes</b>. Choose all the .csv files here at once. Days already in this tracker get the imported foods added.</p>
@@ -2457,8 +2510,10 @@ $('#settingsBtn').onclick = () => {
   const wAt = () => { const v = ['#stW1', '#stW2', '#stW3'].map((id, i) => num($(id).value) ?? [50, 75, 100][i]); if (v[0] < v[1] && v[1] <= v[2]) { s.warnAt = v; save('main'); } else toast('Yellow must be below orange, and orange at or below red'); };
   ['#stW1', '#stW2', '#stW3'].forEach(id => $(id).onchange = wAt);
   $('#stMeals').onchange = e => { const m = e.target.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 10); if (m.length) { s.meals = m; save('main'); } };
-  $('#stKey').onchange = e => { s.claudeKey = e.target.value.trim(); save('main'); toast('Saved'); };
-  $('#stModel').onchange = e => { s.claudeModel = e.target.value.trim() || 'claude-sonnet-5-5'; save('main'); };
+  $('#stAiChat').onclick = () => pickAIChat(() => $('#settingsBtn').click());
+  $('#stAiApi').onchange = e => { s.aiApi = e.target.value; if (s.aiApi !== 'none') s.aiModel = ''; save('main'); const a = AI_APIS[s.aiApi]; $('#stAiKeyBox').classList.toggle('hidden', !a); if (a) { $('#stKeyLink').href = a.keys; $('#stKey').placeholder = a.ph; $('#stModel').placeholder = a.model; $('#stModel').value = ''; } };
+  $('#stKey').onchange = e => { s.aiKey = e.target.value.trim(); save('main'); toast('Saved'); };
+  $('#stModel').onchange = e => { s.aiModel = e.target.value.trim(); save('main'); };
   $('#stUsda').onchange = e => { s.usdaKey = e.target.value.trim(); save('main'); toast('Saved'); };
   $('#stExp').onclick = downloadBackup;
   $('#stCsv').onclick = () => download(`${FILE_BASE}-entries-${todayISO()}.csv`, diaryCSV(Object.keys(DAYS).sort()), 'text/csv');
@@ -2480,7 +2535,7 @@ $('#impFile').onchange = async e => {
       if (!d || !d.main || !d.foods) throw new Error("That isn't a backup from this app.");
       if (!await ask('Restore this backup? It replaces everything in the tracker now.', 'Restore', true)) return;
       for (const k in DAYS) dirtyYears.add(k.slice(0, 4));
-      M = d.main; M.settings = Object.assign(blankSettings(), M.settings); M.weights = M.weights || []; FOODS = d.foods || {}; DAYS = d.days || {};
+      M = d.main; M.settings = Object.assign(blankSettings(), M.settings); migrateSettings(M.settings); M.weights = M.weights || []; FOODS = d.foods || {}; DAYS = d.days || {};
       for (const k in DAYS) dirtyYears.add(k.slice(0, 4));
       save(); flushSave(); applyTheme(); msg('Backup restored.'); toast('Backup restored'); render(); return;
     }

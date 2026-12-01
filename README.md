@@ -6,7 +6,7 @@
 
 **Nutrition, Macros, Water & Weight: a Cronometer-style food diary in one file**
 
-![Version](https://img.shields.io/badge/version-2026--11--30_mk6-059669)
+![Version](https://img.shields.io/badge/version-2026--11--30_mk7-059669)
 ![Single file](https://img.shields.io/badge/single%20file-HTML-047857)
 ![No account needed](https://img.shields.io/badge/no%20sign--up-required-334155)
 ![PageVault ready](https://img.shields.io/badge/PageVault-ready-2563eb)
@@ -32,8 +32,8 @@ A Better Food Tracker is a food diary in the spirit of Cronometer: log what you 
 - **Nutrient targets, like Cronometer.** Energy, carbs (net carbs, sugars, added sugars), fats (saturated, mono, poly, trans, omega-3, cholesterol), protein, 13 vitamins and 11 minerals, each as a bar against your target. Each row shows the amount against your target, a percent badge and how much is left. **Warning colors:** calories, carbs, fat and limits (sodium, saturated fat, added sugar, cholesterol, caffeine, alcohol) turn yellow at 50%, orange at 75% and red at 100% with "stop for today"; things to reach, like protein, fiber and vitamins, turn green when you get there. Choose all nutrients or turn it off in Settings, and change the percentages. Closed groups show how many are near or over. Tap any nutrient to see which foods it came from and your best sources of it.
 - **Scan barcodes.** On phones and computers with a camera, scan live. Where the browser can't use the camera live (PageVault over plain http), take a photo of the barcode and the app reads it. Or type the number. Reads EAN-13, UPC-A, EAN-8 and UPC-E. Products come from Open Food Facts, then USDA's branded foods, then the NIH supplement database. When a product is known by name but has no nutrition facts anywhere, the name and brand are filled in for you, ready to snap the label.
 - **Search millions of foods and supplements.** USDA FoodData Central (whole foods with every vitamin and mineral, and branded foods), Open Food Facts (packaged foods worldwide) and the NIH Dietary Supplement Label Database (over 200,000 US vitamins, probiotics and other supplements, with their full Supplement Facts), plus a built-in list of common basics that works offline.
-- **Snap a meal with AI.** One tap copies ready-made instructions and opens the AI chat; attach a photo of your meal (or just describe it), send, then paste the reply back. Each food comes in as its own item with grams, calories, macros and micronutrients; change the grams and the numbers follow. With an Anthropic API key in Settings it's fully automatic: take the photo and the foods land in your diary. Also reads nutrition labels for products that aren't in any database.
-- **Your own foods and recipes.** Create foods from a label (per 100 g or per serving), add portions like "1 cup" or "1 bar", favorite them, and build recipes from any foods with a number of servings. Save a whole meal as a recipe in one tap.
+- **Snap a meal with AI.** One tap copies ready-made instructions and opens the AI chat; attach a photo of your meal (or just describe it), send, then paste the reply back. Works with ChatGPT, Gemini, Copilot or any AI chat that reads photos. Each food comes in as its own item with grams, calories, macros and micronutrients; change the grams and the numbers follow, or edit the numbers yourself. With an OpenAI, Google or Anthropic API key in Settings it's fully automatic: take the photo and the foods land in your diary. Also reads nutrition labels for products that aren't in any database.
+- **Your own foods and recipes.** Create foods from a label (per 100 g or per serving), add portions like "1 cup" or "1 bar", favorite them, and build recipes from any foods with a number of servings, or type in a recipe's per-serving numbers yourself (handy for a family recipe you already know the nutrition of). Save a whole meal as a recipe in one tap.
 - **Quick add** for when you only know the calories and macros.
 - **Copy meals and days.** Copy yesterday's breakfast, copy a meal to another day, or copy a whole day.
 - **Lose, maintain or gain: macros balance themselves.** Pick a deficit, maintenance or a surplus and how fast, and your calories and macros are worked out and kept in balance. **Balanced** adapts to the goal: in a deficit, protein goes up (2 g per kg, based on your goal weight) to keep muscle and keep you full and fat sits at 25%; at maintenance it's 1.6 g per kg and 30% fat; in a surplus, 1.8 g per kg with more carbs. Or choose **High protein**, **Lower carb**, **Keto** or **Custom** (grams or percent). A bar shows the split, with grams per pound or kilo.
@@ -82,13 +82,17 @@ No account and no tracking. The app only goes online for the lookups you use: fo
 
 ## Logging meals from a photo
 
-**Without a key (with your free AI chat account):**
-1. Tap **Snap meal** (or the 📷 button under a meal). Add a short description if you like ("7 oz chicken, 1¼ cup rice").
-2. Tap **Copy instructions & open**. The chat opens with the instructions filled in (they're also on your clipboard).
-3. Attach a photo of your meal and send. The reply is a short block of data.
-4. Copy the whole reply, come back, and paste it in the box. Check the foods and grams, then **Add to diary**.
+Works with any AI chat that can look at photos: ChatGPT, Gemini, Copilot or another one. The first time, the app asks which one you use; change it any time in **Settings → AI**.
 
-**With an API key (automatic):** create a key at [console.anthropic.com](https://console.anthropic.com/settings/keys) and paste it in **Settings**. Then **Take a photo** puts the foods straight into your diary for review. You pay Anthropic per use (usually around a cent a photo). The key is kept in the app's data (on your device, or on your PageVault server) and is sent only to Anthropic. Some browsers block this inside PageVault; the copy & paste way always works.
+**Without a key (with your free AI chat account):**
+1. Tap **Snap meal** (or **📷 AI** under a meal). Add a short description if you like ("7 oz chicken, 1¼ cup rice").
+2. Tap **Copy instructions & open**. Your AI chat opens and the instructions are on your clipboard; paste them if they aren't filled in already.
+3. Attach a photo of your meal and send. The reply is a short block of data.
+4. Copy the whole reply, come back, and paste it in the box. Check the foods and grams (tap **Edit numbers** to change calories or macros), then **Add to diary**.
+
+**With an API key (automatic):** in **Settings → AI**, choose OpenAI, Google (Gemini) or Anthropic, and paste a key from [platform.openai.com](https://platform.openai.com/api-keys), [aistudio.google.com](https://aistudio.google.com/app/apikey) or [console.anthropic.com](https://console.anthropic.com/settings/keys). Then **Take a photo** puts the foods straight into your diary for review. You pay that company per use (usually around a cent a photo). The key is kept in the app's data (on your device, or on your PageVault server) and is sent only to that company. You can change the model; leave it empty for the default. Some browsers block this inside PageVault; the copy & paste way always works.
+
+The same works for labels: **📷 Read the label with AI** reads a Nutrition Facts or Supplement Facts label when a barcode isn't in any database.
 
 Photo estimates can be off by 20% or more. Weigh portions when it matters, and change the grams before adding.
 
@@ -134,7 +138,7 @@ Each year of your diary is saved separately, so years of logging stay quick to s
 
 ## Versioning
 
-Only the newest release is kept in the repo: `A-Better-Food-Tracker-2026-11-30-mk6.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
+Only the newest release is kept in the repo: `A-Better-Food-Tracker-2026-11-30-mk7.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
 
 Releases are named with their date. The first release of a day is just the date; later releases that same day add `mk1`, `mk2`, `mk3`… (the count starts over each day). The version is also shown inside the app.
 
@@ -142,7 +146,8 @@ Releases are named with their date. The first release of a day is just the date;
 
 | Version | Notes |
 |---|---|
-| **2026-11-30 mk6** | **Supplements.** Barcodes and search now also look in the NIH Dietary Supplement Label Database, so multivitamins, probiotics and other supplements come in with their Supplement Facts: every vitamin and mineral counts toward your targets (IU converted, folic acid counted as folate), and anything else on the label (biotin, iodine, probiotic strains) is listed under "Also contains". Supplements show their serving, like "2 gummies". When a barcode is known by name but has no nutrition facts anywhere, the name and brand are kept and you can snap the label. **Read the label with Claude** now reads Supplement Facts too. |
+| **2026-11-30 mk7** | **Any AI.** Snap meal, label reading and the copy-for-coaching buttons now work with any AI chat: the app asks which you use (ChatGPT, Gemini, Copilot or another one, with its web address) and opens it. Automatic mode takes an OpenAI, Google (Gemini) or Anthropic API key, with the model changeable. Replies are read more flexibly (like "Protein (g)" or "Calories"). **Edit numbers** on each item before adding it. **Recipes** can have their per-serving numbers typed in, replacing the ingredient totals, or be saved with no ingredients at all. Earlier AI settings carry over. |
+| **2026-11-30 mk6** | **Supplements.** Barcodes and search now also look in the NIH Dietary Supplement Label Database, so multivitamins, probiotics and other supplements come in with their Supplement Facts: every vitamin and mineral counts toward your targets (IU converted, folic acid counted as folate), and anything else on the label (biotin, iodine, probiotic strains) is listed under "Also contains". Supplements show their serving, like "2 gummies". When a barcode is known by name but has no nutrition facts anywhere, the name and brand are kept and you can snap the label. **Read the label with AI** now reads Supplement Facts too. |
 | **2026-11-30 mk5** | **Macros in color too.** On the diary, the calories number and the protein, carbs, fat and fiber amounts turn yellow, orange or red text as they near or pass their targets (green when protein or fiber is reached), with a percent badge next to each and a short note under the bar ("38 g left", "64 g over · stop"). Net carbs moved under the carbs bar. Colored text uses darker shades so it stays readable in Day and Dark. |
 | **2026-11-30 mk4** | **Easier-to-read nutrients and warning colors.** Nutrient rows are larger, with the amount against your target, a percent badge, and what's left or how far over you are; two columns on wider screens, and rows without a target show just the amount. Calories, carbs, fat and limits turn yellow at 50%, orange at 75% and red at 100% with "stop for today" (on the diary's calories and macro bars too); protein, fiber and vitamins turn green when reached. Settings has **Warning colors** (calories, carbs, fat & limits, all nutrients, or off) and the three percentages. Every color also has words and an icon. |
 | **2026-11-30 mk3** | **More accurate goal dates and trend.** When you set your own calories, the goal date now uses the rate those calories actually give against your maintenance, instead of your chosen goal rate. A weigh-in after more than 2 weeks without one starts the trend over, so an old reading (like last year's body scan) no longer drags it, and the 7- and 30-day changes only show when you weighed in around then. **Cronometer import** now works with the basic export, where foods are listed without nutrients: each meal comes in with its exact totals from Daily Nutrition. Water logged as food goes on the water tracker, and importing again doesn't double it. |
