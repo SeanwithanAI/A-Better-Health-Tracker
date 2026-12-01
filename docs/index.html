@@ -272,7 +272,7 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
 <body>
 <div id="nojs">
   <h2>A Better Food Tracker</h2>
-  <p class="muted">by SeanwithanAI · 2026-11-30 mk5</p>
+  <p class="muted">by SeanwithanAI · 2026-11-30 mk6</p>
   <p style="margin:8px 0 0">This preview can’t run the app. Previews like the iPhone Files app show web pages without running them, so it stays blank here. To use it:</p>
   <p style="margin:8px 0 0"><b>Easiest, on any device:</b> use it online at <a href="https://seanwithanai.github.io/A-Better-Food-Tracker/">seanwithanai.github.io/A-Better-Food-Tracker</a>. Nothing to install, and your data stays in your browser on your device.</p>
   <p style="margin:8px 0 0"><b>On a computer:</b> double-click the file, or drag it onto Chrome, Edge, Firefox or Safari.</p>
@@ -696,7 +696,7 @@ document.getElementById('nojs').remove();
 document.getElementById('hdr').classList.remove('hidden');
 document.getElementById('main').classList.remove('hidden');
 
-const APP_NAME = 'A Better Food Tracker', APP_VERSION = '2026-11-30 mk5', APP_BY = 'SeanwithanAI';   // bump the version with every update
+const APP_NAME = 'A Better Food Tracker', APP_VERSION = '2026-11-30 mk6', APP_BY = 'SeanwithanAI';   // bump the version with every update
 // version = the date of the update; a second update that day is "mk1", then "mk2"…
 const FILE_BASE = APP_NAME.replace(/ /g, '-');   // A-Better-Food-Tracker
 const K_MAIN = 'abft-main-v1', K_FOODS = 'abft-foods-v1', K_DAYS = 'abft-days-';   // days are kept one key per year
@@ -918,7 +918,9 @@ const burned = d => (DAYS[d]?.x || []).reduce((s, x) => s + (x.kcal || 0), 0);
 function foodSub(f){
   const bits = [];
   if (f.brand) bits.push(esc(f.brand));
+  if (f.pending) { bits.push(f.off ? 'Supplement · no longer sold' : 'Supplement'); return bits.join(' · '); }
   const u = defaultUnit(f), n = scaled(f, defaultQty(f, u), u);
+  if (f.supplement && !n.kcal) { bits.push('per ' + esc(fmtAmt(defaultQty(f, u), u))); return bits.join(' · '); }
   bits.push(`${r0(n.kcal)} kcal per ${esc(fmtAmt(defaultQty(f, u), u))}`);
   return bits.join(' · ');
 }
@@ -932,7 +934,7 @@ function coverage(d, id){ let all = 0, has = 0; for (const e of (DAYS[d]?.e || [
 function srcTag(f){
   return f.src === 'off' ? '<span class="tag off">Open Food Facts</span>' : f.src === 'usda' ? '<span class="tag usda">USDA</span>'
     : f.src === 'claude' ? '<span class="tag claude">Claude</span>' : f.src === 'recipe' ? '<span class="tag mine">Recipe</span>'
-    : f.src === 'basic' ? '<span class="tag">Basic</span>' : f.src === 'cronometer' ? '<span class="tag">Imported</span>' : '<span class="tag mine">My food</span>';
+    : f.src === 'basic' ? '<span class="tag">Basic</span>' : f.src === 'dsld' ? '<span class="tag usda">Supplement</span>' : f.src === 'cronometer' ? '<span class="tag">Imported</span>' : '<span class="tag mine">My food</span>';
 }
 function macroHTML(n){ return `<span class="macros"><span class="p">${r0(n.protein)}P</span><span class="c">${r0(n.carbs)}C</span><span class="f">${r0(n.fat)}F</span></span>`; }
 function saveFood(f){ if (!f.id) f.id = uid(); f.upd = Date.now(); FOODS[f.id] = f; save('foods'); return f; }
@@ -1605,14 +1607,17 @@ function drawAddResults(){
   if (basics.length) h += `<h3>Basic foods</h3><div class="list">${basics.map(f => foodRow(f, f.id)).join('')}</div>`;
   if (!mine.length && !basics.length) h += `<div class="empty">${q ? 'Nothing in your foods yet.' : addCtx.filter === 'all' ? 'Search for a food, or scan a barcode. Foods you log show up here.' : 'Nothing here yet.'}</div>`;
   if (q && addCtx.filter === 'all') {
-    h += `<div style="margin-top:12px"><button class="btn block" id="aOnline">🔎 Search online for “${esc(q)}”</button><p class="tiny muted" style="text-align:center;margin:6px 0 0">USDA FoodData Central (full vitamins &amp; minerals) and Open Food Facts (packaged foods)</p></div>`;
+    h += `<div style="margin-top:12px"><button class="btn block" id="aOnline">🔎 Search online for “${esc(q)}”</button><p class="tiny muted" style="text-align:center;margin:6px 0 0">USDA FoodData Central (full vitamins &amp; minerals), Open Food Facts (packaged foods) and the NIH supplement database (vitamins, probiotics…)</p></div>`;
     if (onlineKey === q.toLowerCase() && online.length) h += `<h3>Online results</h3><div class="list">${online.map((f, i) => foodRow(f, 'on:' + i)).join('')}</div>`;
   }
   el.innerHTML = h;
   const ob = $('#aOnline'); if (ob) ob.onclick = () => searchOnline(q);
   $$('#aRes [data-pick]').forEach(r => r.onclick = () => {
     const k = r.dataset.pick, f = k.startsWith('on:') ? online[+k.slice(3)] : FOODS[k] || BASIC_BY_ID[k];
-    if (f) openServing(f, {meal: addCtx.meal, pick: addCtx.pick});
+    if (!f) return;
+    if (f.pending) { r.querySelector('.sub').innerHTML = '<span class="spin"></span> Loading the label…';
+      dsldLabel(f.srcId).then(full => openServing(full, {meal: addCtx.meal, pick: addCtx.pick})).catch(() => toast("Couldn't load that label. Try again in a moment.")); return; }
+    openServing(f, {meal: addCtx.meal, pick: addCtx.pick});
   });
 }
 async function searchOnline(q){
@@ -1620,11 +1625,13 @@ async function searchOnline(q){
   const el = $('#aRes'); if (!el) return;
   const btn = $('#aOnline'); if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Searching…'; }
   if (/^\d{8,14}$/.test(q)) { const f = await lookupBarcode(q); if (f) { openServing(f, {meal: addCtx.meal, pick: addCtx.pick}); return; } }
-  const [u, o] = await Promise.all([usdaSearch(q).catch(e => ({err:e})), offSearch(q).catch(e => ({err:e}))]);
-  online = [...(Array.isArray(u) ? u : []), ...(Array.isArray(o) ? o : [])]; onlineKey = q.toLowerCase();
+  const [u, o, s] = await Promise.all([usdaSearch(q).catch(e => ({err:e})), offSearch(q).catch(e => ({err:e})), dsldSearch(q).catch(e => ({err:e}))]);
+  const supp = /vitamin|supplement|probiotic|multi|omega|fish oil|magnesium|zinc|creatine|gumm|capsule|tablet|softgel/i.test(q);
+  const A = Array.isArray(u) ? u : [], B = Array.isArray(o) ? o : [], C = Array.isArray(s) ? s : [];
+  online = supp ? [...C, ...A, ...B] : [...A, ...B, ...C]; onlineKey = q.toLowerCase();
   if (!$('#aRes')) return;
   drawAddResults();
-  if (!online.length) toast(u.err && o.err ? "Couldn't reach the food databases. Check your connection." : 'No matches online. Try fewer words, or add it as a new food.', 4000);
+  if (!online.length) toast(u.err && o.err && s.err ? "Couldn't reach the food databases. Check your connection." : 'No matches online. Try fewer words, or add it as a new food.', 4000);
 }
 
 // ---------- online lookups ----------
@@ -1689,10 +1696,11 @@ async function lookupBarcode(code){
   const alts = [...new Set([code.length === 12 ? '0' + code : code, code, code.length === 13 && code[0] === '0' ? code.slice(1) : code])].filter(c => c.length >= 6);
   const z = c => String(c).replace(/^0+/, ''), mine = Object.values(FOODS).find(f => f.code && z(f.code) === z(code));
   if (mine) return mine;
+  let named = null;   // a product a database knows by name but without nutrition facts (supplements often)
   for (const c of alts) {
     try {
       const j = await getJSON(`https://world.openfoodfacts.org/api/v2/product/${c}.json?fields=${OFF_FIELDS}`);
-      if (j && j.product && (j.status === 1 || j.status === 'success' || j.product.product_name)) { const f = fromOFF(j.product); if (f.n.kcal != null) { f.code = code; return f; } }
+      if (j && j.product && (j.status === 1 || j.status === 'success' || j.product.product_name)) { const f = fromOFF(j.product); f.code = code; if (f.n.kcal != null) return f; if (f.name && !named) named = f; }
     } catch(e) {}
     if (c.length === 13) break;   // Open Food Facts files UPC codes under their 13-digit form
   }
@@ -1701,7 +1709,57 @@ async function lookupBarcode(code){
     const hit = list.find(f => alts.some(a => (f.code || '').replace(/^0+/, '') === a.replace(/^0+/, '')));
     if (hit) { hit.code = code; return hit; }
   } catch(e) {}
-  return null;
+  try { const s = await dsldByUPC(code); if (s) return s; } catch(e) {}
+  return named ? {partial: true, name: named.name, brand: named.brand, code} : null;
+}
+/* Supplements: the NIH Dietary Supplement Label Database (DSLD), which has the Supplement Facts of over
+   200,000 US products. It files barcodes as "0 12345 67890 5". */
+const DSLD = 'https://api.ods.od.nih.gov/dsld/v9/';
+const upcSpaced = c => { c = String(c).replace(/\D/g, ''); if (c.length === 13 && c[0] === '0') c = c.slice(1); return c.length === 12 ? `${c[0]} ${c.slice(1, 6)} ${c.slice(6, 11)} ${c[11]}` : c; };
+function dsldHit(h){ const s = h._source || {}; return {name: s.fullName || 'Supplement', brand: s.brandName || '', src:'dsld', srcId: String(h._id), pending: true, off: s.offMarket === 1, n:{}, units:[{l:'serving', f:1}], base:'serving'}; }
+async function dsldSearch(q){
+  const j = await getJSON(`${DSLD}search-filter?q=${encodeURIComponent(q)}&size=25`);
+  const seen = new Set();
+  return (j.hits || []).map(dsldHit).sort((a, b) => (a.off ? 1 : 0) - (b.off ? 1 : 0))
+    .filter(f => { const k = (f.brand + '|' + f.name).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 10);
+}
+async function dsldByUPC(code){
+  const j = await getJSON(`${DSLD}search-filter?q=${encodeURIComponent('"' + upcSpaced(code) + '"')}&size=10`);
+  const hits = (j.hits || []).map(dsldHit).sort((a, b) => (a.off ? 1 : 0) - (b.off ? 1 : 0) || +b.srcId - +a.srcId);
+  if (!hits.length) return null;
+  const f = await dsldLabel(hits[0].srcId); f.code = String(code).replace(/\D/g, ''); return f;
+}
+// a supplement's label → a food per serving, with every vitamin and mineral we track; the rest listed as "also contains"
+const DSLD_MAP = [[/^calories/,'kcal'],[/^total carbohydrate/,'carbs'],[/^(dietary )?fiber/,'fiber'],[/^added sugar/,'addedSugar'],[/^(total )?sugars?$/,'sugar'],[/^protein/,'protein'],[/^saturated fat/,'satFat'],[/^trans fat/,'transFat'],[/^(total )?fat$/,'fat'],[/^cholesterol/,'cholesterol'],
+  [/^vitamin a\b/,'vitA'],[/^vitamin c\b|^ascorbic/,'vitC'],[/^vitamin d\d?\b|^cholecalciferol/,'vitD'],[/^vitamin e\b/,'vitE'],[/^vitamin k\d?\b/,'vitK'],[/^thiamin|^vitamin b1\b/,'thiamin'],[/^riboflavin|^vitamin b2\b/,'riboflavin'],[/^niacin|^vitamin b3\b/,'niacin'],[/^pantothen|^vitamin b5\b/,'pantothenic'],[/^vitamin b6\b|^pyridoxine/,'vitB6'],[/^folate|^folic acid/,'folate'],[/^vitamin b12\b|^cobalamin|^cyanocobalamin|^methylcobalamin/,'vitB12'],[/^choline/,'choline'],
+  [/^calcium/,'calcium'],[/^iron/,'iron'],[/^phosphorus/,'phosphorus'],[/^magnesium/,'magnesium'],[/^zinc/,'zinc'],[/^selenium/,'selenium'],[/^copper/,'copper'],[/^manganese/,'manganese'],[/^potassium/,'potassium'],[/^sodium/,'sodium'],[/^omega-?3|^epa\b|^dha\b|^eicosapentaenoic|^docosahexaenoic/,'omega3'],[/^caffeine/,'caffeine']];
+function dsldAmount(id, qty, unit, name){
+  const u = String(unit || '').toLowerCase(), to = (NUT[id] || {unit:'g'}).unit;
+  if (id === 'kcal') return qty;
+  if (/iu/.test(u)) return id === 'vitD' ? qty / 40 : id === 'vitA' ? qty * 0.3 : id === 'vitE' ? qty * 0.67 : null;
+  let g = /^mcg|^µg|microgram/.test(u) ? qty / 1e6 : /^mg|milligram/.test(u) ? qty / 1000 : /^g|gram/.test(u) ? qty : null;
+  if (g == null) return null;
+  if (id === 'folate' && /folic/i.test(name) && !/dfe/.test(u)) g *= 1.7;   // folic acid counts 1.7× as folate
+  return to === 'mg' ? g * 1000 : to === 'µg' ? g * 1e6 : g;
+}
+async function dsldLabel(id){
+  const L = await getJSON(`${DSLD}label/${encodeURIComponent(id)}`), ss = (L.servingSizes || [])[0] || {}, q = ss.minQuantity || 1;
+  // "Gummy(ies)" → gummy / gummies, "Tablet(s)" → tablet / tablets
+  const unitWord = String(ss.unit || 'serving').replace(/y\(ies\)/i, q > 1 ? 'ies' : 'y').replace(/\(ies\)/i, q > 1 ? 'ies' : '').replace(/\(s\)/i, q > 1 ? 's' : '').toLowerCase();
+  const n = {}, extra = [];
+  const walk = rows => { for (const r of rows || []) {
+    const qq = (r.quantity || []).find(x => (x.servingSizeOrder || 1) === (ss.order || 1)) || (r.quantity || [])[0], nm = String(r.name || '').trim();
+    if (qq && qq.quantity > 0) {
+      const m = DSLD_MAP.find(([re]) => re.test(nm.toLowerCase())), v = m ? dsldAmount(m[1], qq.quantity, qq.unit, nm) : null;
+      if (m && v != null) { if (m[1] === 'omega3') n.omega3 = (n.omega3 || 0) + v; else if (n[m[1]] == null) n[m[1]] = v; }
+      else if (!/^total|^calories from/i.test(nm)) extra.push(`${nm} ${qq.quantity} ${String(qq.unit || '').replace(/\(s\)/, '')}`.trim());
+    } else if (nm && r.category && !/sugar|other/.test(r.category)) extra.push(nm);
+    walk(r.nestedRows);
+  } };
+  walk(L.ingredientRows);
+  if (n.kcal == null) n.kcal = 0;
+  const label = `${q} ${unitWord}`;
+  return {name: L.fullName || 'Supplement', brand: L.brandName || '', src:'dsld', srcId: String(L.id || id), code: String(L.upcSku || '').replace(/\D/g, ''), base:'serving', n, units:[{l: label, f:1}], du: label, extra, supplement: true};
 }
 // online foods are saved to your foods when you log them (the same food isn't saved twice)
 function keepFood(f){
@@ -1733,8 +1791,9 @@ function openServing(food, opt = {}){
     const qq = num($('#sQ').value) || 0, uu = $('#sU').value, n = scaled(food, qq, uu), g = gramsOf(food, qq, uu), tg = targets();
     $('#sPrev').innerHTML = `<div class="facts"><div class="fact"><b class="num">${r0(n.kcal)}</b><span>kcal</span></div><div class="fact"><b class="num" style="color:var(--pro)">${r1(n.protein)}</b><span>Protein</span></div><div class="fact"><b class="num" style="color:var(--carb)">${r1(n.carbs)}</b><span>Carbs</span></div><div class="fact"><b class="num" style="color:var(--fat)">${r1(n.fat)}</b><span>Fat</span></div></div>
       ${g ? `<div class="small muted" style="text-align:center">${r0(g)} g</div>` : ''}
-      <details style="margin-top:8px"><summary class="small" style="cursor:pointer;font-weight:700">All nutrients (% of daily target)</summary><table class="t" style="margin-top:6px">${NUTS.filter(d => n[d.id] != null).map(d => { const t = tg[d.id], goal = t && (t.min || t.max); return `<tr><td>${esc(d.name)}</td><td class="n">${fmtN(n[d.id])} ${d.unit}</td><td class="n muted">${goal ? r0(n[d.id] / goal * 100) + '%' : ''}</td></tr>`; }).join('')}</table>
-      ${Object.keys(food.n || {}).length < 12 ? '<p class="tiny muted">This food lists only some nutrients. USDA foods list the most.</p>' : ''}</details>`;
+      <details style="margin-top:8px" ${food.supplement ? 'open' : ''}><summary class="small" style="cursor:pointer;font-weight:700">${food.supplement ? 'Supplement facts' : 'All nutrients'} (% of daily target)</summary><table class="t" style="margin-top:6px">${NUTS.filter(d => n[d.id] != null).map(d => { const t = tg[d.id], goal = t && (t.min || t.max); return `<tr><td>${esc(d.name)}</td><td class="n">${fmtN(n[d.id])} ${d.unit}</td><td class="n muted">${goal ? r0(n[d.id] / goal * 100) + '%' : ''}</td></tr>`; }).join('')}</table>
+      ${food.extra && food.extra.length ? `<p class="small" style="margin:8px 0 0"><b>Also contains:</b> ${esc(food.extra.slice(0, 30).join(' · '))}</p>` : ''}
+      ${Object.keys(food.n || {}).length < 12 && !food.supplement ? '<p class="tiny muted">This food lists only some nutrients. USDA foods list the most.</p>' : ''}</details>`;
   };
   $('#sQ').oninput = prev;
   $('#sU').onchange = () => { const nu = $('#sU').value, old = unitOf(food, unit), now = unitOf(food, nu), cur = num($('#sQ').value) || 0;
@@ -1773,7 +1832,7 @@ function openQuickAdd(meal){
 
 // ---------- food editor ----------
 function openFoodEditor(food, opt = {}){
-  const isNew = !food, f = food ? JSON.parse(JSON.stringify(food)) : {name: opt.name || '', brand:'', code: opt.code || '', base:'100g', n:{}, units: gramUnits([])};
+  const isNew = !food, f = food ? JSON.parse(JSON.stringify(food)) : {name: opt.name || '', brand: opt.brand || '', code: opt.code || '', base:'100g', n:{}, units: gramUnits([])};
   const portions = (f.units || []).filter(u => u.l !== 'g' && u.l !== 'oz');
   const per = f.base === 'serving' ? 'serving' : '100g';
   const field = d => `<label><span>${esc(d.name)} <span class="faint">${d.unit}</span></span><input type="number" inputmode="decimal" step="any" data-n="${d.id}" value="${f.n[d.id] != null ? r1(f.n[d.id] * 100) / 100 : ''}"></label>`;
@@ -1894,10 +1953,12 @@ function openScan(opt = {}){
     out.innerHTML = `<div class="empty"><span class="spin"></span> Looking up <b class="num">${esc(code)}</b>…</div>`;
     const f = await lookupBarcode(code);
     if (!$('#scOut')) return;
-    if (f) { if (navigator.vibrate) try { navigator.vibrate(40); } catch(e) {} openServing(f, {meal}); return; }
-    $('#scOut').innerHTML = `<div class="warnbox"><b>${esc(code)}</b> isn't in Open Food Facts or USDA yet.</div>
-      <div class="two" style="margin-top:10px"><button class="btn pri" id="scNew">Enter the label</button><button class="btn" id="scClaude">📷 Read the label with Claude</button></div>`;
-    $('#scNew').onclick = () => openFoodEditor(null, {code});
+    if (f && !f.partial) { if (navigator.vibrate) try { navigator.vibrate(40); } catch(e) {} openServing(f, {meal}); return; }
+    $('#scOut').innerHTML = f ? `<div class="warnbox">Found <b>${esc(f.name)}</b>${f.brand ? ' (' + esc(f.brand) + ')' : ''}, but no database has its nutrition or supplement facts yet. Snap the label and Claude fills them in, or type them in.</div>`
+      : `<div class="warnbox"><b>${esc(code)}</b> isn't in Open Food Facts, USDA or the NIH supplement database yet. Snap the label and Claude fills it in, or type it in.</div>`;
+    $('#scOut').insertAdjacentHTML('beforeend', `
+      <div class="two" style="margin-top:10px"><button class="btn pri" id="scClaude">📷 Read the label with Claude</button><button class="btn" id="scNew">Type in the label</button></div>`);
+    $('#scNew').onclick = () => openFoodEditor(null, {code, name: f ? f.name : '', brand: f ? f.brand : ''});
     $('#scClaude').onclick = () => openClaude({meal, label:true, code});
   };
   const fromFile = async capture => {
@@ -1939,7 +2000,7 @@ function claudePrompt(o){
   const meal = S().meals[o.meal] || 'Meal';
   const see = o.photo === true ? 'Look at the attached photo of my meal. ' : o.photo === false ? '' : 'Look at the attached photo of my meal (if there is no photo, go by my notes). ';
   const intro = o.label
-    ? `The attached photo shows a food package's nutrition label${o.code ? ' (barcode ' + o.code + ')' : ''}. Read it exactly. Give the values for ONE serving as printed, with the serving weight in grams, as a single item named after the product.`
+    ? `The attached photo shows a product's Nutrition Facts or Supplement Facts label${o.code ? ' (barcode ' + o.code + ')' : ''}. Read it exactly. Give the values for ONE serving as printed, as a single item named after the product, with "portion" set to the serving size on the label (like "1 tablet" or "2 gummies"). Include grams only for foods with a serving weight; for supplements leave grams out and include every vitamin and mineral listed, converting IU to the units below.`
     : `${see}Identify every food and drink, estimate each portion's weight in grams, and estimate its nutrition (use USDA FoodData Central values; for anything with a visible label or a known restaurant item, use those numbers).`;
   return `${intro}${o.desc ? `\nMy notes about it: ${o.desc}` : ''}
 

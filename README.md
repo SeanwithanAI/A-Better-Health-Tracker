@@ -6,7 +6,7 @@
 
 **Nutrition, Macros, Water & Weight: a Cronometer-style food diary in one file**
 
-![Version](https://img.shields.io/badge/version-2026--11--30_mk5-059669)
+![Version](https://img.shields.io/badge/version-2026--11--30_mk6-059669)
 ![Single file](https://img.shields.io/badge/single%20file-HTML-047857)
 ![No account needed](https://img.shields.io/badge/no%20sign--up-required-334155)
 ![PageVault ready](https://img.shields.io/badge/PageVault-ready-2563eb)
@@ -30,8 +30,8 @@ A Better Food Tracker is a food diary in the spirit of Cronometer: log what you 
 
 - **Daily diary.** Breakfast, lunch, dinner and snacks (rename them or add your own), with times. A calories ring split by protein, carbs and fat, bars for each macro and fiber, calories left, and your P/C/F split.
 - **Nutrient targets, like Cronometer.** Energy, carbs (net carbs, sugars, added sugars), fats (saturated, mono, poly, trans, omega-3, cholesterol), protein, 13 vitamins and 11 minerals, each as a bar against your target. Each row shows the amount against your target, a percent badge and how much is left. **Warning colors:** calories, carbs, fat and limits (sodium, saturated fat, added sugar, cholesterol, caffeine, alcohol) turn yellow at 50%, orange at 75% and red at 100% with "stop for today"; things to reach, like protein, fiber and vitamins, turn green when you get there. Choose all nutrients or turn it off in Settings, and change the percentages. Closed groups show how many are near or over. Tap any nutrient to see which foods it came from and your best sources of it.
-- **Scan barcodes.** On phones and computers with a camera, scan live. Where the browser can't use the camera live (PageVault over plain http), take a photo of the barcode and the app reads it. Or type the number. Reads EAN-13, UPC-A, EAN-8 and UPC-E. Products come from Open Food Facts, then USDA's branded foods.
-- **Search millions of foods.** USDA FoodData Central (whole foods with every vitamin and mineral, and branded foods) and Open Food Facts (packaged foods worldwide), plus a built-in list of common basics that works offline.
+- **Scan barcodes.** On phones and computers with a camera, scan live. Where the browser can't use the camera live (PageVault over plain http), take a photo of the barcode and the app reads it. Or type the number. Reads EAN-13, UPC-A, EAN-8 and UPC-E. Products come from Open Food Facts, then USDA's branded foods, then the NIH supplement database. When a product is known by name but has no nutrition facts anywhere, the name and brand are filled in for you, ready to snap the label.
+- **Search millions of foods and supplements.** USDA FoodData Central (whole foods with every vitamin and mineral, and branded foods), Open Food Facts (packaged foods worldwide) and the NIH Dietary Supplement Label Database (over 200,000 US vitamins, probiotics and other supplements, with their full Supplement Facts), plus a built-in list of common basics that works offline.
 - **Snap a meal with AI.** One tap copies ready-made instructions and opens the AI chat; attach a photo of your meal (or just describe it), send, then paste the reply back. Each food comes in as its own item with grams, calories, macros and micronutrients; change the grams and the numbers follow. With an Anthropic API key in Settings it's fully automatic: take the photo and the foods land in your diary. Also reads nutrition labels for products that aren't in any database.
 - **Your own foods and recipes.** Create foods from a label (per 100 g or per serving), add portions like "1 cup" or "1 bar", favorite them, and build recipes from any foods with a number of servings. Save a whole meal as a recipe in one tap.
 - **Quick add** for when you only know the calories and macros.
@@ -130,11 +130,11 @@ Prefer to keep your own copy of the file? Download `A-Better-Food-Tracker-<date>
 
 Each year of your diary is saved separately, so years of logging stay quick to save. Backups include your diary, foods, recipes, weights, targets and settings, including any API keys.
 
-**In PageVault**, barcode and food lookups go through your server first, so they work in browsers that block an app's own requests there (Brave on iPhone). That needs PageVault 2026-11-30 mk1 or newer; on older versions the app asks the food databases directly. PageVault over plain http can't use the live camera (browsers only allow it on secure pages), so scanning there takes a photo instead.
+**In PageVault**, barcode and food lookups go through your server first, so they work in browsers that block an app's own requests there (Brave on iPhone). That needs PageVault 2026-11-30 mk1 or newer (mk2 or newer for supplements); on older versions the app asks the databases directly. PageVault over plain http can't use the live camera (browsers only allow it on secure pages), so scanning there takes a photo instead.
 
 ## Versioning
 
-Only the newest release is kept in the repo: `A-Better-Food-Tracker-2026-11-30-mk5.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
+Only the newest release is kept in the repo: `A-Better-Food-Tracker-2026-11-30-mk6.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
 
 Releases are named with their date. The first release of a day is just the date; later releases that same day add `mk1`, `mk2`, `mk3`… (the count starts over each day). The version is also shown inside the app.
 
@@ -142,6 +142,7 @@ Releases are named with their date. The first release of a day is just the date;
 
 | Version | Notes |
 |---|---|
+| **2026-11-30 mk6** | **Supplements.** Barcodes and search now also look in the NIH Dietary Supplement Label Database, so multivitamins, probiotics and other supplements come in with their Supplement Facts: every vitamin and mineral counts toward your targets (IU converted, folic acid counted as folate), and anything else on the label (biotin, iodine, probiotic strains) is listed under "Also contains". Supplements show their serving, like "2 gummies". When a barcode is known by name but has no nutrition facts anywhere, the name and brand are kept and you can snap the label. **Read the label with Claude** now reads Supplement Facts too. |
 | **2026-11-30 mk5** | **Macros in color too.** On the diary, the calories number and the protein, carbs, fat and fiber amounts turn yellow, orange or red text as they near or pass their targets (green when protein or fiber is reached), with a percent badge next to each and a short note under the bar ("38 g left", "64 g over · stop"). Net carbs moved under the carbs bar. Colored text uses darker shades so it stays readable in Day and Dark. |
 | **2026-11-30 mk4** | **Easier-to-read nutrients and warning colors.** Nutrient rows are larger, with the amount against your target, a percent badge, and what's left or how far over you are; two columns on wider screens, and rows without a target show just the amount. Calories, carbs, fat and limits turn yellow at 50%, orange at 75% and red at 100% with "stop for today" (on the diary's calories and macro bars too); protein, fiber and vitamins turn green when reached. Settings has **Warning colors** (calories, carbs, fat & limits, all nutrients, or off) and the three percentages. Every color also has words and an icon. |
 | **2026-11-30 mk3** | **More accurate goal dates and trend.** When you set your own calories, the goal date now uses the rate those calories actually give against your maintenance, instead of your chosen goal rate. A weigh-in after more than 2 weeks without one starts the trend over, so an old reading (like last year's body scan) no longer drags it, and the 7- and 30-day changes only show when you weighed in around then. **Cronometer import** now works with the basic export, where foods are listed without nutrients: each meal comes in with its exact totals from Daily Nutrition. Water logged as food goes on the water tracker, and importing again doesn't double it. |
