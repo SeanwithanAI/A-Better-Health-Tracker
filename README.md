@@ -6,7 +6,7 @@
 
 **Food, Nutrition, Weight & Workouts: a Cronometer-style food diary and lifting log in one file**
 
-![Version](https://img.shields.io/badge/version-2026--12--04-059669)
+![Version](https://img.shields.io/badge/version-2026--12--04_mk1-059669)
 ![Single file](https://img.shields.io/badge/single%20file-HTML-047857)
 ![No account needed](https://img.shields.io/badge/no%20sign--up-required-334155)
 ![PageVault ready](https://img.shields.io/badge/PageVault-ready-2563eb)
@@ -176,7 +176,7 @@ Each year of your diary is saved separately, so years of logging stay quick to s
 
 ## Versioning
 
-Only the newest release is kept in the repo: `A-Better-Health-Tracker-2026-12-04.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
+Only the newest release is kept in the repo: `A-Better-Health-Tracker-2026-12-04-mk1.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
 
 Releases are named with their date. The first release of a day is just the date; later releases that same day add `mk1`, `mk2`, `mk3`… (the count starts over each day). The version is also shown inside the app.
 
@@ -184,6 +184,7 @@ Releases are named with their date. The first release of a day is just the date;
 
 | Version | Notes |
 |---|---|
+| **2026-12-04 mk1** | **Lifting log and watch workouts work together.** Logging Workout A or B on a day that already has a lifting workout imported from your Apple Watch now turns that entry into the session (with the watch's minutes and heart rate) instead of adding a second one, so its calories count once. |
 | **2026-12-04** | **Apple Watch workouts.** **+ → Exercise → Import from Apple Watch** reads the Health app's export (export.zip or export.xml) on your device and lists your workouts with their minutes, average heart rate, distance and elevation. Calories come from those measurements, not from Apple: pace and climb for walks and runs, heart rate for other cardio, the activity's average for lifting. Apple's number is kept on the entry to compare. Type a treadmill's incline right in the list. A workout already in your diary (logged by hand or from the lifting log) gets the watch's minutes and heart rate instead of a duplicate, and re-importing skips what's already in. Optionally removes the Apple Health active energy entries from a Cronometer import on those days. |
 | **2026-12-01 mk1** | **Meal plan.** A new **Meal plan** page (More → Meal plan on phones, a tab on computers): your meals with their recipe, ingredients, calories, protein, carbs, fat and fiber, and how many times a month you have each. **This week** spreads them across the days, marks prep days, shows the day's calories and protein against your targets, and lets you swap a day's meal. The planned meals also show under each meal in the diary: tap one to log it. Each meal gets a food of its own, so it can be searched and its numbers stay in step when you edit the meal. Imports meals from an A Better Ledger backup or grocery plan file, whose shopping list and budget stay in the Ledger. |
 | **2026-12-01** | **Now A Better Health Tracker, with a lifting log.** Renamed from A Better Food Tracker; your data carries over as it is. New **Lifting** page (More → Lifting on phones, a tab on computers, and Lifting in the **+** menu): a Workout A and B plan you can edit, logging the weight and reps for each set with last time's numbers shown, progress graded exercise by exercise with what to try next, a history of sessions, and run notes and tips. Logging a workout adds its calories to the day's exercise (and editing or deleting it updates them). **Copy for AI** includes your plan, the last 8 weeks of lifts, and your recent calories, protein and weight. Import the plan and log from an A Better Life Tracker backup. |

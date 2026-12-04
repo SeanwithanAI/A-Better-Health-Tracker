@@ -369,7 +369,7 @@ input[type=text],input[type=number],input[type=date],input[type=time],input[type
 <body>
 <div id="nojs">
   <h2>A Better Health Tracker</h2>
-  <p class="muted">by SeanwithanAI · 2026-12-04</p>
+  <p class="muted">by SeanwithanAI · 2026-12-04 mk1</p>
   <p style="margin:8px 0 0">This preview can’t run the app. Previews like the iPhone Files app show web pages without running them, so it stays blank here. To use it:</p>
   <p style="margin:8px 0 0"><b>Easiest, on any device:</b> use it online at <a href="https://seanwithanai.github.io/A-Better-Health-Tracker/">seanwithanai.github.io/A-Better-Health-Tracker</a>. Nothing to install, and your data stays in your browser on your device.</p>
   <p style="margin:8px 0 0"><b>On a computer:</b> double-click the file, or drag it onto Chrome, Edge, Firefox or Safari.</p>
@@ -805,7 +805,7 @@ document.getElementById('nojs').remove();
 document.getElementById('hdr').classList.remove('hidden');
 document.getElementById('main').classList.remove('hidden');
 
-const APP_NAME = 'A Better Health Tracker', APP_VERSION = '2026-12-04', APP_BY = 'SeanwithanAI';   // bump the version with every update
+const APP_NAME = 'A Better Health Tracker', APP_VERSION = '2026-12-04 mk1', APP_BY = 'SeanwithanAI';   // bump the version with every update
 // version = the date of the update; a second update that day is "mk1", then "mk2"…
 const FILE_BASE = APP_NAME.replace(/ /g, '-');   // A-Better-Health-Tracker
 const K_MAIN = 'abft-main-v1', K_FOODS = 'abft-foods-v1', K_DAYS = 'abft-days-';   // days are kept one key per year
@@ -2187,7 +2187,9 @@ function wireLift(el){
 // the diary exercise entry that carries a logged workout's calories
 function liftToDiary(log){
   const L = LF(), toKg = w => w > 0 ? (L.unit === 'kg' ? w : w / KG_LB) : null;
-  const old = log.xd && DAYS[log.xd] ? DAYS[log.xd].x.find(x => x.id === log.xid) : null;
+  let old = log.xd && DAYS[log.xd] ? DAYS[log.xd].x.find(x => x.id === log.xid) : null;
+  // a lifting workout imported from the watch that day becomes this session's entry (with the watch's minutes), not a second one
+  if (!old && DAYS[log.date]) { const tw = DAYS[log.date].x.find(z => z.aw && !z.wlog && (ACT[z.act] || ACT.other).kind === 'lift'); if (tw) { old = tw; log.xd = log.date; log.xid = tw.id; if (tw.min) log.min = tw.min; } }
   if (old) { DAYS[log.xd].x = DAYS[log.xd].x.filter(x => x !== old); touchDay(log.xd); }
   if (!log.min) { delete log.xid; delete log.xd; return; }
   const rec = {name: 'Workout ' + log.w, act:'lift', min: log.min, effort: log.effort ?? 1, hr: old ? old.hr : null, device: old ? old.device : null,
