@@ -77,6 +77,8 @@ header{position:sticky;top:0;z-index:20;background:var(--hdr);backdrop-filter:bl
 .mpsl{width:70px;flex:none;font-size:12px;font-weight:700;color:var(--muted)}
 .mpprep{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px}
 .mpsteps li{margin:6px 0}
+.awbar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:6px 0}.awbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.awlist{display:flex;flex-direction:column;gap:6px}.awrow{display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin:0}.awrow input{margin-top:3px;accent-color:var(--accent)}
 .lplist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .lrowp,.lgex,.exedit{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--panel2);display:flex;flex-direction:column;gap:2px}
 .lgex{margin:8px 0;display:block}.exedit{margin:8px 0;gap:6px}.exedit label{display:flex;flex-direction:column;gap:3px}
@@ -367,7 +369,7 @@ input[type=text],input[type=number],input[type=date],input[type=time],input[type
 <body>
 <div id="nojs">
   <h2>A Better Health Tracker</h2>
-  <p class="muted">by SeanwithanAI · 2026-12-01 mk1</p>
+  <p class="muted">by SeanwithanAI · 2026-12-04</p>
   <p style="margin:8px 0 0">This preview can’t run the app. Previews like the iPhone Files app show web pages without running them, so it stays blank here. To use it:</p>
   <p style="margin:8px 0 0"><b>Easiest, on any device:</b> use it online at <a href="https://seanwithanai.github.io/A-Better-Health-Tracker/">seanwithanai.github.io/A-Better-Health-Tracker</a>. Nothing to install, and your data stays in your browser on your device.</p>
   <p style="margin:8px 0 0"><b>On a computer:</b> double-click the file, or drag it onto Chrome, Edge, Firefox or Safari.</p>
@@ -427,7 +429,7 @@ input[type=text],input[type=number],input[type=date],input[type=time],input[type
 <div id="toast"></div>
 <input type="file" id="photoIn" accept="image/*" capture="environment" class="hidden">
 <input type="file" id="pickIn" accept="image/*" class="hidden">
-<input type="file" id="impFile" accept=".json,.csv,application/json,text/csv" class="hidden" multiple>
+<input type="file" id="impFile" accept=".json,.csv,.zip,.xml,application/json,text/csv,application/zip,text/xml" class="hidden" multiple>
 
 <script>
 /* ---- download this app: the HTML file for this exact version ----
@@ -803,7 +805,7 @@ document.getElementById('nojs').remove();
 document.getElementById('hdr').classList.remove('hidden');
 document.getElementById('main').classList.remove('hidden');
 
-const APP_NAME = 'A Better Health Tracker', APP_VERSION = '2026-12-01 mk1', APP_BY = 'SeanwithanAI';   // bump the version with every update
+const APP_NAME = 'A Better Health Tracker', APP_VERSION = '2026-12-04', APP_BY = 'SeanwithanAI';   // bump the version with every update
 // version = the date of the update; a second update that day is "mk1", then "mk2"…
 const FILE_BASE = APP_NAME.replace(/ /g, '-');   // A-Better-Health-Tracker
 const K_MAIN = 'abft-main-v1', K_FOODS = 'abft-foods-v1', K_DAYS = 'abft-days-';   // days are kept one key per year
@@ -1635,7 +1637,7 @@ function exerciseEstimates(x){
   const fromHR = x.effort == null && x.hr >= 80 && a.kind === 'cardio';   // heart rate says little about lifting effort
   const eff = x.effort != null ? x.effort : fromHR ? effortFromHR(x.hr) : 1, met = a.met[eff];
   out.push({id:'met', name: `${EFFORT[eff][0]} ${a.n.toLowerCase()}`, kcal: Math.max(0, (met * 3.5 * kg / 200 - restPerMin) * min), why: `Average for this activity at ${EFFORT[eff][0].toLowerCase()} effort${fromHR ? ' (from your heart rate)' : x.effort == null ? ' (pick how hard it was to change this)' : ''}, from the Compendium of Physical Activities.${a.kind === 'lift' ? ' The best estimate for lifting.' : ''}`});
-  if (x.device > 0) out.push({id:'device', name:'Your watch', kcal: x.device, why:'Active calories from your watch or machine. Often 20–40% high, especially from gym machines, so it isn\'t the default.'});
+  if (x.device > 0) out.push({id:'device', name: x.aw ? 'Apple Watch' : 'Your watch', kcal: x.device, why: x.aw ? 'Apple’s active calories for this workout, kept to compare. Watches often read 20–40% high, so it isn\'t the default.' : 'Active calories from your watch or machine. Often 20–40% high, especially from gym machines, so it isn\'t the default.'});
   out.forEach(e => e.kcal = Math.max(0, Math.round(e.kcal)));
   const pick = a.kind === 'lift' ? 'met' : ['pace', 'hr', 'met'].find(id => out.some(e => e.id === id));
   out.forEach(e => e.best = e.id === pick);
@@ -1666,6 +1668,7 @@ function openExercise(x, tpl){
     if (!d.method || !est.some(e => e.id === d.method) && d.method !== 'manual') d.method = (est.find(e => e.best) || {}).id;
     const ws = M.workouts || [];
     openModal(head(editing ? 'Edit exercise' : 'Add exercise') + `<div class="sbody">
+      ${!editing ? `<button class="btn sm block" id="exAW" style="margin-bottom:10px">⌚ Import from Apple Watch</button>` : ''}
       ${!editing && ws.length ? `<label class="f" style="margin-top:0">Your workouts</label><div class="seg" id="exTpl">${ws.map(w => `<button data-t="${w.id}" class="${d.tpl === w.id ? 'on' : ''}">${esc(w.name)}</button>`).join('')}</div>` : ''}
       <label class="f">Activity</label><div class="seg" id="exAct">${ACTIVITIES.map(z => `<button data-a="${z.k}" class="${d.act === z.k ? 'on' : ''}">${esc(z.n)}</button>`).join('')}</div>
       <label class="f" for="exName">Name</label><input type="text" id="exName" value="${esc(d.name || '')}" placeholder="${esc(a.n)}">
@@ -1686,6 +1689,7 @@ function openExercise(x, tpl){
       ${!d.tpl || editing ? `<label class="ck"><input type="checkbox" id="exSaveT" ${d.saveT ? 'checked' : ''}> Save as a workout for one-tap logging</label>` : `<p class="small muted">Saved workout: the lifts and weights update to today's when you save. <button class="linkish" id="exRmT">Remove from your workouts</button></p>`}
     </div><div class="sfoot">${editing ? '<button class="btn danger" id="exDel">Delete</button>' : ''}<button class="btn pri block" id="exSave">${editing ? 'Save' : 'Add exercise'}</button></div>`);
     const tp = $('#exTpl'); if (tp) tp.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const w = ws.find(z => z.id === b.dataset.t); if (w) { Object.assign(d, JSON.parse(JSON.stringify(w)), {tpl: w.id, id: undefined, method: null}); draw(); } };
+    const aw = $('#exAW'); if (aw) aw.onclick = pickAppleWatch;
     $('#exAct').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; read(); d.act = b.dataset.a; d.method = null; draw(); };
     $('#exEff').onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; read(); d.effort = d.effort === +b.dataset.e ? null : +b.dataset.e; d.method = null; draw(); };
     for (const id of ['exMin', 'exHr', 'exDev', 'exSp', 'exInc', 'exDist']) { const el = $('#' + id); if (el) el.onchange = () => { read(); if (d.method !== 'manual') d.method = null; draw(); }; }
@@ -1700,7 +1704,7 @@ function openExercise(x, tpl){
       if (!d.min && !kcal) { toast('Enter the minutes'); return; }
       if (!kcal && kcal !== 0) { toast('Pick or enter the calories burned'); return; }
       d.kcal = kcal; d.name = d.name || (ACT[d.act] || ACT.other).n;
-      const rec = {name: d.name, act: d.act, min: d.min, hr: d.hr, device: d.device, speed: d.speed, incline: d.incline, dist: d.dist, effort: d.effort, lifts: d.lifts.filter(l => l.n), method: d.method, kcal};
+      const rec = {name: d.name, act: d.act, min: d.min, hr: d.hr, device: d.device, speed: d.speed, incline: d.incline, dist: d.dist, effort: d.effort, lifts: d.lifts.filter(l => l.n), method: d.method, kcal, ...(d.aw ? {aw: d.aw} : {})};
       const dd = day(curDate);
       if (editing) Object.assign(x, rec); else dd.x.push({id: uid(), ...rec});
       // saved workouts keep the latest lifts, weights and settings (not the date-specific numbers)
@@ -2187,7 +2191,7 @@ function liftToDiary(log){
   if (old) { DAYS[log.xd].x = DAYS[log.xd].x.filter(x => x !== old); touchDay(log.xd); }
   if (!log.min) { delete log.xid; delete log.xd; return; }
   const rec = {name: 'Workout ' + log.w, act:'lift', min: log.min, effort: log.effort ?? 1, hr: old ? old.hr : null, device: old ? old.device : null,
-    lifts: log.ex.map(e => { const n = e.reps.filter(r => r > 0); return {n: e.name, sets: n.length, reps: Math.round(sumReps(e) / (n.length || 1)), w: toKg(e.wt)}; }), wlog: log.id};
+    ...(old && old.aw ? {aw: old.aw} : {}), lifts: log.ex.map(e => { const n = e.reps.filter(r => r > 0); return {n: e.name, sets: n.length, reps: Math.round(sumReps(e) / (n.length || 1)), w: toKg(e.wt)}; }), wlog: log.id};
   const est = exerciseEstimates(rec), keepOwn = old && old.method && old.method !== 'met' && est.some(e => e.id === old.method);
   rec.method = keepOwn ? old.method : 'met';
   rec.kcal = old && old.method === 'manual' ? old.kcal : (est.find(e => e.id === rec.method) || {}).kcal || 0;
@@ -2538,6 +2542,207 @@ function renderMeals(){
   $$('[data-slot]', el).forEach(r => r.onclick = () => mpSlotMenu(r.dataset.slot, dsel));
   $$('[data-rec]', el).forEach(r => r.onclick = () => mpRecipe(r.dataset.rec, dsel));
   const u = $('#mpUndo'); if (u) u.onclick = () => { P.week = {}; save('main'); renderMeals(); };
+}
+
+// ---------- Apple Watch workouts, from the Health app's "Export All Health Data" (export.zip, or the export.xml inside it) ----------
+// Only workouts are read (plus heart-rate samples during them, for older exports that don't store a workout's average).
+// Calories are worked out here from what the watch measured (minutes, heart rate, distance, pace, elevation), not taken
+// from Apple's own number, which is kept only to compare.
+const AW_ACT = {Running:'run', Walking:'walk', Hiking:'hike', Cycling:'cycle', HandCycling:'cycle', Elliptical:'elliptical', Rowing:'row', PaddleSports:'row',
+  Swimming:'swim', TraditionalStrengthTraining:'lift', FunctionalStrengthTraining:'lift', CoreTraining:'circuit', CrossTraining:'circuit', MixedCardio:'hiit',
+  HighIntensityIntervalTraining:'hiit', JumpRope:'hiit', Kickboxing:'hiit', Boxing:'hiit', StairClimbing:'hiit', Stairs:'hiit', StepTraining:'hiit',
+  Yoga:'yoga', Pilates:'yoga', Flexibility:'yoga', MindAndBody:'yoga', Cooldown:'yoga', TaiChi:'yoga', Barre:'yoga',
+  Basketball:'sport', Soccer:'sport', Tennis:'sport', Pickleball:'sport', Badminton:'sport', Volleyball:'sport', Golf:'sport', Hockey:'sport', Baseball:'sport',
+  Softball:'sport', AmericanFootball:'sport', Racquetball:'sport', Squash:'sport', TableTennis:'sport', Climbing:'sport', SocialDance:'sport', CardioDance:'sport',
+  Dance:'sport', MartialArts:'sport', Skating:'sport', SnowSports:'sport', DownhillSkiing:'sport', CrossCountrySkiing:'sport', Snowboarding:'sport', Wrestling:'sport'};
+const awName = t => t.replace(/^HKWorkoutActivityType/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase());
+const awAttr = (s, k) => { const m = s.match(new RegExp('\\b' + k + '="([^"]*)"')); return m ? m[1] : null; };
+// distance to km, energy to kcal, elevation to m
+const awKm = (v, u) => { v = parseFloat(v); if (!(v > 0)) return null; u = (u || '').toLowerCase(); return u === 'mi' ? v * 1.609344 : u === 'm' ? v / 1000 : u === 'yd' ? v * 0.0009144 : u === 'ft' ? v * 0.0003048 : u === 'km' ? v : null; };
+const awKcal = (v, u) => { v = parseFloat(v); if (!(v > 0)) return null; return /kj/i.test(u || '') ? v / 4.184 : v; };
+const awM = s => { const m = String(s || '').match(/([\d.]+)\s*(cm|m|ft)?/); if (!m) return null; const v = +m[1]; return m[2] === 'cm' ? v / 100 : m[2] === 'ft' ? v * 0.3048 : v; };
+function awParse(xml){
+  const head = xml.slice(0, xml.indexOf('>') + 1), type = awAttr(head, 'workoutActivityType') || 'Other', sd = awAttr(head, 'startDate'), ed = awAttr(head, 'endDate');
+  if (!sd) return null;
+  let min = parseFloat(awAttr(head, 'duration')) || 0; const du = awAttr(head, 'durationUnit') || 'min';
+  if (/^s/.test(du)) min /= 60; else if (/^h/.test(du)) min *= 60;
+  const w = {key: sd + '|' + type, type: type.replace(/^HKWorkoutActivityType/, ''), start: sd, end: ed, date: sd.slice(0, 10), time: sd.slice(11, 16), min: Math.round(min * 10) / 10,
+    src: awAttr(head, 'sourceName') || '', dist: awKm(awAttr(head, 'totalDistance'), awAttr(head, 'totalDistanceUnit')),
+    apple: awKcal(awAttr(head, 'totalEnergyBurned'), awAttr(head, 'totalEnergyBurnedUnit')), hr: null, hrMax: null, elev: null, indoor: false};
+  for (const m of xml.matchAll(/<MetadataEntry\b[^>]*>/g)) {
+    const k = awAttr(m[0], 'key'), v = awAttr(m[0], 'value');
+    if (k === 'HKIndoorWorkout') w.indoor = v === '1';
+    else if (k === 'HKElevationAscended') w.elev = awM(v);
+  }
+  for (const m of xml.matchAll(/<WorkoutStatistics\b[^>]*>/g)) {
+    const t = awAttr(m[0], 'type') || '', u = awAttr(m[0], 'unit');
+    if (/HeartRate$/.test(t)) { w.hr = Math.round(parseFloat(awAttr(m[0], 'average'))) || null; w.hrMax = Math.round(parseFloat(awAttr(m[0], 'maximum'))) || null; }
+    else if (/ActiveEnergyBurned$/.test(t)) w.apple = awKcal(awAttr(m[0], 'sum'), u) || w.apple;
+    else if (/Distance/.test(t) && !w.dist) w.dist = awKm(awAttr(m[0], 'sum'), u);
+  }
+  return w;
+}
+// the diary entry for a watch workout, with our own calorie estimate
+function awExercise(w, inc){
+  let act = AW_ACT[w.type] || 'other';
+  if ((act === 'run' || act === 'walk') && w.indoor) act = 'treadmill';
+  if (act === 'cycle' && w.indoor) act = 'bike';
+  const a = ACT[act], nm = awName(w.type).replace(/^Traditional |^Functional /, ''), x = {name: nm[0] + nm.slice(1).toLowerCase(), act, min: w.min, hr: w.hr, device: w.apple ? Math.round(w.apple) : null, effort: null, lifts: [], aw: w.key};
+  if (w.indoor && /^(Running|Walking)$/.test(w.type)) x.name = 'Treadmill ' + (w.type === 'Running' ? 'run' : 'walk');
+  else if (w.indoor && w.type === 'Cycling') x.name = 'Indoor cycling';
+  if (a.pace && w.dist && w.min) {
+    x.dist = w.dist;
+    // outdoors, climbing adds work: spread the elevation gained over the distance as an average uphill grade
+    if (!w.indoor && w.elev > 0) x.incline = Math.min(15, Math.round(w.elev / (w.dist * 1000) * 1000) / 10);
+    if (act === 'treadmill' && inc > 0) x.incline = inc;   // the watch doesn't know the treadmill's incline
+  }
+  const est = exerciseEstimates(x), best = est.find(e => e.best) || est[0];
+  x.method = best ? best.id : 'manual'; x.kcal = best ? best.kcal : 0;
+  return x;
+}
+// read export.xml as text, a piece at a time, from the zip or the xml file itself
+async function awStream(file, onText, onProgress){
+  let src = file, start = 0, len = file.size, deflated = false;
+  if (/\.zip$/i.test(file.name) || file.type === 'application/zip') {
+    const e = await awZipEntry(file); if (!e) throw new Error('No export.xml in that zip. Pick the export.zip from the Health app.');
+    start = e.start; len = e.size; deflated = e.method === 8;
+    if (deflated && typeof DecompressionStream === 'undefined') throw new Error('This browser can’t open zip files. Unzip export.zip and pick the export.xml inside.');
+  }
+  let read = 0;
+  const count = new TransformStream({transform(chunk, c){ read += chunk.byteLength; onProgress && onProgress(read / len); c.enqueue(chunk); }});
+  let s = src.slice(start, start + len).stream().pipeThrough(count);
+  if (deflated) s = s.pipeThrough(new DecompressionStream('deflate-raw'));
+  const r = s.pipeThrough(new TextDecoderStream()).getReader();
+  for (;;) { const {done, value} = await r.read(); if (done) break; if (onText(value) === false) { r.cancel(); break; } }
+}
+// find export.xml in the zip's central directory (with zip64 for big exports)
+async function awZipEntry(file){
+  const tail = new DataView(await file.slice(Math.max(0, file.size - 70000)).arrayBuffer()), base = Math.max(0, file.size - 70000);
+  let eo = -1; for (let i = tail.byteLength - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { eo = i; break; }
+  if (eo < 0) return null;
+  let cdSize = tail.getUint32(eo + 12, true), cdOff = tail.getUint32(eo + 16, true);
+  if (cdOff === 0xFFFFFFFF || cdSize === 0xFFFFFFFF) {
+    const lo = eo - 20; if (lo >= 0 && tail.getUint32(lo, true) === 0x07064b50) {
+      const z = Number(tail.getBigUint64(lo + 8, true)), zv = new DataView(await file.slice(z, z + 56).arrayBuffer());
+      cdSize = Number(zv.getBigUint64(40, true)); cdOff = Number(zv.getBigUint64(48, true));
+    }
+  }
+  const cd = new DataView(await file.slice(cdOff, cdOff + cdSize).arrayBuffer()), dec = new TextDecoder();
+  for (let p = 0; p + 46 <= cd.byteLength && cd.getUint32(p, true) === 0x02014b50;) {
+    const method = cd.getUint16(p + 10, true), nl = cd.getUint16(p + 28, true), xl = cd.getUint16(p + 30, true), cl = cd.getUint16(p + 32, true);
+    let comp = cd.getUint32(p + 20, true), unc = cd.getUint32(p + 24, true), off = cd.getUint32(p + 42, true);
+    const name = dec.decode(new Uint8Array(cd.buffer, p + 46, nl));
+    for (let q = p + 46 + nl, end = q + xl; q + 4 <= end;) {   // zip64 sizes and offset
+      const id = cd.getUint16(q, true), sz = cd.getUint16(q + 2, true);
+      if (id === 1) { let r = q + 4; if (unc === 0xFFFFFFFF) { unc = Number(cd.getBigUint64(r, true)); r += 8; } if (comp === 0xFFFFFFFF) { comp = Number(cd.getBigUint64(r, true)); r += 8; } if (off === 0xFFFFFFFF) off = Number(cd.getBigUint64(r, true)); }
+      q += 4 + sz;
+    }
+    if (/(^|\/)export\.xml$/i.test(name)) {
+      const lh = new DataView(await file.slice(off, off + 30).arrayBuffer());
+      return {method, size: comp, start: off + 30 + lh.getUint16(26, true) + lh.getUint16(28, true)};
+    }
+    p += 46 + nl + xl + cl;
+  }
+  return null;
+}
+async function awReadWorkouts(file, since, prog){
+  const out = []; let buf = '';
+  await awStream(file, t => {
+    buf += t;
+    for (;;) {
+      const i = buf.indexOf('<Workout ');
+      if (i < 0) { buf = buf.slice(-12); return; }
+      const gt = buf.indexOf('>', i); if (gt < 0) { buf = buf.slice(i); return; }
+      let end;
+      if (buf[gt - 1] === '/') end = gt + 1;
+      else { const c = buf.indexOf('</Workout>', gt); if (c < 0) { buf = buf.slice(i); return; } end = c + 10; }
+      const w = awParse(buf.slice(i, end)); if (w && w.date >= since && w.min > 0) out.push(w);
+      buf = buf.slice(end);
+    }
+  }, prog);
+  return out.sort((a, b) => b.start.localeCompare(a.start));
+}
+// older exports don't keep a workout's average heart rate: average the watch's samples during it
+async function awFillHR(file, ws, prog){
+  const need = ws.filter(w => !w.hr && w.end); if (!need.length) return;
+  const acc = need.map(() => [0, 0, 0]), first = need.reduce((m, w) => w.start < m ? w.start : m, need[0].start); let buf = '';
+  await awStream(file, t => {
+    buf += t; let p = 0;
+    for (;;) {
+      const i = buf.indexOf('HKQuantityTypeIdentifierHeartRate"', p); if (i < 0) break;
+      const s = buf.lastIndexOf('<Record', i), e = buf.indexOf('>', i); if (e < 0) { buf = buf.slice(s < 0 ? i : s); return; }
+      const rec = buf.slice(s, e), sd = awAttr(rec, 'startDate'), v = parseFloat(awAttr(rec, 'value'));
+      if (sd && v > 0 && sd >= first) need.forEach((w, k) => { if (sd >= w.start && sd <= w.end) { acc[k][0] += v; acc[k][1]++; acc[k][2] = Math.max(acc[k][2], v); } });
+      p = e;
+    }
+    buf = buf.slice(-400);
+    if (buf.includes('<Workout ')) return false;   // heart-rate samples come before the workouts in the export
+  }, prog);
+  need.forEach((w, k) => { if (acc[k][1]) { w.hr = Math.round(acc[k][0] / acc[k][1]); w.hrMax = Math.round(acc[k][2]); } });
+}
+const awIsAH = x => /^Apple Health active energy/i.test(x.name || '');
+// a workout logged by hand (or from the lifting log) on the same day and of the same kind gets the watch's numbers instead of a second entry
+function awTwin(w, x){
+  const k = (ACT[x.act] || ACT.other).kind, dd = DAYS[w.date];
+  return dd ? dd.x.find(z => !z.aw && !awIsAH(z) && (ACT[z.act] || ACT.other).kind === k && (k !== 'cardio' || z.act === x.act || ACT[z.act].pace === ACT[x.act].pace)) : null;
+}
+function pickAppleWatch(){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.zip,.xml,application/zip,text/xml,application/xml';
+  inp.onchange = () => { const f = inp.files[0]; if (f) appleImport(f); };
+  inp.click();
+}
+async function appleImport(file){
+  let days = 30;
+  const since = () => addDays(todayISO(), -days + 1);
+  openModal(head('Apple Watch workouts') + `<div class="sbody" id="awBody"><p class="small" style="margin-top:0">Reading your workouts…</p><div class="awbar"><i id="awBar"></i></div>
+    <p class="tiny muted">Only workouts are read, on this device. Nothing is uploaded.</p></div>`);
+  const bar = p => { const b = $('#awBar'); if (b) b.style.width = Math.round(Math.min(1, p) * 100) + '%'; };
+  let all;
+  try { all = await awReadWorkouts(file, addDays(todayISO(), -365), bar); }
+  catch(e) { const b = $('#awBody'); if (b) b.innerHTML = `<p class="small">${esc(e.message || 'Couldn’t read that file.')}</p>`; return; }
+  if (!$('#awBody')) return;
+  const sel = new Set(), inc = {}; let first = true;
+  const draw = () => {
+    const ws = all.filter(w => w.date >= since()), prev = new Set(Object.values(DAYS).flatMap(dd => dd.x.filter(x => x.aw).map(x => x.aw)));
+    if (first) { ws.forEach(w => { if (!prev.has(w.key)) sel.add(w.key); }); first = false; }
+    const ahDays = [...new Set(ws.filter(w => sel.has(w.key)).map(w => w.date))].filter(d => DAYS[d] && DAYS[d].x.some(awIsAH));
+    const rows = ws.map(w => { const x = awExercise(w, inc[w.key]), tw = awTwin(w, x), got = prev.has(w.key);
+      const bits = [r0(w.min) + ' min', w.hr ? 'avg ' + w.hr + ' bpm' : '', w.dist ? r1(metric() ? w.dist : w.dist / 1.609) + (metric() ? ' km' : ' mi') : '', w.elev > 3 && !w.indoor ? '↑' + r0(metric() ? w.elev : w.elev * 3.281) + (metric() ? ' m' : ' ft') : ''].filter(Boolean).join(' · ');
+      return `<label class="citem awrow"><input type="checkbox" data-aw="${esc(w.key)}" ${sel.has(w.key) ? 'checked' : ''}><div class="grow">
+        <div class="row" style="flex-wrap:nowrap;gap:6px"><b>${esc(x.name)}</b><b class="right num">${x.kcal.toLocaleString()} kcal</b></div>
+        <div class="tiny muted">${esc(fmtDay(w.date, {weekday:'short', month:'short', day:'numeric'}))} ${esc(w.time)} · ${esc(bits)}</div>
+        ${x.act === 'treadmill' && x.dist ? `<div class="row tiny muted" style="gap:6px;margin:4px 0">Treadmill incline<input type="number" inputmode="decimal" step="any" data-inc="${esc(w.key)}" value="${inc[w.key] || ''}" placeholder="0" style="width:64px;padding:5px 6px">%<span>(the watch doesn’t record it)</span></div>` : ''}<div class="tiny muted">${esc((exerciseEstimates(x).find(e => e.best) || {}).name || '')}${w.apple ? ' · Apple said ' + r0(w.apple) : ''}${got ? ' · <b>already imported</b>' : tw ? ' · updates your ' + esc(tw.name || ACT[tw.act].n) + ' entry' : ''}</div></div></label>`; }).join('');
+    $('#awBody').innerHTML = `<div class="row" style="gap:8px;margin-bottom:6px"><span class="small muted">From the last</span><div class="seg" id="awDays">${[7, 30, 90, 365].map(n => `<button data-n="${n}" class="${days === n ? 'on' : ''}">${n === 365 ? 'year' : n + ' days'}</button>`).join('')}</div></div>
+      ${ws.length ? `<div class="awlist">${rows}</div>` : `<p class="small muted">No workouts in this file from the last ${days === 365 ? 'year' : days + ' days'}.</p>`}
+      <p class="tiny muted">Calories are worked out from what the watch measured: pace, distance and elevation for walks and runs, heart rate for other cardio, and the activity's average for lifting, where heart rate reads high. Apple's number is kept on the entry to compare, not counted. Tap an entry in your diary to see every estimate or change it.</p>
+      ${ahDays.length ? `<label class="ck"><input type="checkbox" id="awAH" checked> Remove the “Apple Health active energy” entries on ${ahDays.length === 1 ? 'that day' : 'those ' + ahDays.length + ' days'}, so nothing counts twice</label>` : ''}`;
+    $('#awSave').disabled = !sel.size; $('#awSave').textContent = sel.size ? `Add ${sel.size} workout${sel.size === 1 ? '' : 's'}` : 'Add workouts';
+    $$('#awBody [data-aw]').forEach(c => c.onchange = () => { c.checked ? sel.add(c.dataset.aw) : sel.delete(c.dataset.aw); draw(); });
+    $$('#awBody [data-inc]').forEach(i => { i.onclick = e => e.preventDefault(); i.onchange = () => { inc[i.dataset.inc] = Math.max(0, Math.min(30, num(i.value) || 0)); draw(); }; });
+    $('#awDays').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; days = +b.dataset.n; draw(); };
+  };
+  $('#sheet').insertAdjacentHTML('beforeend', `<div class="sfoot"><button class="btn pri block" id="awSave">Add workouts</button></div>`);
+  draw();
+  $('#awSave').onclick = async () => {
+    const pick = all.filter(w => sel.has(w.key) && w.date >= since()), dropAH = $('#awAH') && $('#awAH').checked;
+    if (pick.some(w => !w.hr)) { $('#awSave').disabled = true; $('#awSave').textContent = 'Finding heart rate…'; try { await awFillHR(file, pick, () => {}); } catch(e) {} }
+    let added = 0, merged = 0;
+    for (const w of pick) {
+      const dd = day(w.date); if (dropAH) dd.x = dd.x.filter(x => !awIsAH(x));
+      const x = awExercise(w, inc[w.key]), old = dd.x.find(z => z.aw === w.key), tw = old || awTwin(w, x);
+      if (tw) {   // keep its name, lifts and lifting-log link; take the watch's measurements
+        Object.assign(tw, {min: x.min, hr: x.hr, device: x.device, aw: w.key, ...(x.dist ? {dist: x.dist, incline: x.incline ?? tw.incline} : {})});
+        // a number typed in by hand stays, unless it looks like Apple's own (as from a Cronometer or Health import)
+        const ownNum = tw.method === 'manual' && !(w.apple && Math.abs((tw.kcal || 0) - w.apple) <= w.apple * 0.25);
+        if (!ownNum) { const est = exerciseEstimates(tw), b = est.find(e => e.best) || est[0]; if (b) { tw.method = b.id; tw.kcal = b.kcal; } }
+        const lg = tw.wlog && LF().log.find(l => l.id === tw.wlog); if (lg) lg.min = x.min;
+        merged++;
+      } else { dd.x.push({id: uid(), ...x}); added++; }
+      touchDay(w.date);
+    }
+    save('main'); closeModal(); render();
+    toast(`${added ? added + ' added' : ''}${added && merged ? ', ' : ''}${merged ? merged + ' updated' : ''}`, 4000);
+  };
 }
 
 // ---------- barcode scanning ----------
@@ -3090,7 +3295,7 @@ $('#settingsBtn').onclick = () => {
     <label class="f" for="stUsda">USDA API key (optional)</label><input type="text" id="stUsda" value="${esc(s.usdaKey)}" placeholder="DEMO_KEY is used if empty" autocomplete="off">
     <h3>Import</h3>
     <p class="small muted" style="margin-top:0">Coming from Cronometer? In Cronometer go to <b>Settings → Account → Export Data</b> and export <b>Daily Nutrition</b>, <b>Servings</b> (food &amp; recipe entries), <b>Exercises</b>, <b>Biometrics</b> and <b>Notes</b>. Choose all the .csv files here at once. Days already in this tracker get the imported foods added.</p>
-    <div class="row"><button class="btn" id="stImp">Import a backup, Cronometer, Life Tracker or Ledger files</button></div><div class="small muted" id="stImpMsg" style="margin-top:6px"></div>
+    <div class="row"><button class="btn" id="stImp">Import a backup, Cronometer, Apple Health, Life Tracker or Ledger files</button></div><div class="small muted" id="stImpMsg" style="margin-top:6px"></div>
     <h3>Backup</h3>
     <p class="small" style="margin-top:0">${PV ? '<span class="schip c-ok">Saved to your server</span> Your diary is kept on your PageVault server. A backup is still handy to move it somewhere else.' : `<span class="schip c-info">Saved on this device only</span> ${M.lastBackup ? 'Last backup ' + agoTxt(M.lastBackup) + '.' : 'Never backed up.'} You'll get a reminder after 7 days without one.`}</p>
     <div class="row"><button class="btn" id="stExp">Back up (download)</button><button class="btn" id="stCsv">All food entries (.csv)</button></div>
@@ -3126,6 +3331,8 @@ $('#impFile').onchange = async e => {
   const files = [...(e.target.files || [])]; if (!files.length) return;
   const msg = m => { const el = $('#stImpMsg'); if (el) el.textContent = m; else toast(m, 5000); };
   try {
+    const ah = files.find(f => /\.(zip|xml)$/i.test(f.name));
+    if (ah) { appleImport(ah); return; }   // Apple Health export: workouts from the watch
     const json = files.find(f => /\.json$/i.test(f.name) || f.type === 'application/json');
     if (json) {
       const j = JSON.parse(await json.text()), d = j && j.data;
