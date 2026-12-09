@@ -369,7 +369,7 @@ input[type=text],input[type=number],input[type=date],input[type=time],input[type
 <body>
 <div id="nojs">
   <h2>A Better Health Tracker</h2>
-  <p class="muted">by SeanwithanAI · 2026-12-05</p>
+  <p class="muted">by SeanwithanAI · 2026-12-08</p>
   <p style="margin:8px 0 0">This preview can’t run the app. Previews like the iPhone Files app show web pages without running them, so it stays blank here. To use it:</p>
   <p style="margin:8px 0 0"><b>Easiest, on any device:</b> use it online at <a href="https://seanwithanai.github.io/A-Better-Health-Tracker/">seanwithanai.github.io/A-Better-Health-Tracker</a>. Nothing to install, and your data stays in your browser on your device.</p>
   <p style="margin:8px 0 0"><b>On a computer:</b> double-click the file, or drag it onto Chrome, Edge, Firefox or Safari.</p>
@@ -805,7 +805,7 @@ document.getElementById('nojs').remove();
 document.getElementById('hdr').classList.remove('hidden');
 document.getElementById('main').classList.remove('hidden');
 
-const APP_NAME = 'A Better Health Tracker', APP_VERSION = '2026-12-05', APP_BY = 'SeanwithanAI';   // bump the version with every update
+const APP_NAME = 'A Better Health Tracker', APP_VERSION = '2026-12-08', APP_BY = 'SeanwithanAI';   // bump the version with every update
 // version = the date of the update; a second update that day is "mk1", then "mk2"…
 const FILE_BASE = APP_NAME.replace(/ /g, '-');   // A-Better-Health-Tracker
 const K_MAIN = 'abft-main-v1', K_FOODS = 'abft-foods-v1', K_DAYS = 'abft-days-';   // days are kept one key per year
@@ -1341,7 +1341,7 @@ const IC = {
   scale:'<path d="M5 7h14l-1.5 13h-11z"/><path d="M9 11a3 3 0 0 1 6 0"/><path d="M12 11l1.5-2"/>', note:'<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h5"/>',
   recipe:'<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>', apple:'<path d="M12 7c-2-2-6-2-7.5 1-1.5 3 .5 8 3 10.5 1.5 1.5 3 1.5 4.5.7 1.5.8 3 .8 4.5-.7C19 16 21 11 19.5 8 18 5 14 5 12 7z"/><path d="M12 7c0-2 1-3.5 3-4"/>',
   target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.5"/>', gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
-  chev:'<path d="M9 6l6 6-6 6"/>', dumbbell:'<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>'
+  chev:'<path d="M9 6l6 6-6 6"/>', heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', dumbbell:'<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>'
 };
 const icon = (k, s = 24) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 // the + menu: everything you can add, in one place
@@ -1359,9 +1359,9 @@ function openPlus(){
   $('#pNote').onclick = () => { closeModal(); show('diary'); setTimeout(() => { const n = $('#dNote'); if (n) { n.scrollIntoView({block:'center'}); n.focus(); } }, 80); };
 }
 function renderMore(){
-  const rows = [['meals','recipe','Meal plan','Recipes and what to eat each day'],['lifting','dumbbell','Lifting','Workout A and B, weights, reps and progress'],['foods','apple','My foods','Your foods, recipes and favorites'],['targets','target','Targets','Calories, macros, vitamins and goal'],['settings','gear','Settings & backup','AI, units, import, backup']];
+  const rows = [['meals','recipe','Meal plan','Recipes and what to eat each day'],['lifting','dumbbell','Lifting','Workout A and B, weights, reps and progress'],['foods','apple','My foods','Your foods, recipes and favorites'],['targets','target','Targets','Calories, macros, vitamins and goal'],['applehealth','heart','Import from Apple Health','Weigh-ins, body fat, water and workouts'],['settings','gear','Settings & backup','AI, units, import, backup']];
   $('#v-more').innerHTML = `<h2>More</h2><div class="panel" style="padding:4px 6px"><div class="list mlist">${rows.map(([k, ic, n, s]) => `<div class="it" data-go="${k}"><span class="ic">${icon(ic, 20)}</span><div class="grow"><div class="nm">${n}</div><div class="sub">${s}</div></div><span class="faint">${icon('chev', 18)}</span></div>`).join('')}</div></div>`;
-  $$('#v-more [data-go]').forEach(r => r.onclick = () => r.dataset.go === 'settings' ? $('#settingsBtn').click() : show(r.dataset.go));
+  $$('#v-more [data-go]').forEach(r => r.onclick = () => r.dataset.go === 'settings' ? $('#settingsBtn').click() : r.dataset.go === 'applehealth' ? openAppleHealth() : show(r.dataset.go));
 }
 function guessMeal(){
   const h = new Date().getHours(), n = S().meals.length; if (curDate !== todayISO() || n < 3) return 0;
@@ -1689,7 +1689,7 @@ function openExercise(x, tpl){
       ${!d.tpl || editing ? `<label class="ck"><input type="checkbox" id="exSaveT" ${d.saveT ? 'checked' : ''}> Save as a workout for one-tap logging</label>` : `<p class="small muted">Saved workout: the lifts and weights update to today's when you save. <button class="linkish" id="exRmT">Remove from your workouts</button></p>`}
     </div><div class="sfoot">${editing ? '<button class="btn danger" id="exDel">Delete</button>' : ''}<button class="btn pri block" id="exSave">${editing ? 'Save' : 'Add exercise'}</button></div>`);
     const tp = $('#exTpl'); if (tp) tp.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const w = ws.find(z => z.id === b.dataset.t); if (w) { Object.assign(d, JSON.parse(JSON.stringify(w)), {tpl: w.id, id: undefined, method: null}); draw(); } };
-    const aw = $('#exAW'); if (aw) aw.onclick = pickAppleWatch;
+    const aw = $('#exAW'); if (aw) aw.onclick = openAppleHealth;
     $('#exAct').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; read(); d.act = b.dataset.a; d.method = null; draw(); };
     $('#exEff').onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; read(); d.effort = d.effort === +b.dataset.e ? null : +b.dataset.e; d.method = null; draw(); };
     for (const id of ['exMin', 'exHr', 'exDev', 'exSp', 'exInc', 'exDist']) { const el = $('#' + id); if (el) el.onchange = () => { read(); if (d.method !== 'manual') d.method = null; draw(); }; }
@@ -2769,23 +2769,51 @@ async function awZipEntry(file){
   }
   return null;
 }
-async function awReadWorkouts(file, since, prog){
-  const out = []; let buf = '';
+// everything the import uses, in one pass: workouts, plus weigh-ins, body fat, waist, water, height and birthday
+const AH_REC = {BodyMass:'kg', BodyFatPercentage:'bf', WaistCircumference:'waist', DietaryWater:'water', Height:'height'};
+function ahVal(kind, v, u){
+  v = parseFloat(v); if (!(v > 0)) return null; u = String(u || '').toLowerCase();
+  if (kind === 'kg') return u === 'lb' ? v / KG_LB : u === 'g' ? v / 1000 : u === 'st' ? v * 6.35029 : v;
+  if (kind === 'bf') return v <= 1 ? v * 100 : v;
+  if (kind === 'waist' || kind === 'height') return u === 'in' ? v * 2.54 : u === 'm' ? v * 100 : u === 'ft' ? v * 30.48 : u === 'mm' ? v / 10 : v;
+  if (kind === 'water') return u === 'l' ? v * 1000 : /fl_oz/.test(u) ? v * 29.5735 : /cup/.test(u) ? v * 236.588 : v;   // mL
+  return v;
+}
+async function awReadAll(file, prog){
+  const out = {workouts: [], day: {}, height: null, dob: null}; let buf = '';
+  const keys = Object.keys(AH_REC).map(k => 'HKQuantityTypeIdentifier' + k + '"');
+  const rec = (k, s) => {   // one reading
+    const kind = AH_REC[k], sd = awAttr(s, 'startDate'), v = ahVal(kind, awAttr(s, 'value'), awAttr(s, 'unit')); if (!sd || v == null) return;
+    if (kind === 'height') { if (!out.height || sd > out.height.d) out.height = {d: sd, cm: v}; return; }
+    const d = sd.slice(0, 10), x = out.day[d] || (out.day[d] = {});
+    if (kind === 'water') x.water = (x.water || 0) + v;
+    else if (!x[kind] || sd < x[kind + 'At']) { x[kind] = v; x[kind + 'At'] = sd; }   // the first reading of the day (morning weigh-in)
+  };
   await awStream(file, t => {
     buf += t;
+    // work on whole lines only, and keep a workout that isn't closed yet for the next piece, so nothing is read twice
+    let cut = buf.lastIndexOf('\n'); if (cut < 0) return;
+    const lw = buf.lastIndexOf('<Workout ', cut);
+    if (lw >= 0 && lw > buf.lastIndexOf('</Workout>', cut)) { const gt = buf.indexOf('>', lw); if (!(gt >= 0 && gt < cut && buf[gt - 1] === '/')) cut = lw; }
+    const work = buf.slice(0, cut); buf = buf.slice(cut);
+    if (!out.dob) { const me = work.match(/<Me\b[^>]*>/); if (me) out.dob = awAttr(me[0], 'HKCharacteristicTypeIdentifierDateOfBirth') || ''; }
+    Object.keys(AH_REC).forEach((k, ki) => { const key = keys[ki]; let p = 0;
+      for (;;) { const i = work.indexOf(key, p); if (i < 0) break; const st = work.lastIndexOf('<Record', i), e = work.indexOf('>', i); if (st < 0 || e < 0) break; rec(k, work.slice(st, e)); p = e; } });
+    let p = 0;
     for (;;) {
-      const i = buf.indexOf('<Workout ');
-      if (i < 0) { buf = buf.slice(-12); return; }
-      const gt = buf.indexOf('>', i); if (gt < 0) { buf = buf.slice(i); return; }
+      const i = work.indexOf('<Workout ', p); if (i < 0) break;
+      const gt = work.indexOf('>', i); if (gt < 0) break;
       let end;
-      if (buf[gt - 1] === '/') end = gt + 1;
-      else { const c = buf.indexOf('</Workout>', gt); if (c < 0) { buf = buf.slice(i); return; } end = c + 10; }
-      const w = awParse(buf.slice(i, end)); if (w && w.date >= since && w.min > 0) out.push(w);
-      buf = buf.slice(end);
+      if (work[gt - 1] === '/') end = gt + 1;
+      else { const c = work.indexOf('</Workout>', gt); if (c < 0) break; end = c + 10; }
+      const w = awParse(work.slice(i, end)); if (w && w.min > 0) out.workouts.push(w);
+      p = end;
     }
   }, prog);
-  return out.sort((a, b) => b.start.localeCompare(a.start));
+  out.workouts.sort((a, b) => b.start.localeCompare(a.start));
+  return out;
 }
+async function awReadWorkouts(file, since, prog){ return (await awReadAll(file, prog)).workouts.filter(w => w.date >= since); }
 // older exports don't keep a workout's average heart rate: average the watch's samples during it
 async function awFillHR(file, ws, prog){
   const need = ws.filter(w => !w.hr && w.end); if (!need.length) return;
@@ -2810,46 +2838,84 @@ function awTwin(w, x){
   const k = (ACT[x.act] || ACT.other).kind, dd = DAYS[w.date];
   return dd ? dd.x.find(z => !z.aw && !awIsAH(z) && (ACT[z.act] || ACT.other).kind === k && (k !== 'cardio' || z.act === x.act || ACT[z.act].pace === ACT[x.act].pace)) : null;
 }
-function pickAppleWatch(){
+function pickAppleWatch(){ pickAppleHealth(); }
+function pickAppleHealth(){
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.zip,.xml,application/zip,text/xml,application/xml';
   inp.onchange = () => { const f = inp.files[0]; if (f) appleImport(f); };
   inp.click();
 }
+// what to do first: a short how-to, then pick the export
+function openAppleHealth(){
+  openModal(head('Import from Apple Health') + `<div class="sbody">
+    <p class="small" style="margin-top:0">Bring in your weigh-ins (with body fat and waist), water and Apple Watch workouts, plus your height and age if you want.</p>
+    <ol class="ltips small"><li>On your iPhone, open the <b>Health</b> app and tap your picture (top right).</li><li>Tap <b>Export All Health Data</b>, then <b>Export</b>. It can take a minute or two.</li><li>Save <b>export.zip</b> to Files, then pick it below.</li></ol>
+    <p class="tiny muted">It's read here, on this device. Nothing is uploaded, and only the things listed are kept. Importing a newer export later only adds what's new.</p>
+  </div><div class="sfoot"><button class="btn pri block" id="ahPick">Pick export.zip</button></div>`);
+  $('#ahPick').onclick = pickAppleHealth;
+}
 async function appleImport(file){
-  let days = 30;
-  const since = () => addDays(todayISO(), -days + 1);
-  openModal(head('Apple Watch workouts') + `<div class="sbody" id="awBody"><p class="small" style="margin-top:0">Reading your workouts…</p><div class="awbar"><i id="awBar"></i></div>
-    <p class="tiny muted">Only workouts are read, on this device. Nothing is uploaded.</p></div>`);
+  let days = 90;
+  const since = () => days ? addDays(todayISO(), -days + 1) : '0000';
+  openModal(head('Import from Apple Health') + `<div class="sbody" id="awBody"><p class="small" style="margin-top:0">Reading your Health export…</p><div class="awbar"><i id="awBar"></i></div>
+    <p class="tiny muted">Read on this device. Nothing is uploaded.</p></div>`);
   const bar = p => { const b = $('#awBar'); if (b) b.style.width = Math.round(Math.min(1, p) * 100) + '%'; };
-  let all;
-  try { all = await awReadWorkouts(file, addDays(todayISO(), -365), bar); }
+  let H;
+  try { H = await awReadAll(file, bar); }
   catch(e) { const b = $('#awBody'); if (b) b.innerHTML = `<p class="small">${esc(e.message || 'Couldn’t read that file.')}</p>`; return; }
   if (!$('#awBody')) return;
-  const sel = new Set(), inc = {}; let first = true;
+  const all = H.workouts, sel = new Set(), inc = {}, on = {wt: true, water: true, ht: false, age: false}; let first = true;
+  const s = S(), age = H.dob && /^\d{4}-\d\d-\d\d/.test(H.dob) ? Math.floor((parseISO(todayISO()) - parseISO(H.dob.slice(0, 10))) / (365.2425 * 864e5)) : null;
+  const htNew = H.height && Math.abs(H.height.cm - (s.heightCm || 0)) >= 1 ? H.height.cm : null, ageNew = age && age !== s.age ? age : null;
+  const plan = () => {   // what would change, for the range picked
+    const ds = Object.keys(H.day).filter(d => d >= since() && d <= todayISO()).sort(), have = new Map(M.weights.map(w => [w.d, w]));
+    let wAdd = 0, wFill = 0, water = 0;
+    ds.forEach(d => { const x = H.day[d], w = have.get(d);
+      if (x.kg) { if (!w) wAdd++; else if ((x.bf && !w.bf) || (x.waist && !w.waist)) wFill++; }
+      if (x.water && !(DAYS[d] && DAYS[d].w)) water++; });
+    return {ds, wAdd, wFill, water};
+  };
   const draw = () => {
-    const ws = all.filter(w => w.date >= since()), prev = new Set(Object.values(DAYS).flatMap(dd => dd.x.filter(x => x.aw).map(x => x.aw)));
+    const P = plan(), ws = all.filter(w => w.date >= since()), prev = new Set(Object.values(DAYS).flatMap(dd => dd.x.filter(x => x.aw).map(x => x.aw)));
     if (first) { ws.forEach(w => { if (!prev.has(w.key)) sel.add(w.key); }); first = false; }
     const ahDays = [...new Set(ws.filter(w => sel.has(w.key)).map(w => w.date))].filter(d => DAYS[d] && DAYS[d].x.some(awIsAH));
-    const rows = ws.map(w => { const x = awExercise(w, inc[w.key]), tw = awTwin(w, x), got = prev.has(w.key);
+    const lastW = P.ds.filter(d => H.day[d].kg).slice(-1)[0];
+    const rows = ws.slice(0, 150).map(w => { const x = awExercise(w, inc[w.key]), tw = awTwin(w, x), got = prev.has(w.key);
       const bits = [r0(w.min) + ' min', w.hr ? 'avg ' + w.hr + ' bpm' : '', w.dist ? r1(metric() ? w.dist : w.dist / 1.609) + (metric() ? ' km' : ' mi') : '', w.elev > 3 && !w.indoor ? '↑' + r0(metric() ? w.elev : w.elev * 3.281) + (metric() ? ' m' : ' ft') : ''].filter(Boolean).join(' · ');
       return `<label class="citem awrow"><input type="checkbox" data-aw="${esc(w.key)}" ${sel.has(w.key) ? 'checked' : ''}><div class="grow">
         <div class="row" style="flex-wrap:nowrap;gap:6px"><b>${esc(x.name)}</b><b class="right num">${x.kcal.toLocaleString()} kcal</b></div>
         <div class="tiny muted">${esc(fmtDay(w.date, {weekday:'short', month:'short', day:'numeric'}))} ${esc(w.time)} · ${esc(bits)}</div>
         ${x.act === 'treadmill' && x.dist ? `<div class="row tiny muted" style="gap:6px;margin:4px 0">Treadmill incline<input type="number" inputmode="decimal" step="any" data-inc="${esc(w.key)}" value="${inc[w.key] || ''}" placeholder="0" style="width:64px;padding:5px 6px">%<span>(the watch doesn’t record it)</span></div>` : ''}<div class="tiny muted">${esc((exerciseEstimates(x).find(e => e.best) || {}).name || '')}${w.apple ? ' · Apple said ' + r0(w.apple) : ''}${got ? ' · <b>already imported</b>' : tw ? ' · updates your ' + esc(tw.name || ACT[tw.act].n) + ' entry' : ''}</div></div></label>`; }).join('');
-    $('#awBody').innerHTML = `<div class="row" style="gap:8px;margin-bottom:6px"><span class="small muted">From the last</span><div class="seg" id="awDays">${[7, 30, 90, 365].map(n => `<button data-n="${n}" class="${days === n ? 'on' : ''}">${n === 365 ? 'year' : n + ' days'}</button>`).join('')}</div></div>
-      ${ws.length ? `<div class="awlist">${rows}</div>` : `<p class="small muted">No workouts in this file from the last ${days === 365 ? 'year' : days + ' days'}.</p>`}
-      <p class="tiny muted">Calories are worked out from what the watch measured: pace, distance and elevation for walks and runs, heart rate for other cardio, and the activity's average for lifting, where heart rate reads high. Apple's number is kept on the entry to compare, not counted. Tap an entry in your diary to see every estimate or change it.</p>
+    const ck = (k, txt, sub, dis) => `<label class="citem awrow"><input type="checkbox" data-on="${k}" ${on[k] && !dis ? 'checked' : ''} ${dis ? 'disabled' : ''}><div class="grow"><b>${txt}</b>${sub ? `<div class="tiny muted">${sub}</div>` : ''}</div></label>`;
+    $('#awBody').innerHTML = `<div class="row" style="gap:8px;margin-bottom:8px"><span class="small muted">From the last</span><div class="seg" id="awDays">${[[30, '30 days'], [90, '90 days'], [365, 'year'], [0, 'all']].map(([n, l]) => `<button data-n="${n}" class="${days === n ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+      <div class="sect" style="margin-top:4px">Body</div>
+      ${ck('wt', 'Weigh-ins' + (P.wAdd ? ` · ${P.wAdd} new day${P.wAdd === 1 ? '' : 's'}` : ''), P.wAdd || P.wFill ? `${lastW ? 'Latest ' + wShow(H.day[lastW].kg) + ' ' + wUnit() + ' on ' + esc(fmtDay(lastW, {month:'short', day:'numeric'})) + '. ' : ''}With body fat and waist when Health has them. ${P.wFill ? P.wFill + (P.wFill === 1 ? ' day you already logged gets' : ' days you already logged get') + ' the missing body fat or waist. ' : ''}Days you already logged keep your weight.` : 'Nothing new in this range.', !P.wAdd && !P.wFill)}
+      ${ck('water', 'Water' + (P.water ? ` · ${P.water} day${P.water === 1 ? '' : 's'}` : ''), P.water ? 'Days where you already logged water here are left alone.' : 'Nothing new in this range.', !P.water)}
+      ${htNew ? ck('ht', `Height: ${metric() ? r0(htNew) + ' cm' : Math.floor(htNew / 2.54 / 12) + ' ft ' + r0(htNew / 2.54 % 12) + ' in'}`, 'Different from your settings. Used for your calorie target.') : ''}
+      ${ageNew ? ck('age', `Age: ${ageNew}`, `From your birthday in Health (your settings say ${s.age || 'nothing'}).`) : ''}
+      <div class="sect">Workouts${ws.length ? ` · ${sel.size} picked` : ''}</div>
+      ${ws.length ? `<div class="awlist">${rows}</div>${ws.length > 150 ? `<p class="tiny muted">Showing the newest 150. Pick a shorter range to see the rest.</p>` : ''}` : `<p class="small muted">No workouts in this range.</p>`}
+      ${ws.length ? `<p class="tiny muted">Calories come from what the watch measured: pace, distance and elevation for walks and runs, heart rate for other cardio, and the activity's average for lifting. Apple's number is kept on the entry to compare, not counted.</p>` : ''}
       ${ahDays.length ? `<label class="ck"><input type="checkbox" id="awAH" checked> Remove the “Apple Health active energy” entries on ${ahDays.length === 1 ? 'that day' : 'those ' + ahDays.length + ' days'}, so nothing counts twice</label>` : ''}`;
-    $('#awSave').disabled = !sel.size; $('#awSave').textContent = sel.size ? `Add ${sel.size} workout${sel.size === 1 ? '' : 's'}` : 'Add workouts';
+    const n = (on.wt && (P.wAdd || P.wFill) ? 1 : 0) + (on.water && P.water ? 1 : 0) + (on.ht && htNew ? 1 : 0) + (on.age && ageNew ? 1 : 0) + sel.size;
+    $('#awSave').disabled = !n; $('#awSave').textContent = n ? 'Import' : 'Nothing picked';
     $$('#awBody [data-aw]').forEach(c => c.onchange = () => { c.checked ? sel.add(c.dataset.aw) : sel.delete(c.dataset.aw); draw(); });
+    $$('#awBody [data-on]').forEach(c => c.onchange = () => { on[c.dataset.on] = c.checked; draw(); });
     $$('#awBody [data-inc]').forEach(i => { i.onclick = e => e.preventDefault(); i.onchange = () => { inc[i.dataset.inc] = Math.max(0, Math.min(30, num(i.value) || 0)); draw(); }; });
     $('#awDays').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; days = +b.dataset.n; draw(); };
   };
-  $('#sheet').insertAdjacentHTML('beforeend', `<div class="sfoot"><button class="btn pri block" id="awSave">Add workouts</button></div>`);
+  $('#sheet').insertAdjacentHTML('beforeend', `<div class="sfoot"><button class="btn pri block" id="awSave">Import</button></div>`);
   draw();
   $('#awSave').onclick = async () => {
-    const pick = all.filter(w => sel.has(w.key) && w.date >= since()), dropAH = $('#awAH') && $('#awAH').checked;
+    const P = plan(), pick = all.filter(w => sel.has(w.key) && w.date >= since()), dropAH = $('#awAH') && $('#awAH').checked, done = [];
     if (pick.some(w => !w.hr)) { $('#awSave').disabled = true; $('#awSave').textContent = 'Finding heart rate…'; try { await awFillHR(file, pick, () => {}); } catch(e) {} }
+    if (on.wt) { let a = 0;
+      P.ds.forEach(d => { const x = H.day[d]; if (!x.kg) return; const w = M.weights.find(y => y.d === d);
+        if (!w) { M.weights.push({d, kg: x.kg, bf: x.bf ? Math.round(x.bf * 10) / 10 : null, waist: x.waist || null, ah: true}); a++; }
+        else { if (x.bf && !w.bf) w.bf = Math.round(x.bf * 10) / 10; if (x.waist && !w.waist) w.waist = x.waist; } });
+      if (a) done.push(a + ' weigh-in' + (a === 1 ? '' : 's')); }
+    if (on.water) { let a = 0; P.ds.forEach(d => { const x = H.day[d]; if (x.water && !(DAYS[d] && DAYS[d].w)) { day(d).w = Math.round(x.water); touchDay(d); a++; } }); if (a) done.push(a + ' day' + (a === 1 ? '' : 's') + ' of water'); }
+    if (on.ht && htNew) { s.heightCm = Math.round(htNew * 10) / 10; done.push('height'); }
+    if (on.age && ageNew) { s.age = ageNew; done.push('age'); }
     let added = 0, merged = 0;
     for (const w of pick) {
       const dd = day(w.date); if (dropAH) dd.x = dd.x.filter(x => !awIsAH(x));
@@ -2864,8 +2930,9 @@ async function appleImport(file){
       } else { dd.x.push({id: uid(), ...x}); added++; }
       touchDay(w.date);
     }
+    if (added || merged) done.push((added ? added + ' workout' + (added === 1 ? '' : 's') : '') + (added && merged ? ', ' : '') + (merged ? merged + ' updated' : ''));
     save('main'); closeModal(); render();
-    toast(`${added ? added + ' added' : ''}${added && merged ? ', ' : ''}${merged ? merged + ' updated' : ''}`, 4000);
+    toast(done.length ? 'Imported ' + done.join(', ') : 'Nothing new to import', 4500);
   };
 }
 
@@ -3214,8 +3281,8 @@ function goalCardHTML(){
 }
 function renderWeight(){
   const w = M.weights.slice().sort((a, b) => a.d < b.d ? 1 : -1), tm = trendMap(), latest = w[0], goal = S().goalWeightKg;
-  let h = `<div class="row" style="margin-bottom:12px"><h2 style="margin:0">Weight</h2><button class="btn pri right" id="wAdd">+ Log weight</button></div>`;
-  if (!w.length) { $('#v-weight').innerHTML = h + goalCardHTML() + `<div class="panel empty">Log your weight to see your trend. Weigh in at the same time each day (after waking up is best).</div>`; $('#wAdd').onclick = () => openWeightEntry(todayISO()); const wg = $('#wGoal'); if (wg) wg.onclick = () => show('targets'); return; }
+  let h = `<div class="row" style="margin-bottom:12px"><h2 style="margin:0">Weight</h2><button class="btn right" id="wAH" title="Import from Apple Health">${icon('heart', 18)} Import</button><button class="btn pri" id="wAdd">+ Log weight</button></div>`;
+  if (!w.length) { $('#v-weight').innerHTML = h + goalCardHTML() + `<div class="panel empty">Log your weight to see your trend. Weigh in at the same time each day (after waking up is best).</div>`; $('#wAdd').onclick = () => openWeightEntry(todayISO()); $('#wAH').onclick = openAppleHealth; const wg = $('#wGoal'); if (wg) wg.onclick = () => show('targets'); return; }
   // a past trend only counts if you weighed in around then (not carried over a long gap)
   const near = n => { const d = addDays(todayISO(), -n), lo = addDays(d, -7); return M.weights.some(x => x.d >= lo && x.d <= d) ? tm[d] : null; };
   const tNow = currentKg(), t7 = near(7), t30 = near(30);
@@ -3239,7 +3306,7 @@ function renderWeight(){
     ${chartHTML({id:'wC', title:'Weight', labels: ds.map(d => fmtDay(d, long ? {month:'short'} : {month:'numeric', day:'numeric'})), tipLabels: ds.map(d => fmtDay(d) + (d > todayISO() ? ' (projected)' : '')), unit: wUnit(), target: goal ? toU(goal) : null, targetLabel:'Goal', series, h:230})}</div>`;
   h += `<div class="panel"><table class="t"><tr><th>Date</th><th class="n">${wUnit()}</th><th class="n">Trend</th><th class="n">Body fat</th><th class="n">Waist</th></tr>${w.slice(0, 120).map(x => `<tr data-w="${x.d}" style="cursor:pointer"><td>${fmtDay(x.d, {weekday:'short', month:'short', day:'numeric', year: x.d.slice(0, 4) === todayISO().slice(0, 4) ? undefined : 'numeric'})}</td><td class="n">${wShow(x.kg)}</td><td class="n muted">${tm[x.d] != null ? wShow(tm[x.d]) : ''}</td><td class="n">${x.bf ? r1(x.bf) + '%' : ''}</td><td class="n">${x.waist ? (metric() ? r1(x.waist) + ' cm' : r1(x.waist / 2.54) + ' in') : ''}</td></tr>`).join('')}</table></div>`;
   $('#v-weight').innerHTML = h; wireCharts();
-  $('#wAdd').onclick = () => openWeightEntry(todayISO());
+  $('#wAdd').onclick = () => openWeightEntry(todayISO()); $('#wAH').onclick = openAppleHealth;
   const wg = $('#wGoal'); if (wg) wg.onclick = () => show('targets');
   const wp = $('#wProj'); if (wp) wp.onclick = e => { const b = e.target.closest('[data-p]'); if (b) { wShowProj = b.dataset.p === '1'; renderWeight(); } };
   $$('[data-w]').forEach(r => r.onclick = () => openWeightEntry(r.dataset.w));
@@ -3420,7 +3487,7 @@ $('#settingsBtn').onclick = () => {
     <label class="f" for="stUsda">USDA API key (optional)</label><input type="text" id="stUsda" value="${esc(s.usdaKey)}" placeholder="DEMO_KEY is used if empty" autocomplete="off">
     <h3>Import</h3>
     <p class="small muted" style="margin-top:0">Coming from Cronometer? In Cronometer go to <b>Settings → Account → Export Data</b> and export <b>Daily Nutrition</b>, <b>Servings</b> (food &amp; recipe entries), <b>Exercises</b>, <b>Biometrics</b> and <b>Notes</b>. Choose all the .csv files here at once. Days already in this tracker get the imported foods added.</p>
-    <div class="row"><button class="btn" id="stImp">Import a backup, Cronometer, Apple Health, Life Tracker or Ledger files</button></div><div class="small muted" id="stImpMsg" style="margin-top:6px"></div>
+    <div class="row" style="gap:8px"><button class="btn" id="stAH">Import from Apple Health</button><button class="btn" id="stImp">Import a backup, Cronometer, Life Tracker or Ledger files</button></div><div class="small muted" id="stImpMsg" style="margin-top:6px"></div>
     <h3>Backup</h3>
     <p class="small" style="margin-top:0">${PV ? '<span class="schip c-ok">Saved to your server</span> Your diary is kept on your PageVault server. A backup is still handy to move it somewhere else.' : `<span class="schip c-info">Saved on this device only</span> ${M.lastBackup ? 'Last backup ' + agoTxt(M.lastBackup) + '.' : 'Never backed up.'} You'll get a reminder after 7 days without one.`}</p>
     <div class="row"><button class="btn" id="stExp">Back up (download)</button><button class="btn" id="stCsv">All food entries (.csv)</button></div>
@@ -3445,6 +3512,7 @@ $('#settingsBtn').onclick = () => {
   $('#stUsda').onchange = e => { s.usdaKey = e.target.value.trim(); save('main'); toast('Saved'); };
   $('#stExp').onclick = downloadBackup;
   $('#stCsv').onclick = () => download(`${FILE_BASE}-entries-${todayISO()}.csv`, diaryCSV(Object.keys(DAYS).sort()), 'text/csv');
+  $('#stAH').onclick = openAppleHealth;
   $('#stImp').onclick = () => { const f = $('#impFile'); f.value = ''; f.click(); };
   $('#stSelf').onclick = () => downloadBundle({title: APP_NAME, version: APP_VERSION, base: FILE_BASE, htmlName: FILE_BASE + '-' + APP_VERSION.replace(/ /g, '-') + '.html', dataName: `${FILE_BASE}-backup-${todayISO()}.json`,
     data: () => JSON.stringify(backupData()), restore: 'go to Settings → Import backup', say: m => { const el = $('#stSelfMsg'); if (el) el.textContent = m; },
