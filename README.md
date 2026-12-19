@@ -6,7 +6,7 @@
 
 **Food, Nutrition, Weight & Workouts: a Cronometer-style food diary and lifting log in one file**
 
-![Version](https://img.shields.io/badge/version-2026--12--08-059669)
+![Version](https://img.shields.io/badge/version-2026--12--19-059669)
 ![Single file](https://img.shields.io/badge/single%20file-HTML-047857)
 ![No account needed](https://img.shields.io/badge/no%20sign--up-required-334155)
 ![PageVault ready](https://img.shields.io/badge/PageVault-ready-2563eb)
@@ -181,7 +181,7 @@ Each year of your diary is saved separately, so years of logging stay quick to s
 
 ## Versioning
 
-Only the newest release is kept in the repo: `A-Better-Health-Tracker-2026-12-08.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
+Only the newest release is kept in the repo: `A-Better-Health-Tracker-2026-12-19.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
 
 Releases are named with their date. The first release of a day is just the date; later releases that same day add `mk1`, `mk2`, `mk3`… (the count starts over each day). The version is also shown inside the app.
 
@@ -189,6 +189,7 @@ Releases are named with their date. The first release of a day is just the date;
 
 | Version | Notes |
 |---|---|
+| **2026-12-19** | **AI meals and quick adds in Recent and search.** Foods from Snap with AI, quick adds and imported Cronometer meals now show in **Recent** and in search once you've logged them, even if you didn't save them to My foods, so you can log them again in a tap. The same item logged on several days shows once. **Recent** is now in the order you last ate things. Foods you hide or delete yourself stay out. |
 | **2026-12-08** | **Import from Apple Health.** A proper Apple Health import, in **More**, **Settings**, the **Weight** page and **+ → Exercise**: a short how-to, then one screen to bring in weigh-ins with body fat and waist (the first reading of each day), water, your height and age (when they differ from your settings) and Apple Watch workouts, for the last 30 or 90 days, the year, or everything. It never overwrites what you logged yourself: days with a weigh-in only get a missing body fat or waist, and days with water are left alone. The whole export is read in one pass, on your device. |
 | **2026-12-05** | **Swap ingredients when you log a planned meal.** Link a meal's ingredients to real foods (each text line has a **Link** button that searches for it and starts at the amount it lists), and the meal's nutrition comes from them, every nutrient. Under each diary meal, tap a planned meal to log it, or ✎ to change it first: **Swap** an ingredient for what you used, change an amount, add or remove one, and log it for that time only or make it part of the meal. Until every ingredient is linked, the numbers typed on the meal are used. Also: **Settings → Quick-add under each meal** can show what you had the day before instead of the meal plan. |
 | **2026-12-04 mk1** | **Lifting log and watch workouts work together.** Logging Workout A or B on a day that already has a lifting workout imported from your Apple Watch now turns that entry into the session (with the watch's minutes and heart rate) instead of adding a second one, so its calories count once. |

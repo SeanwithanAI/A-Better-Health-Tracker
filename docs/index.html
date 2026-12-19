@@ -369,7 +369,7 @@ input[type=text],input[type=number],input[type=date],input[type=time],input[type
 <body>
 <div id="nojs">
   <h2>A Better Health Tracker</h2>
-  <p class="muted">by SeanwithanAI · 2026-12-08</p>
+  <p class="muted">by SeanwithanAI · 2026-12-19</p>
   <p style="margin:8px 0 0">This preview can’t run the app. Previews like the iPhone Files app show web pages without running them, so it stays blank here. To use it:</p>
   <p style="margin:8px 0 0"><b>Easiest, on any device:</b> use it online at <a href="https://seanwithanai.github.io/A-Better-Health-Tracker/">seanwithanai.github.io/A-Better-Health-Tracker</a>. Nothing to install, and your data stays in your browser on your device.</p>
   <p style="margin:8px 0 0"><b>On a computer:</b> double-click the file, or drag it onto Chrome, Edge, Firefox or Safari.</p>
@@ -805,7 +805,7 @@ document.getElementById('nojs').remove();
 document.getElementById('hdr').classList.remove('hidden');
 document.getElementById('main').classList.remove('hidden');
 
-const APP_NAME = 'A Better Health Tracker', APP_VERSION = '2026-12-08', APP_BY = 'SeanwithanAI';   // bump the version with every update
+const APP_NAME = 'A Better Health Tracker', APP_VERSION = '2026-12-19', APP_BY = 'SeanwithanAI';   // bump the version with every update
 // version = the date of the update; a second update that day is "mk1", then "mk2"…
 const FILE_BASE = APP_NAME.replace(/ /g, '-');   // A-Better-Health-Tracker
 const K_MAIN = 'abft-main-v1', K_FOODS = 'abft-foods-v1', K_DAYS = 'abft-days-';   // days are kept one key per year
@@ -1057,7 +1057,7 @@ function coverage(d, id){ let all = 0, has = 0; for (const e of (DAYS[d]?.e || [
 function srcTag(f){
   return f.src === 'off' ? '<span class="tag off">Open Food Facts</span>' : f.src === 'usda' ? '<span class="tag usda">USDA</span>'
     : f.src === 'claude' ? '<span class="tag claude">AI</span>' : f.src === 'recipe' ? '<span class="tag mine">Recipe</span>'
-    : f.src === 'basic' ? '<span class="tag">Basic</span>' : f.src === 'dsld' ? '<span class="tag usda">Supplement</span>' : f.src === 'cronometer' ? '<span class="tag">Imported</span>' : '<span class="tag mine">My food</span>';
+    : f.src === 'basic' ? '<span class="tag">Basic</span>' : f.src === 'dsld' ? '<span class="tag usda">Supplement</span>' : f.src === 'cronometer' ? '<span class="tag">Imported</span>' : f.src === 'quick' ? '<span class="tag">Quick add</span>' : '<span class="tag mine">My food</span>';
 }
 function macroHTML(n){ return `<span class="macros"><span class="p">${r0(n.protein)}P</span><span class="c">${r0(n.carbs)}C</span><span class="f">${r0(n.fat)}F</span></span>`; }
 function saveFood(f){ if (!f.id) f.id = uid(); f.upd = Date.now(); FOODS[f.id] = f; save('foods'); return f; }
@@ -1735,14 +1735,24 @@ let recipeDraft = null;
 // picking a food for something other than a recipe (a meal plan's ingredients): where it goes, where Back goes, and the amount to start at
 let pickCb = null, pickBackCb = null, pickHint = null;
 function pickFood(cb, back, q, hint){ pickCb = cb; pickBackCb = back; pickHint = hint || null; openAdd({pick:true, q: q || ''}); if (q && !$$('#aRes [data-pick]').length) searchOnline(q); }
+// foods that were only kept for the entry they were logged with (AI meals and items, quick adds, imported meals):
+// once logged, they show in Recent and in search, one per name, unless you hid or deleted them yourself
+const AUTO_SRC = ['claude', 'quick', 'cronometer'];
+const isAuto = f => f.hidden && !f.userHidden && AUTO_SRC.includes(f.src);
+function lastUse(){ const c = {}; for (const d in DAYS) for (const e of DAYS[d].e) if (!c[e.f] || d > c[e.f]) c[e.f] = d; return c; }
 function localMatches(q, filter){
-  const used = usage(), words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const used = usage(), last = lastUse(), words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const match = f => !words.length || words.every(w => (f.name + ' ' + (f.brand || '') + ' ' + (f.code || '')).toLowerCase().includes(w));
-  let mine = Object.values(FOODS).filter(f => !f.hidden && match(f));
+  const autoOK = filter === 'all' || filter === 'recent';
+  let mine = Object.values(FOODS).filter(f => (!f.hidden || (autoOK && isAuto(f) && last[f.id] && !(f.src === 'quick' && /^quick add$/i.test(f.name)))) && match(f));
+  // the same AI item logged on several days is saved once per day: show the latest one
+  const seen = new Map();
+  mine.filter(isAuto).sort((a, b) => (last[b.id] || '').localeCompare(last[a.id] || '')).forEach(f => { const k = f.src + '|' + f.name.trim().toLowerCase() + '|' + Math.round((f.n || {}).kcal || 0); if (seen.has(k)) f._dup = true; else seen.set(k, f); });
+  mine = mine.filter(f => !f._dup); Object.values(FOODS).forEach(f => delete f._dup);
   if (filter === 'fav') mine = mine.filter(f => f.fav);
   if (filter === 'recipe') mine = mine.filter(f => f.src === 'recipe');
-  if (filter === 'recent') mine = mine.filter(f => used[f.id]);
-  mine.sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || (used[b.id] || 0) - (used[a.id] || 0) || (b.upd || 0) - (a.upd || 0));
+  if (filter === 'recent') mine = mine.filter(f => last[f.id]).sort((a, b) => last[b.id].localeCompare(last[a.id]) || (used[b.id] || 0) - (used[a.id] || 0));
+  else mine.sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || (used[b.id] || 0) - (used[a.id] || 0) || (b.upd || 0) - (a.upd || 0));
   const basics = filter === 'all' && words.length ? BASIC.filter(f => !FOODS[f.id] && match(f)) : [];
   return {mine: mine.slice(0, 60), basics: basics.slice(0, 20)};
 }
@@ -2043,14 +2053,14 @@ function openFoodEditor(food, opt = {}){
       if (sg > 0) { const n100 = {}; for (const k in n) n100[k] = n[k] * 100 / sg; Object.assign(out, {base:'100g', n: n100, units: gramUnits([{l: sl, g: sg}]), du: sl}); delete out.sg; }
       else Object.assign(out, {base:'serving', n, units:[{l: sl, f:1}], du: sl});
     }
-    const hb = $('#feHide'); if (hb) out.hidden = hb.checked;
+    const hb = $('#feHide'); if (hb) { out.hidden = hb.checked; out.userHidden = hb.checked || undefined; }
     saveFood(out); toast('Saved');
     if (opt.after) opt.after(out); else if (isNew && !opt.noLog) openServing(out, {meal: addCtx.meal}); else closeModal();
   };
   const del = $('#feDel'); if (del) del.onclick = async () => {
     const used = Object.values(DAYS).some(d => d.e.some(e => e.f === food.id));
     if (!await ask(used ? `"${food.name}" is in your diary. Hide it from search instead? Your diary keeps it.` : `Delete "${food.name}"?`, used ? 'Hide it' : 'Delete', !used)) return;
-    if (used) { food.hidden = true; saveFood(food); } else { delete FOODS[food.id]; save('foods'); }
+    if (used) { food.hidden = true; food.userHidden = true; saveFood(food); } else { delete FOODS[food.id]; save('foods'); }
     closeModal();
   };
 }
@@ -2098,7 +2108,7 @@ function openRecipe(r){
     saveFood(f); recipeDraft = null; toast('Recipe saved'); openServing(f, {meal: addCtx.meal});
   };
   const del = $('#rDel'); if (del) del.onclick = async () => { const f = FOODS[R.id]; if (!f || !await ask(`Delete the recipe "${f.name}"?`, 'Delete', true)) return;
-    const used = Object.values(DAYS).some(d => d.e.some(e => e.f === f.id)); if (used) { f.hidden = true; saveFood(f); } else { delete FOODS[f.id]; save('foods'); } recipeDraft = null; closeModal(); };
+    const used = Object.values(DAYS).some(d => d.e.some(e => e.f === f.id)); if (used) { f.hidden = true; f.userHidden = true; saveFood(f); } else { delete FOODS[f.id]; save('foods'); } recipeDraft = null; closeModal(); };
 }
 // a small number prompt in the app's own style
 function promptText(msg, ph){
