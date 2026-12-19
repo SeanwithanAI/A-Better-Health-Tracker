@@ -369,7 +369,7 @@ input[type=text],input[type=number],input[type=date],input[type=time],input[type
 <body>
 <div id="nojs">
   <h2>A Better Health Tracker</h2>
-  <p class="muted">by SeanwithanAI · 2026-12-19</p>
+  <p class="muted">by SeanwithanAI · 2026-12-19 mk1</p>
   <p style="margin:8px 0 0">This preview can’t run the app. Previews like the iPhone Files app show web pages without running them, so it stays blank here. To use it:</p>
   <p style="margin:8px 0 0"><b>Easiest, on any device:</b> use it online at <a href="https://seanwithanai.github.io/A-Better-Health-Tracker/">seanwithanai.github.io/A-Better-Health-Tracker</a>. Nothing to install, and your data stays in your browser on your device.</p>
   <p style="margin:8px 0 0"><b>On a computer:</b> double-click the file, or drag it onto Chrome, Edge, Firefox or Safari.</p>
@@ -805,7 +805,7 @@ document.getElementById('nojs').remove();
 document.getElementById('hdr').classList.remove('hidden');
 document.getElementById('main').classList.remove('hidden');
 
-const APP_NAME = 'A Better Health Tracker', APP_VERSION = '2026-12-19', APP_BY = 'SeanwithanAI';   // bump the version with every update
+const APP_NAME = 'A Better Health Tracker', APP_VERSION = '2026-12-19 mk1', APP_BY = 'SeanwithanAI';   // bump the version with every update
 // version = the date of the update; a second update that day is "mk1", then "mk2"…
 const FILE_BASE = APP_NAME.replace(/ /g, '-');   // A-Better-Health-Tracker
 const K_MAIN = 'abft-main-v1', K_FOODS = 'abft-foods-v1', K_DAYS = 'abft-days-';   // days are kept one key per year
@@ -935,7 +935,7 @@ function blankSettings(){
   return {theme:'auto', units:'us', sex:'male', age:30, heightCm:175, activity:1.375, goal:null, goalRate:-0.45, goalWeightKg:null, goalStartKg:null, adaptive:true, macroPlan:null,
     calMode:'auto', calories:2000, protein:null, fat:null, carbs:null, fiber:null, macroMode:'g', pctP:30, pctC:40, pctF:30,
     suggest:'plan', warnMode:'limits', warnAt:[50, 75, 100], exerciseBudget:true, waterTarget:2366, waterStep:236.6, meals:['Breakfast','Lunch','Dinner','Snacks'],
-    overrides:{}, aiChat:'', aiOtherUrl:'', aiApi:'none', aiKey:'', aiModel:'', usdaKey:'', ntOpen:{General:false, Carbohydrates:true, Lipids:true, Protein:true, Vitamins:true, Minerals:true}};
+    overrides:{}, aiChat:'', aiOtherUrl:'', aiHermesUrl:'', aiApi:'none', aiKey:'', aiModel:'', usdaKey:'', ntOpen:{General:false, Carbohydrates:true, Lipids:true, Protein:true, Vitamins:true, Minerals:true}};
 }
 let M = {v:1, settings:blankSettings(), weights:[], lastBackup:null, backupSnooze:null, onboarded:false};   // main: settings and body
 let FOODS = {};   // id -> food
@@ -992,8 +992,9 @@ function migrateSettings(s){
 }
 /* AI chats for "Snap meal". Any chat that reads photos works: the app copies the instructions, you attach the photo
    there and paste the reply back. Claude's address can carry the instructions; the others get them from the clipboard. */
-const AI_CHATS = {claude:{n:'Claude', url:'https://claude.ai/new', q:true}, chatgpt:{n:'ChatGPT', url:'https://chatgpt.com/'}, gemini:{n:'Gemini', url:'https://gemini.google.com/app'}, copilot:{n:'Copilot', url:'https://copilot.microsoft.com/'}, other:{n:'your AI chat', url:''}};
-const aiChat = () => AI_CHATS[S().aiChat] || null;
+const AI_CHATS = {claude:{n:'Claude', url:'https://claude.ai/new', q:true}, chatgpt:{n:'ChatGPT', url:'https://chatgpt.com/'}, gemini:{n:'Gemini', url:'https://gemini.google.com/app'}, copilot:{n:'Copilot', url:'https://copilot.microsoft.com/'}, hermes:{n:'Hermes', url:'https://chat.nousresearch.com/'}, other:{n:'your AI chat', url:''}};
+// Hermes opens Nous Chat unless you give the address of your own Hermes
+const aiChat = () => { const c = AI_CHATS[S().aiChat] || null; return c && S().aiChat === 'hermes' ? Object.assign({}, c, {url: (S().aiHermesUrl || '').trim() || c.url}) : c; };
 const aiName = () => (aiChat() || {n:'your AI chat'}).n;
 // automatic mode: an API key from one of these sends photos straight to the AI and back
 const AI_APIS = {anthropic:{n:'Anthropic (Claude)', model:'claude-sonnet-5-5', keys:'https://console.anthropic.com/settings/keys', ph:'sk-ant-…'}, openai:{n:'OpenAI (ChatGPT)', model:'gpt-5-mini', keys:'https://platform.openai.com/api-keys', ph:'sk-…'}, gemini:{n:'Google (Gemini)', model:'gemini-2.5-flash', keys:'https://aistudio.google.com/app/apikey', ph:'AIza…'}};
@@ -3116,9 +3117,10 @@ function openClaude(opt = {}){
 function pickAIChat(then){
   const s = S();
   openModal(head('Which AI do you use?') + `<div class="sbody"><p class="small muted" style="margin-top:0">Any AI chat that can look at photos works. The app copies the instructions; you attach your photo there and paste the reply back.</p>
-    <div class="list">${Object.entries(AI_CHATS).map(([k, c]) => `<div class="it" data-ai="${k}"><div class="grow"><div class="nm">${k === 'other' ? 'Another AI' : esc(c.n)}</div><div class="sub">${k === 'other' ? 'Copy the instructions and open it yourself, or add its web address below' : esc(c.url.replace(/^https:\/\//, ''))}</div></div>${s.aiChat === k ? '<span class="star">✓</span>' : '<span class="faint">›</span>'}</div>`).join('')}</div>
-    <label class="f" for="aiUrl">Web address for "Another AI" (optional)</label><input type="text" id="aiUrl" value="${esc(s.aiOtherUrl || '')}" placeholder="https://…" autocomplete="off"></div>`);
-  $$('[data-ai]').forEach(r => r.onclick = () => { s.aiChat = r.dataset.ai; s.aiOtherUrl = $('#aiUrl').value.trim(); save('main'); then ? then() : closeModal(); });
+    <div class="list">${Object.entries(AI_CHATS).map(([k, c]) => `<div class="it" data-ai="${k}"><div class="grow"><div class="nm">${k === 'other' ? 'Another AI' : esc(c.n)}</div><div class="sub">${k === 'other' ? 'Copy the instructions and open it yourself, or add its web address below' : esc((k === 'hermes' ? ((s.aiHermesUrl || '').trim() || c.url) : c.url).replace(/^https:\/\//, '')) + (k === 'hermes' ? ' (or your own Hermes)' : '')}</div></div>${s.aiChat === k ? '<span class="star">✓</span>' : '<span class="faint">›</span>'}</div>`).join('')}</div>
+    <label class="f" for="aiUrl">Web address for "Another AI" (optional)</label><input type="text" id="aiUrl" value="${esc(s.aiOtherUrl || '')}" placeholder="https://…" autocomplete="off">
+    <label class="f" for="aiHermes">Web address of your own Hermes (optional)</label><input type="text" id="aiHermes" value="${esc(s.aiHermesUrl || '')}" placeholder="https://chat.nousresearch.com/" autocomplete="off"><p class="tiny muted" style="margin-top:4px">Leave it empty to use Nous Chat.</p></div>`);
+  $$('[data-ai]').forEach(r => r.onclick = () => { s.aiChat = r.dataset.ai; s.aiOtherUrl = $('#aiUrl').value.trim(); s.aiHermesUrl = $('#aiHermes').value.trim(); save('main'); then ? then() : closeModal(); });
 }
 function openClaudeReview(r, o){
   const items = r.items, mi = o.label ? (o.meal || 0) : (o.meal != null ? o.meal : Math.max(0, S().meals.findIndex(m => m.toLowerCase() === String(r.meal || '').toLowerCase())));
