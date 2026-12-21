@@ -181,7 +181,7 @@ Each year of your diary is saved separately, so years of logging stay quick to s
 
 ## Versioning
 
-Only the newest release is kept in the repo: `A-Better-Health-Tracker-2026-12-19-mk1.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
+Only the newest release is kept in the repo: `A-Better-Health-Tracker-2026-12-21.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
 
 Releases are named with their date. The first release of a day is just the date; later releases that same day add `mk1`, `mk2`, `mk3`… (the count starts over each day). The version is also shown inside the app.
 
@@ -189,6 +189,7 @@ Releases are named with their date. The first release of a day is just the date;
 
 | Version | Notes |
 |---|---|
+| **2026-12-21** | **Meal plan in the diary, and planned meals that recalculate.** Under **Add food**, a new **Meal plan** tab lists today's planned meals for that meal first, then the rest of your plan; tap one to log it. A planned meal with ingredients that aren't all linked to foods now opens a sheet before you log it: change any amount and the calories and macros update. Linked foods count exactly; other ingredients are **estimated** from typical values (tap **kcal** to type your own, **Link** to match a food, or **+ Add as text**, like "6 oz pork loin"). Before, a meal that mixed linked foods with text lines kept its typed calories and never changed when you changed an amount. The recipe and the meal list show the same estimate. |
 | **2026-12-19 mk1** | **Hermes as an AI chat.** Snap meal, label reading and the copy buttons can now use **Hermes**: pick it when the app asks which AI you use (or in **Settings → AI → Change**). It opens Nous Chat, or the web address of your own Hermes if you add one. |
 | **2026-12-19** | **AI meals and quick adds in Recent and search.** Foods from Snap with AI, quick adds and imported Cronometer meals now show in **Recent** and in search once you've logged them, even if you didn't save them to My foods, so you can log them again in a tap. The same item logged on several days shows once. **Recent** is now in the order you last ate things. Foods you hide or delete yourself stay out. |
 | **2026-12-08** | **Import from Apple Health.** A proper Apple Health import, in **More**, **Settings**, the **Weight** page and **+ → Exercise**: a short how-to, then one screen to bring in weigh-ins with body fat and waist (the first reading of each day), water, your height and age (when they differ from your settings) and Apple Watch workouts, for the last 30 or 90 days, the year, or everything. It never overwrites what you logged yourself: days with a weigh-in only get a missing body fat or waist, and days with water are left alone. The whole export is read in one pass, on your device. |

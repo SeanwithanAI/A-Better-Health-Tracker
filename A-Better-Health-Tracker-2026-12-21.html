@@ -369,7 +369,7 @@ input[type=text],input[type=number],input[type=date],input[type=time],input[type
 <body>
 <div id="nojs">
   <h2>A Better Health Tracker</h2>
-  <p class="muted">by SeanwithanAI · 2026-12-19 mk1</p>
+  <p class="muted">by SeanwithanAI · 2026-12-21</p>
   <p style="margin:8px 0 0">This preview can’t run the app. Previews like the iPhone Files app show web pages without running them, so it stays blank here. To use it:</p>
   <p style="margin:8px 0 0"><b>Easiest, on any device:</b> use it online at <a href="https://seanwithanai.github.io/A-Better-Health-Tracker/">seanwithanai.github.io/A-Better-Health-Tracker</a>. Nothing to install, and your data stays in your browser on your device.</p>
   <p style="margin:8px 0 0"><b>On a computer:</b> double-click the file, or drag it onto Chrome, Edge, Firefox or Safari.</p>
@@ -805,7 +805,7 @@ document.getElementById('nojs').remove();
 document.getElementById('hdr').classList.remove('hidden');
 document.getElementById('main').classList.remove('hidden');
 
-const APP_NAME = 'A Better Health Tracker', APP_VERSION = '2026-12-19 mk1', APP_BY = 'SeanwithanAI';   // bump the version with every update
+const APP_NAME = 'A Better Health Tracker', APP_VERSION = '2026-12-21', APP_BY = 'SeanwithanAI';   // bump the version with every update
 // version = the date of the update; a second update that day is "mk1", then "mk2"…
 const FILE_BASE = APP_NAME.replace(/ /g, '-');   // A-Better-Health-Tracker
 const K_MAIN = 'abft-main-v1', K_FOODS = 'abft-foods-v1', K_DAYS = 'abft-days-';   // days are kept one key per year
@@ -1765,7 +1765,7 @@ function openAdd(opt = {}){
   openModal(head(picking ? 'Add an ingredient' : `Add to ${esc(S().meals[addCtx.meal] || '')}`, picking) + `<div class="sbody">
     <input type="search" id="aQ" placeholder="Search foods, brands or barcode…" value="${esc(addCtx.q)}" autocomplete="off">
     ${picking ? '' : `<div class="pgrid" style="grid-template-columns:repeat(3,1fr);margin-top:12px"><button id="aScan"><span class="pi">${icon('barcode')}</span>Scan barcode</button><button id="aClaude"><span class="pi">${icon('camera')}</span>Snap with AI</button><button id="aQuick"><span class="pi">${icon('bolt')}</span>Quick add</button></div>`}
-    <div class="seg" id="aFilt" style="margin:10px 0">${[['all','All'],['recent','Recent'],['fav','Favorites'],['recipe','Recipes']].map(([k, n]) => `<button data-f="${k}" class="${addCtx.filter === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="seg" id="aFilt" style="margin:10px 0">${[['all','All'],['recent','Recent'],['fav','Favorites'],['recipe','Recipes']].concat(picking ? [] : [['plan','Meal plan']]).map(([k, n]) => `<button data-f="${k}" class="${addCtx.filter === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div id="aRes"></div>
     <div class="row" style="margin-top:12px"><button class="btn sm" id="aNew">+ New food</button><button class="btn sm" id="aRecipe">+ New recipe</button></div></div>`);
   onBack(() => pickBackCb ? pickBackCb() : openRecipe(recipeDraft));
@@ -1781,6 +1781,7 @@ function openAdd(opt = {}){
 }
 function drawAddResults(){
   const el = $('#aRes'); if (!el) return;
+  if (addCtx.filter === 'plan') { drawPlanPick(el); return; }
   const q = addCtx.q.trim(), {mine, basics} = localMatches(q, addCtx.filter);
   let h = '';
   if (mine.length) h += `<div class="list">${mine.map(f => foodRow(f, f.id)).join('')}</div>`;
@@ -2445,49 +2446,155 @@ function mpFood(m){
   return f;
 }
 const mpLogged = (d, m) => !!(DAYS[d] && DAYS[d].e.some(e => (m.food && e.f === m.food) || e.plan === m.id));
-function mpLog(d, m, sl, f){
-  f = f || mpFood(m); const mi = mpDiaryMeal(sl || m.slot || 'Other');
+// ---------- estimates for ingredients that aren't linked to a food ----------
+// Typical values per 100 g (USDA FoodData Central, rounded) and grams per each / can / cup / tbsp / tsp where that's the usual measure.
+// These are estimates for logging, not a database lookup. Anything that matches nothing gets no guess: tap kcal to type it.
+const MP_GUESS = [
+  {re:/ground pork|pork mince/, k:297, p:17, c:0, f:26, fi:0},
+  {re:/pork|tenderloin/, k:143, p:21, c:0, f:6, fi:0},
+  {re:/chicken thigh/, k:177, p:18, c:0, f:11, fi:0},
+  {re:/chicken|turkey breast/, k:120, p:22.5, c:0, f:2.6, fi:0},
+  {re:/ground beef|beef mince/, k:215, p:18.6, c:0, f:15.4, fi:0},
+  {re:/beef|steak/, k:200, p:20, c:0, f:13, fi:0},
+  {re:/salmon/, k:208, p:20, c:0, f:13, fi:0},
+  {re:/shrimp|prawn/, k:99, p:24, c:0.2, f:0.3, fi:0},
+  {re:/tuna|albacore/, k:116, p:25.5, c:0, f:0.8, fi:0, can:120},
+  {re:/tofu/, k:144, p:17, c:2.8, f:8.7, fi:2.3},
+  {re:/\beggs?\b/, k:143, p:12.6, c:0.7, f:9.5, fi:0, each:50},
+  {re:/cooked.*rice|rice.*cooked/, k:130, p:2.7, c:28, f:0.3, fi:0.4, cup:158},
+  {re:/rice/, k:365, p:7.1, c:80, f:0.7, fi:1.3, cup:185},
+  {re:/oat/, k:379, p:13.2, c:67.7, f:6.5, fi:10.1, cup:80},
+  {re:/olive oil|cooking oil|vegetable oil|\boil\b/, k:884, p:0, c:0, f:100, fi:0, tbsp:13.5, tsp:4.5},
+  {re:/tamari|soy sauce/, k:53, p:8.1, c:4.9, f:0.6, fi:0.8, tbsp:16, tsp:5},
+  {re:/honey/, k:304, p:0.3, c:82.4, f:0, fi:0.2, tbsp:21, tsp:7},
+  {re:/maple/, k:260, p:0, c:67, f:0.1, fi:0, tbsp:20, tsp:7},
+  {re:/peanut butter/, k:588, p:25, c:20, f:50, fi:6, tbsp:16, tsp:5},
+  {re:/ginger/, k:80, p:1.8, c:17.8, f:0.8, fi:2, tbsp:6, tsp:2},
+  {re:/onion/, k:40, p:1.1, c:9.3, f:0.1, fi:1.7, each:110, cup:160},
+  {re:/garlic/, k:149, p:6.4, c:33, f:0.5, fi:2.1, each:3, tsp:3},
+  {re:/vegetable|veggie/, k:60, p:3.5, c:11, f:0.4, fi:4, cup:136},
+  {re:/cabbage/, k:25, p:1.3, c:5.8, f:0.1, fi:2.5, cup:70},
+  {re:/banana/, k:89, p:1.1, c:22.8, f:0.3, fi:2.6, each:118},
+  {re:/chia/, k:486, p:16.5, c:42.1, f:30.7, fi:34.4, tbsp:12, tsp:4},
+  {re:/seaweed/, k:470, p:6, c:42, f:30, fi:0, pack:5},
+  {re:/milk/, k:50, p:3.4, c:4.8, f:1.9, fi:0, cup:245}
+];
+const MP_MACRO = ['kcal', 'protein', 'carbs', 'fat', 'fiber'];
+// grams for an amount of a guessed food; null when the unit has no weight for it
+function mpGrams(g, q, u){
+  const k = String(u || '').toLowerCase().replace(/s$/, '');
+  const per = {g:1, kg:1000, oz:28.35, lb:453.6, ml:1};
+  if (per[k] != null) return q * per[k];
+  if (['cup', 'tbsp', 'tsp'].includes(k)) return g[k] != null ? q * g[k] : null;
+  if (g[k] != null) return q * g[k];
+  return g.each != null ? q * g.each : null;   // "serving", "onions": one whole piece
+}
+function mpGuess(name, q, u){
+  const s = String(name || '').toLowerCase(), g = MP_GUESS.find(x => x.re.test(s));
+  const grams = g ? mpGrams(g, +q || 0, u) : null;
+  if (grams == null) return null;
+  const k = grams / 100;
+  return {kcal: g.k * k, protein: g.p * k, carbs: g.c * k, fat: g.f * k, fiber: g.fi * k};
+}
+// one ingredient line in the log sheet: {q, u, name} plus kc when you typed its calories
+function mpLineN(L){
+  if (L.kc != null) return {kcal: L.kc, protein: 0, carbs: 0, fat: 0, fiber: 0, typed: true};
+  const e = mpGuess(L.name, L.q, L.u);
+  return e ? Object.assign(e, {guess: true}) : {kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, none: true};
+}
+const mpLineTxt = L => (L.u === 'serving' ? L.q + ' ' : mpQty(L.q, L.u) + ' ') + L.name;
+const mpDraft = m => ({items: mpItems(m).map(x => ({...x})), lines: (m.ing || []).map(x => mpParseLine(x)), keep: false});
+const mpTyped = m => { const t = {kcal: +m.kcal || 0}; ['protein', 'carbs', 'fat', 'fiber'].forEach(k => { t[k] = +m[k] || 0; }); return t; };
+// the nutrition of a draft: linked foods exactly, plus the guessed or typed lines
+function mpTotal(D){
+  const {n} = mpNut(D.items), t = {...n};
+  for (const L of D.lines || []) { const e = mpLineN(L); MP_MACRO.forEach(k => { t[k] = (t[k] || 0) + (e[k] || 0); }); }
+  return t;
+}
+// a meal with ingredients that aren't all linked: its numbers come from the ingredients, so logging goes through the sheet
+const mpNeedsAdjust = m => !mpLinked(m) && (m.ing || []).length > 0;
+const mpKcal = m => mpNeedsAdjust(m) ? Math.round(mpTotal(mpDraft(m)).kcal) : (+m.kcal || 0);
+function mpLog(d, m, sl, f, at){
+  f = f || mpFood(m); const mi = at != null ? at : mpDiaryMeal(sl || m.slot || 'Other');
   day(d).e.push({id: uid(), f: f.id, q: 1, u: 'serving', m: mi == null ? guessMeal() : mi, t: d === todayISO() ? nowHM() : '', plan: m.id});
   touchDay(d); toast(m.name + ' logged');
 }
-// log a planned meal with this time's changes: swap an ingredient, change an amount, add or take one out
-function mpLogEdit(d, m, sl, draft){
-  if (!mpLinked(m) && !draft) { mpEdit(m.id, null, {note:'Link each ingredient to a food first. Then the meal’s nutrition comes from them, and you can swap one for what you used when you log it.'}); return; }
-  const D = draft || {items: mpItems(m).map(x => ({...x})), keep:false};
-  const {n} = mpNut(D.items), back = () => mpLogEdit(d, m, sl, D), changed = JSON.stringify(D.items) !== JSON.stringify(mpItems(m));
+// log a planned meal with this time's changes: swap or add a linked food, add or type a guessed ingredient, change an amount, or take one out.
+// at = the diary meal (index) when it's logged from the add screen
+function mpLogEdit(d, m, sl, draft, at){
+  const D = draft || mpDraft(m), hasAny = D.items.length || D.lines.length;
+  const T = hasAny ? mpTotal(D) : mpTyped(m);
+  const back = () => mpLogEdit(d, m, sl, D, at), orig = mpDraft(m);
+  const changed = JSON.stringify({i: D.items, l: D.lines}) !== JSON.stringify({i: orig.items, l: orig.lines});
+  const keepBox = () => { const k = $('#leKeep'); if (k) D.keep = k.checked; };
+  const linked = D.items.map((it, i) => { const f = FOODS[it.f], nn = f ? scaled(f, it.q, it.u) : {};
+    return `<div class="it" data-li="${i}"><div class="grow"><div class="nm">${esc(f ? f.name : '?')}</div><div class="sub">${esc(fmtAmt(it.q, it.u))} · ${r0(nn.kcal)} kcal</div></div><button class="btn sm" data-lsw="${i}">Swap</button><button class="iconbtn" data-lrm="${i}" aria-label="Remove">✕</button></div>`; });
+  const guessed = D.lines.map((L, i) => { const e = mpLineN(L);
+    const kc = e.typed ? `${r0(e.kcal)} kcal · yours` : e.guess ? `≈${r0(e.kcal)} kcal · guess` : 'no guess yet · tap kcal to type it';
+    return `<div class="it" data-lli="${i}"><div class="grow"><div class="nm">${esc(L.name)}</div><div class="sub">${esc(fmtAmt(L.q, L.u))} · ${kc}</div></div><button class="btn sm" data-lll="${i}">Link</button><button class="btn sm" data-llk="${i}">kcal</button><button class="iconbtn" data-llr="${i}" aria-label="Remove">✕</button></div>`; });
   openModal(head('Log ' + esc(m.name)) + `<div class="sbody">
-    <p class="small muted" style="margin-top:0">Change anything for this time: tap an amount, <b>Swap</b> an ingredient for what you used, or add one. The nutrition comes from the foods themselves.</p>
-    <div class="list">${D.items.map((it, i) => { const f = FOODS[it.f], nn = f ? scaled(f, it.q, it.u) : {};
-      return `<div class="it" data-li="${i}"><div class="grow"><div class="nm">${esc(f ? f.name : '?')}</div><div class="sub">${esc(fmtAmt(it.q, it.u))} · ${r0(nn.kcal)} kcal</div></div><button class="btn sm" data-lsw="${i}">Swap</button><button class="iconbtn" data-lrm="${i}" aria-label="Remove">✕</button></div>`; }).join('') || '<div class="empty">No ingredients.</div>'}</div>
-    <button class="btn sm" id="leAdd" style="margin-top:8px">+ Add ingredient</button>
-    <div class="facts" style="margin-top:12px"><div class="fact"><b>${r0(n.kcal)}</b><span>kcal</span></div><div class="fact"><b style="color:var(--pro)">${r1(n.protein || 0)}</b><span>Protein</span></div><div class="fact"><b style="color:var(--carb)">${r1(n.carbs || 0)}</b><span>Carbs</span></div><div class="fact"><b style="color:var(--fat)">${r1(n.fat || 0)}</b><span>Fat</span></div></div>
+    <p class="small muted" style="margin-top:0">Change the amounts for this time. Linked foods count exactly. Other ingredients are guessed from typical values: tap <b>kcal</b> to type your own, or <b>Link</b> to match a food.</p>
+    <div class="list">${linked.join('')}${guessed.join('')}${hasAny ? '' : '<div class="empty">No ingredients.</div>'}</div>
+    <div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" id="leAdd">+ Add ingredient</button><button class="btn sm" id="leTxt">+ Add as text</button></div>
+    <div class="facts" style="margin-top:12px"><div class="fact"><b>${r0(T.kcal)}</b><span>kcal</span></div><div class="fact"><b style="color:var(--pro)">${r1(T.protein)}</b><span>Protein</span></div><div class="fact"><b style="color:var(--carb)">${r1(T.carbs)}</b><span>Carbs</span></div><div class="fact"><b style="color:var(--fat)">${r1(T.fat)}</b><span>Fat</span></div></div>
     ${changed ? `<label class="ck" style="margin-top:10px"><input type="checkbox" id="leKeep" ${D.keep ? 'checked' : ''}> Make these changes part of the meal from now on</label>` : ''}
   </div><div class="sfoot">${changed ? '<button class="btn" id="leReset">Undo changes</button>' : ''}<button class="btn pri block" id="leGo">Log it</button></div>`);
-  const keepBox = () => { const k = $('#leKeep'); if (k) D.keep = k.checked; };
   $$('#sheet [data-li]').forEach(r => r.onclick = e => { if (e.target.closest('button')) return; keepBox(); const it = D.items[+r.dataset.li], f = FOODS[it.f];
     prompt2(`Amount of ${f.name} (${it.u})`, it.q).then(v => { if (v != null && v > 0) it.q = v; back(); }); });
   $$('#sheet [data-lsw]').forEach(b => b.onclick = () => { keepBox(); const i = +b.dataset.lsw, it = D.items[i];
     pickFood(x => { D.items[i] = x; back(); }, back, '', {q: it.q, u: it.u}); });
   $$('#sheet [data-lrm]').forEach(b => b.onclick = () => { keepBox(); D.items.splice(+b.dataset.lrm, 1); back(); });
+  $$('#sheet [data-lli]').forEach(r => r.onclick = e => { if (e.target.closest('button')) return; keepBox(); const L = D.lines[+r.dataset.lli];
+    prompt2(`Amount of ${L.name} (${L.u})`, L.q).then(v => { if (v != null && v > 0) { L.q = v; delete L.kc; } back(); }); });
+  $$('#sheet [data-lll]').forEach(b => b.onclick = () => { keepBox(); const i = +b.dataset.lll, L = D.lines[i];
+    pickFood(x => { D.items.push(x); D.lines.splice(i, 1); back(); }, back, L.name, {q: L.q, u: L.u}); });
+  $$('#sheet [data-llk]').forEach(b => b.onclick = () => { keepBox(); const L = D.lines[+b.dataset.llk], e = mpLineN(L);
+    prompt2(`Calories for ${L.name} (${fmtAmt(L.q, L.u)})`, r0(e.kcal)).then(v => { if (v != null && v >= 0) L.kc = v; back(); }); });
+  $$('#sheet [data-llr]').forEach(b => b.onclick = () => { keepBox(); D.lines.splice(+b.dataset.llr, 1); back(); });
   $('#leAdd').onclick = () => { keepBox(); pickFood(x => { D.items.push(x); back(); }, back); };
-  const rs = $('#leReset'); if (rs) rs.onclick = () => mpLogEdit(d, m, sl);
+  $('#leTxt').onclick = () => { keepBox(); promptText('Ingredient, with its amount', 'e.g. 6 oz pork loin').then(v => { if (v) D.lines.push(mpParseLine(v)); back(); }); };
+  const rs = $('#leReset'); if (rs) rs.onclick = () => mpLogEdit(d, m, sl, null, at);
   $('#leGo').onclick = () => {
     keepBox();
-    if (!D.items.length) { toast('Add an ingredient'); return; }
-    if (!changed) mpLog(d, m, sl);
-    else if (D.keep) { m.items = D.items; m.ing = (m.ing || []).filter(Boolean); mpLog(d, m, sl); save('main'); }
-    else {   // a one-off version of the meal, just for this entry
-      const f = saveFood({brand:'Meal plan, changed', src:'mealplan', srcId: m.id, hidden: true, ...mpFoodFields(m.name, D.items, m)});
-      mpLog(d, m, sl, f);
+    if (!changed && !D.lines.length) mpLog(d, m, sl, null, at);   // the meal as it is
+    else if (!hasAny) { toast('Add an ingredient'); return; }
+    else if (changed && D.keep) {   // the meal itself changes from now on
+      m.items = D.items; m.ing = D.lines.map(mpLineTxt); MP_MACRO.forEach(k => { m[k] = r1(T[k]); }); save('main');
+      mpLog(d, m, sl, null, at);
+    }
+    else {   // a version of the meal just for this entry
+      const f = D.lines.length
+        ? saveFood({brand:'Meal plan, changed', src:'mealplan', srcId: m.id, hidden: true, name: m.name, base:'serving', n: {...T}, units:[{l:'serving', f:1}], du:'serving'})
+        : saveFood({brand:'Meal plan, changed', src:'mealplan', srcId: m.id, hidden: true, ...mpFoodFields(m.name, D.items, m)});
+      mpLog(d, m, sl, f, at);
     }
     closeModal(); render();
   };
+}
+// the add screen's Meal plan tab: planned meals for this diary meal first, then the rest of your meal plan
+function drawPlanPick(el){
+  const P = MP(), words = addCtx.q.toLowerCase().split(/\s+/).filter(Boolean), plan = mpPlan(), dw = mpDow(curDate);
+  const slotsHere = MP_SLOTS.filter(sl => mpDiaryMeal(sl) === addCtx.meal), sl0 = slotsHere[0] || 'Other';
+  const here = [...new Set(slotsHere.map(sl => plan[dw + '|' + sl]).filter(Boolean))].map(mpMeal).filter(Boolean);
+  const ok = m => !m.guest && (!words.length || words.every(w => m.name.toLowerCase().includes(w)));
+  const others = P.meals.filter(m => ok(m) && !here.includes(m)).sort((a, b) => (slotsHere.includes(a.slot) ? 0 : 1) - (slotsHere.includes(b.slot) ? 0 : 1) || a.name.localeCompare(b.name));
+  const row = m => `<div class="it"><div class="grow"><div class="nm">${esc(m.name)}</div><div class="sub">${esc(mpSlot(m.slot || 'Other'))} · ${mpKcal(m) ? r0(mpKcal(m)) + ' kcal' : 'no calories yet'}${mpLogged(curDate, m) ? ' · ✓ logged' : ''}</div></div><button class="btn sm pri" data-mpl="${m.id}" data-mps="${sl0}">${mpNeedsAdjust(m) ? 'Adjust' : 'Log'}</button></div>`;
+  let h = '';
+  const hereOk = here.filter(ok);
+  if (hereOk.length) h += `<h3>Planned for this meal</h3><div class="list">${hereOk.map(row).join('')}</div>`;
+  if (others.length) h += `<h3>${hereOk.length ? 'Other meals in your plan' : 'Your meal plan'}</h3><div class="list">${others.map(row).join('')}</div>`;
+  if (!P.meals.length) h += '<div class="empty">No meals in your meal plan yet. Add them from the Meal plan tab.</div>';
+  else if (!hereOk.length && !others.length) h += '<div class="empty">Nothing matches that.</div>';
+  el.innerHTML = h;
+  $$('#aRes [data-mpl]').forEach(b => b.onclick = () => { const m = mpMeal(b.dataset.mpl); if (!m) return;
+    if (mpNeedsAdjust(m)) mpLogEdit(curDate, m, b.dataset.mps, null, addCtx.meal);
+    else { mpLog(curDate, m, b.dataset.mps, null, addCtx.meal); closeModal(); render(); } });
 }
 // on the diary: the planned meal for a diary meal, one tap to log it, or ✎ to change what's in it first
 function planChip(d, mi){
   const plan = mpPlan(), dw = mpDow(d), out = [];
   for (const sl of MP_SLOTS) { const m = mpMeal(plan[dw + '|' + sl]); if (m && mpDiaryMeal(sl) === mi && !mpLogged(d, m)) { mpSync(m);
-    out.push(`<button data-plan="${m.id}" data-psl="${sl}" title="Log it"><span class="pcn">▸ ${esc(m.name)}</span>${+m.kcal ? `<span class="pck">${r0(m.kcal)} kcal</span>` : ''}</button><button data-plane="${m.id}" data-psl="${sl}" aria-label="Change the ingredients, then log" title="Change the ingredients, then log">✎</button>`); } }
+    out.push(`<button data-plan="${m.id}" data-psl="${sl}" title="Log it"><span class="pcn">▸ ${esc(m.name)}</span>${mpKcal(m) ? `<span class="pck">${r0(mpKcal(m))} kcal</span>` : ''}</button><button data-plane="${m.id}" data-psl="${sl}" aria-label="Change the ingredients, then log" title="Change the ingredients, then log">✎</button>`); } }
   return out.length ? `<div class="seg pchips"><span class="tiny muted">Planned</span>${out.join('')}</div>` : '';
 }
 // what you ate in this meal last time (the day before, or the latest day in the past week with something in it), one tap to log again
@@ -2502,7 +2609,7 @@ function prevChips(d, mi){
 }
 function suggestChips(d, mi){ const m = S().suggest || 'plan'; return m === 'plan' ? planChip(d, mi) : m === 'yesterday' ? prevChips(d, mi) : ''; }
 function wirePlanChips(){
-  $$('[data-plan]').forEach(b => b.onclick = () => { const m = mpMeal(b.dataset.plan); if (m) { mpLog(curDate, m, b.dataset.psl); renderDiary(); } });
+  $$('[data-plan]').forEach(b => b.onclick = () => { const m = mpMeal(b.dataset.plan); if (!m) return; if (mpNeedsAdjust(m)) mpLogEdit(curDate, m, b.dataset.psl); else { mpLog(curDate, m, b.dataset.psl); renderDiary(); } });
   $$('[data-plane]').forEach(b => b.onclick = () => { const m = mpMeal(b.dataset.plane); if (m) mpLogEdit(curDate, m, b.dataset.psl); });
   $$('[data-prev]').forEach(b => b.onclick = () => {
     const [p, id, mi] = b.dataset.prev.split('|'), src = DAYS[p]; if (!src) return;
@@ -2517,18 +2624,19 @@ const mpNum = v => v == null || v === '' ? '' : r1(v);
 function mpRecipe(id, d){
   const m = mpMeal(id); if (!m) return; mpSync(m);
   const steps = String(m.steps || '').split('\n').map(s => s.replace(/^\s*(\d+[.)]|[-•*])\s*/, '').trim()).filter(Boolean), its = mpItems(m);
-  const nut = [['kcal', 'kcal'], ['protein', 'g protein'], ['carbs', 'g carbs'], ['fat', 'g fat'], ['fiber', 'g fiber']].filter(([k]) => m[k] != null && m[k] !== '' && +m[k] > 0).map(([k, u]) => `<b>${r0(m[k])}</b> ${u}`).join(' · ');
+  const src = mpNeedsAdjust(m) ? mpTotal(mpDraft(m)) : m;
+  const nut = [['kcal', 'kcal'], ['protein', 'g protein'], ['carbs', 'g carbs'], ['fat', 'g fat'], ['fiber', 'g fiber']].filter(([k]) => src[k] != null && src[k] !== '' && +src[k] > 0).map(([k, u]) => `<b>${r0(src[k])}</b> ${u}`).join(' · ');
   d = d || curDate; const done = mpLogged(d, m), when = d === todayISO() ? 'today' : fmtDay(d);
   openModal(head(esc(m.name)) + `<div class="sbody">
     <p class="small muted" style="margin-top:0">${m.guest ? 'For guests · ' : ''}${esc(mpSlot(m.slot || 'Other'))} · ${r1(+m.times || 0)}× a month</p>
-    ${nut ? `<p class="small" style="margin:4px 0 0">${nut} a serving${mpLinked(m) ? ', from its ingredients' : ''}</p>` : '<p class="small muted">No nutrition yet. Tap Edit to link its ingredients to foods, so logging it counts.</p>'}
+    ${nut ? `<p class="small" style="margin:4px 0 0">${nut} a serving${mpLinked(m) ? ', from its ingredients' : mpNeedsAdjust(m) ? ', from its ingredients (some guessed)' : ''}</p>` : '<p class="small muted">No nutrition yet. Tap Edit to link its ingredients to foods, so logging it counts.</p>'}
     <div class="sect">Ingredients (1 serving)</div>
     ${its.length || (m.ing || []).length ? `<ul class="ltips">${its.map(it => `<li>${esc(fmtAmt(it.q, it.u))} ${esc(FOODS[it.f].name)}</li>`).join('')}${(m.ing || []).map(x => `<li>${esc(x)}${its.length ? ' <span class="tiny muted">(not linked)</span>' : ''}</li>`).join('')}</ul>` : '<p class="small muted">None listed.</p>'}
     ${steps.length ? `<div class="sect">How to make it</div><ol class="ltips mpsteps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
-  </div><div class="sfoot"><button class="btn" id="mrEdit">Edit</button>${mpLinked(m) && !done ? '<button class="btn" id="mrChg">Change, then log</button>' : ''}<button class="btn pri block" id="mrLog" ${done ? 'disabled' : ''}>${done ? '✓ Logged ' + esc(when) : 'Log for ' + esc(when)}</button></div>`);
+  </div><div class="sfoot"><button class="btn" id="mrEdit">Edit</button>${(mpItems(m).length || (m.ing || []).length) && !done ? '<button class="btn" id="mrChg">Change, then log</button>' : ''}<button class="btn pri block" id="mrLog" ${done ? 'disabled' : ''}>${done ? '✓ Logged ' + esc(when) : 'Log for ' + esc(when)}</button></div>`);
   $('#mrEdit').onclick = () => mpEdit(m.id);
   const ch = $('#mrChg'); if (ch) ch.onclick = () => mpLogEdit(d, m);
-  $('#mrLog').onclick = () => { mpLog(d, m); closeModal(); render(); };
+  $('#mrLog').onclick = () => { if (mpNeedsAdjust(m)) mpLogEdit(d, m, m.slot); else { mpLog(d, m); closeModal(); render(); } };
 }
 // "2.88 oz Gluten-free rolled oats" → {q: 2.88, u: 'oz', name: 'Gluten-free rolled oats'}
 function mpParseLine(s){
@@ -2600,7 +2708,7 @@ function mpSlotMenu(key, d){
     <div class="list">${alts.map(x => `<div class="it" data-pick="${x.id}"><div class="grow"><div class="nm">${esc(x.name)}</div><div class="tiny muted">${+x.kcal ? r0(x.kcal) + ' kcal' : ''}${+x.kcal && +x.protein ? ' · ' : ''}${+x.protein ? r0(x.protein) + ' g protein' : ''}</div></div></div>`).join('')}
       ${m ? '<div class="it" data-pick=""><div class="grow"><div class="nm">Nothing this day</div></div></div>' : ''}</div>
     <p class="tiny muted">Swaps change this day of the week only.</p></div>`);
-  if (m) { $('#msRec').onclick = () => mpRecipe(m.id, d); $('#msLog').onclick = () => { mpLog(d, m, sl); closeModal(); render(); }; }
+  if (m) { $('#msRec').onclick = () => mpRecipe(m.id, d); $('#msLog').onclick = () => { if (mpNeedsAdjust(m)) mpLogEdit(d, m, sl); else { mpLog(d, m, sl); closeModal(); render(); } }; }
   $$('#sheet [data-pick]').forEach(b => b.onclick = () => { const auto = mpAuto()[key] || ''; if (b.dataset.pick === auto) delete P.week[key]; else P.week[key] = b.dataset.pick; save('main'); closeModal(); render(); });
 }
 // bring meals over from A Better Ledger: a full backup, or a grocery plan file
@@ -2655,9 +2763,9 @@ function renderMeals(){
   const rows = MP_SLOTS.map(sl => {
     const k = mpSel + '|' + sl, m = mpMeal(plan[k]), alts = P.meals.filter(x => !x.guest && (x.slot || 'Other') === sl);
     if (!m && !alts.length) return '';
-    if (m) { kc += +m.kcal || 0; pr += +m.protein || 0; }
+    if (m) { kc += mpKcal(m); pr += +m.protein || 0; }
     const done = m && mpLogged(dsel, m);
-    return `<div class="it" data-slot="${k}"><span class="mpsl">${mpSlot(sl)}</span><div class="grow"><div class="nm">${m ? esc(m.name) : '<span class="muted">Nothing planned</span>'}</div>${m && alts.length > 1 ? '<div class="tiny muted">Tap for the recipe, or to swap</div>' : ''}</div><span class="small num ${done ? '' : 'muted'}">${done ? '✓ ' : ''}${m && +m.kcal ? r0(m.kcal) + ' kcal' : ''}</span></div>`;
+    return `<div class="it" data-slot="${k}"><span class="mpsl">${mpSlot(sl)}</span><div class="grow"><div class="nm">${m ? esc(m.name) : '<span class="muted">Nothing planned</span>'}</div>${m && alts.length > 1 ? '<div class="tiny muted">Tap for the recipe, or to swap</div>' : ''}</div><span class="small num ${done ? '' : 'muted'}">${done ? '✓ ' : ''}${m && mpKcal(m) ? r0(mpKcal(m)) + ' kcal' : ''}</span></div>`;
   }).join('');
   const tgt = targets(), guests = P.meals.filter(m => m.guest);
   h += `<div class="panel"><h3 style="margin:0 0 8px">This week</h3>
@@ -2668,7 +2776,7 @@ function renderMeals(){
     ${guests.length ? `<p class="tiny muted" style="margin:6px 0 0">For guests: ${guests.map(m => esc(m.name)).join(', ')}.</p>` : ''}</div>`;
   // recipes
   const order = m => { const i = MP_SLOTS.indexOf(m.slot); return i < 0 ? 9 : i; };
-  h += `<div class="panel"><h3 style="margin:0 0 6px">Meals</h3><div class="list">${[...P.meals].sort((a, b) => order(a) - order(b)).map(m => `<div class="it" data-rec="${m.id}"><div class="grow"><div class="nm">${esc(m.name)}</div><div class="tiny muted">${m.guest ? 'For guests' : esc(mpSlot(m.slot || 'Other'))} · ${r1(+m.times || 0)}× a month${+m.protein ? ' · ' + r0(m.protein) + ' g protein' : ''}</div></div><span class="small num">${+m.kcal ? r0(m.kcal) + ' kcal' : ''}</span></div>`).join('')}</div></div>
+  h += `<div class="panel"><h3 style="margin:0 0 6px">Meals</h3><div class="list">${[...P.meals].sort((a, b) => order(a) - order(b)).map(m => `<div class="it" data-rec="${m.id}"><div class="grow"><div class="nm">${esc(m.name)}</div><div class="tiny muted">${m.guest ? 'For guests' : esc(mpSlot(m.slot || 'Other'))} · ${r1(+m.times || 0)}× a month${+m.protein ? ' · ' + r0(m.protein) + ' g protein' : ''}</div></div><span class="small num">${mpKcal(m) ? r0(mpKcal(m)) + ' kcal' : ''}</span></div>`).join('')}</div></div>
     <p class="tiny muted">Each day's planned meals also show under your diary meals: tap to log, or ✎ to swap an ingredient first. Your shopping list and grocery costs stay in A Better Ledger. <button class="linkish" id="mpImp">Import meals from A Better Ledger</button></p>`;
   el.innerHTML = h;
   $('#mpAdd').onclick = () => mpEdit(null);
