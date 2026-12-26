@@ -364,12 +364,73 @@ input[type=text],input[type=number],input[type=date],input[type=time],input[type
 .mlist .it{padding:14px 12px}
 .mlist .it .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--accent2);flex:none}
 @media print{header,.fab,#modal,#toast,.quick,.madd{display:none!important}}
+
+.aqbtn,#askAi{--aqcard:var(--panel);--aqink:var(--text);--aqmut:var(--muted);--aqline:var(--line);--aqsoft:var(--panel2);--aqacc:var(--accent2);--aqon:var(--panel);--aqbad:var(--bad)}
+/* ==== ASK AI: start ==== */
+.aqbtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--aqline);border-radius:10px;background:var(--aqcard);color:var(--aqacc);font:inherit;font-size:14px;font-weight:650;line-height:1;white-space:nowrap;cursor:pointer;flex:none}
+.aqbtn svg{width:16px;height:16px;flex:none}
+.aqbtn:hover{border-color:var(--aqacc)}
+.aqbtn:focus-visible,#askAi :focus-visible{outline:2px solid var(--aqacc);outline-offset:2px}
+html.aqlock{overflow:hidden}
+#askAi{box-sizing:border-box;width:min(680px,100vw - 24px);max-width:none;max-height:min(880px,100vh - 32px);max-height:min(880px,100dvh - 32px);margin:auto;padding:0;border:1px solid var(--aqline);border-radius:16px;background:var(--aqcard);color:var(--aqink);font-size:15px;line-height:1.45;text-align:left;overflow:hidden}
+#askAi[open]{display:flex;flex-direction:column}
+#askAi::backdrop{background:rgba(10,14,20,.55)}
+#askAi *{box-sizing:border-box}
+#askAi [hidden]{display:none!important}
+#askAi .aqh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 12px 12px 20px;border-bottom:1px solid var(--aqline)}
+#askAi h2{margin:0;font-size:18px;line-height:1.3;font-weight:700;color:var(--aqink);letter-spacing:0;text-transform:none}
+#askAi .aqx{width:40px;height:40px;border:0;border-radius:10px;background:none;color:var(--aqmut);font:inherit;font-size:17px;cursor:pointer}
+#askAi .aqb{padding:14px 20px 20px;overflow-y:auto;overscroll-behavior:contain;flex:1 1 auto;min-height:0}
+#askAi p{margin:0}
+#askAi .aqp{color:var(--aqmut)}
+#askAi .aqp b{color:var(--aqink)}
+#askAi .aql{display:block;margin:16px 0 6px;padding:0;font-size:14px;font-weight:650;color:var(--aqink);letter-spacing:0;text-transform:none}
+#askAi .aqe{display:flex;flex-direction:column;border:1px solid var(--aqline);border-radius:12px;overflow:hidden}
+#askAi .aqe button{display:block;width:100%;min-height:44px;margin:0;padding:10px 14px;border:0;border-bottom:1px solid var(--aqline);border-radius:0;background:none;color:var(--aqink);font:inherit;font-weight:400;text-align:left;white-space:normal;cursor:pointer}
+#askAi .aqe button:last-child{border-bottom:0}
+#askAi .aqe button:hover{background:var(--aqsoft)}
+#askAi .aqe button:focus-visible{outline-offset:-2px}
+#askAi .aqe button[aria-pressed="true"]{background:var(--aqsoft);color:var(--aqacc);font-weight:650}
+#askAi textarea,#askAi input[type=text]{display:block;width:100%;margin:0;padding:10px 12px;border:1px solid var(--aqline);border-radius:10px;background:var(--aqsoft);color:var(--aqink);font:inherit;font-size:16px;line-height:1.45;resize:vertical;box-shadow:none}
+#askAi textarea::placeholder,#askAi input::placeholder{color:var(--aqmut);opacity:1}
+#askAi #aqOut{font-size:13px;line-height:1.5}
+#askAi .aqr{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#askAi .aqm{margin-top:8px;font-size:13px;color:var(--aqmut)}
+#askAi .aqn{margin-top:8px;font-size:14px;color:var(--aqacc);font-weight:600}
+#askAi .aqd{margin:16px 0 0;padding:0;border:1px solid var(--aqline);border-radius:12px;background:none}
+#askAi .aqd summary{padding:12px 14px;min-height:44px;cursor:pointer;color:var(--aqink);font-size:15px;font-weight:400}
+#askAi .aqd>*:not(summary){margin-left:14px;margin-right:14px}
+#askAi .aqd>textarea,#askAi .aqd>input[type=text]{width:calc(100% - 28px)}
+#askAi .aqd>*:last-child{margin-bottom:14px}
+#askAi .aqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:2px 16px}
+#askAi .aqt{margin-top:8px;padding-top:8px;border-top:1px solid var(--aqline)}
+#askAi .aqs label{display:flex;align-items:flex-start;gap:10px;min-height:40px;margin:0;padding:8px 0;font-size:15px;font-weight:400;color:var(--aqink);letter-spacing:0;text-transform:none;cursor:pointer}
+#askAi .aqs input{flex:none;width:18px;height:18px;margin:2px 0 0;padding:0;accent-color:var(--aqacc)}
+#askAi .aqs small{display:block;font-size:13px;color:var(--aqmut)}
+#askAi .aqdec{margin-top:10px;padding:12px;border-radius:10px;background:var(--aqsoft);white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+#askAi .aqf{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--aqline)}
+#askAi #aqSay{flex:1 0 100%;font-size:14px;font-weight:600;color:var(--aqacc)}
+#askAi #aqSay:empty{display:none}
+#askAi #aqSay.bad{color:var(--aqbad)}
+#askAi .aqc{min-height:44px;padding:0 26px;border:0;border-radius:10px;background:var(--aqacc);color:var(--aqon);font:inherit;font-size:16px;font-weight:650;cursor:pointer}
+#askAi .aqo{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-size:14px;color:var(--aqmut)}
+#askAi .aqo a{display:inline-flex;align-items:center;min-height:40px;color:var(--aqacc);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){
+  #askAi{width:100vw;height:100vh;height:100dvh;max-height:none;border:0;border-radius:0}
+  #askAi .aqh{padding-left:16px}
+  #askAi .aqb{padding:12px 16px 18px}
+  #askAi .aqf{padding-left:16px;padding-right:16px}
+  #askAi .aqc{flex:1 0 100%}
+}
+@media(max-width:600px){.hrow{gap:8px}.hrow .bname{font-size:15px;line-height:1.2;white-space:normal}.hrow .aqbtn{width:40px;min-height:40px;padding:0;justify-content:center;font-size:0;gap:0}.hrow .aqbtn svg{width:20px;height:20px}}
+@media print{.aqbtn{display:none}}
+/* ==== ASK AI: end ==== */
 </style>
 </head>
 <body>
 <div id="nojs">
   <h2>A Better Health Tracker</h2>
-  <p class="muted">by SeanwithanAI · 2026-12-21</p>
+  <p class="muted">by SeanwithanAI · 2026-12-26</p>
   <p style="margin:8px 0 0">This preview can’t run the app. Previews like the iPhone Files app show web pages without running them, so it stays blank here. To use it:</p>
   <p style="margin:8px 0 0"><b>Easiest, on any device:</b> use it online at <a href="https://seanwithanai.github.io/A-Better-Health-Tracker/">seanwithanai.github.io/A-Better-Health-Tracker</a>. Nothing to install, and your data stays in your browser on your device.</p>
   <p style="margin:8px 0 0"><b>On a computer:</b> double-click the file, or drag it onto Chrome, Edge, Firefox or Safari.</p>
@@ -388,6 +449,7 @@ input[type=text],input[type=number],input[type=date],input[type=time],input[type
         <div class="bby"><em>by SeanwithanAI</em><span class="ver" id="appVer"></span><span id="storeChip"></span></div>
       </div>
     </div>
+    <button type="button" class="aqbtn" data-askai aria-haspopup="dialog" aria-label="Ask AI" title="Ask AI about your data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/><path d="M9.8 10a2.3 2.3 0 1 1 3.2 2.1c-.6.3-1 .7-1 1.4M12 16.2h.01"/></svg>Ask AI</button>
     <button class="iconbtn" id="settingsBtn" title="Settings &amp; backup" aria-label="Settings">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
@@ -805,7 +867,7 @@ document.getElementById('nojs').remove();
 document.getElementById('hdr').classList.remove('hidden');
 document.getElementById('main').classList.remove('hidden');
 
-const APP_NAME = 'A Better Health Tracker', APP_VERSION = '2026-12-21', APP_BY = 'SeanwithanAI';   // bump the version with every update
+const APP_NAME = 'A Better Health Tracker', APP_VERSION = '2026-12-26', APP_BY = 'SeanwithanAI';   // bump the version with every update
 // version = the date of the update; a second update that day is "mk1", then "mk2"…
 const FILE_BASE = APP_NAME.replace(/ /g, '-');   // A-Better-Health-Tracker
 const K_MAIN = 'abft-main-v1', K_FOODS = 'abft-foods-v1', K_DAYS = 'abft-days-';   // days are kept one key per year
@@ -1360,9 +1422,9 @@ function openPlus(){
   $('#pNote').onclick = () => { closeModal(); show('diary'); setTimeout(() => { const n = $('#dNote'); if (n) { n.scrollIntoView({block:'center'}); n.focus(); } }, 80); };
 }
 function renderMore(){
-  const rows = [['meals','recipe','Meal plan','Recipes and what to eat each day'],['lifting','dumbbell','Lifting','Workout A and B, weights, reps and progress'],['foods','apple','My foods','Your foods, recipes and favorites'],['targets','target','Targets','Calories, macros, vitamins and goal'],['applehealth','heart','Import from Apple Health','Weigh-ins, body fat, water and workouts'],['settings','gear','Settings & backup','AI, units, import, backup']];
+  const rows = [['askai','note','Ask AI','Questions about your food, nutrition and goals'],['meals','recipe','Meal plan','Recipes and what to eat each day'],['lifting','dumbbell','Lifting','Workout A and B, weights, reps and progress'],['foods','apple','My foods','Your foods, recipes and favorites'],['targets','target','Targets','Calories, macros, vitamins and goal'],['applehealth','heart','Import from Apple Health','Weigh-ins, body fat, water and workouts'],['settings','gear','Settings & backup','AI, units, import, backup']];
   $('#v-more').innerHTML = `<h2>More</h2><div class="panel" style="padding:4px 6px"><div class="list mlist">${rows.map(([k, ic, n, s]) => `<div class="it" data-go="${k}"><span class="ic">${icon(ic, 20)}</span><div class="grow"><div class="nm">${n}</div><div class="sub">${s}</div></div><span class="faint">${icon('chev', 18)}</span></div>`).join('')}</div></div>`;
-  $$('#v-more [data-go]').forEach(r => r.onclick = () => r.dataset.go === 'settings' ? $('#settingsBtn').click() : r.dataset.go === 'applehealth' ? openAppleHealth() : show(r.dataset.go));
+  $$('#v-more [data-go]').forEach(r => r.onclick = () => r.dataset.go === 'settings' ? $('#settingsBtn').click() : r.dataset.go === 'askai' ? AskAI.open() : r.dataset.go === 'applehealth' ? openAppleHealth() : show(r.dataset.go));
 }
 function guessMeal(){
   const h = new Date().getHours(), n = S().meals.length; if (curDate !== todayISO() || n < 3) return 0;
@@ -3777,6 +3839,270 @@ if (!PV) { try { localStorage.setItem('abft-t', '1'); localStorage.removeItem('a
 applyTheme();
 show('diary');
 if (PV) setInterval(updStoreChip, 1500);
+function askAdapter(){
+  const past = n => rangeDays(n + 1).slice(0, n), full = n => past(n).filter(d => DAYS[d] && DAYS[d].e.length && !partialDay(d));
+  const madeUp = f => f && (f.items || []).length && f.src !== 'usda';
+  // foods by name (never the brand); recipes you named become a code, with their ingredients so food groups still show
+  const food = (c, f) => {
+    if (!f) return 'a deleted food';
+    if (!madeUp(f)) return c.clean(f.name);
+    const ing = [...new Set(f.items.map(x => (FOODS[x.f] || {}).name).filter(Boolean).map(c.clean))].slice(0, 10), n = c.name('Recipe', f.name);
+    return n + (ing.length ? ' (made with ' + ing.join('; ') + ')' : '');
+  };
+  const mealName = (c, i) => { const n = S().meals[i]; return n ? c.name('Meal', n) : 'Other'; };
+  const T = (d, id) => dayTotals(d)[id] || 0;
+  return {
+    app: APP_NAME, key: 'abft',
+    codes: 'Recipes and meals you named become “Recipe A”. Everyday foods keep their names.',
+    never: 'your name, exact age and height, exact weight, notes, brand names, barcodes, dates of past meals, and any AI or USDA keys.',
+    rules: ['Give practical, everyday suggestions with rough portions and calories. Prefer foods I already log.', 'This is general information, not medical advice. Don\'t diagnose. If something looks worth checking, say to ask a doctor or dietitian.', 'Don\'t suggest skipping meals or very low calories to make up for eating more.'],
+    names: c => { Object.values(FOODS).filter(madeUp).forEach(f => c.name('Recipe', f.name)); S().meals.forEach((m, i) => mealName(c, i)); },
+    sections: [
+      {id:'today', label:'Today so far', on:true, lines: c => {
+        const d = todayISO(), dd = DAYS[d] || {e:[], x:[]}, t = dayTotals(d), B = budget(d), tg = targets(B), left = r0(B - (t.kcal || 0)), ex = r0(burned(d));
+        const L = [`Calories: ${r0(t.kcal)} eaten of ${r0(B)}, ${left >= 0 ? left + ' left' : -left + ' over'}.` + (ex ? ` Exercise burned about ${ex}${S().exerciseBudget ? ' (already added to the budget)' : ' (not added to the budget)'}.` : '')];
+        for (const id of ['protein', 'carbs', 'fat', 'fiber']) { const g = tg[id].min, v = r0(t[id]); L.push(`${NUT[id].name}: ${v} g of ${r0(g)} g target (${v >= g ? 'met' : r0(g - v) + ' g to go'})`); }
+        for (const id of ['satFat', 'addedSugar', 'sodium']) if (t[id] > 0 && tg[id] && tg[id].max) L.push(`${NUT[id].name}: ${r0(t[id])} ${NUT[id].unit} (limit ${r0(tg[id].max)})`);
+        S().meals.forEach((m, i) => { const es = dd.e.filter(e => e.m === i); L.push(`${mealName(c, i)}: ` + (es.length ? es.map(e => `${food(c, FOODS[e.f])}, ${c.clean(fmtAmt(e.q, e.u))} (${r0(entryN(e).kcal)} kcal)`).join(' | ') : 'nothing logged yet')); });
+        if (dd.w) L.push(`Water: ${volShow(dd.w)} ${volUnit()}`);
+        return L; }},
+      {id:'goal', label:'Goal and targets', on:true, lines: () => {
+        const t = targets(), g = goalKind();
+        return [`Goal: ${g === 'lose' ? 'lose weight' : g === 'gain' ? 'gain weight' : 'maintain weight'}${g !== 'maintain' ? `, about ${r1(Math.abs(goalRateKg()) * (metric() ? 1 : KG_LB))} ${wUnit()} a week` : ''}.`,
+          `Daily targets: ${r0(t.kcal.min)} kcal, protein ${r0(t.protein.min)} g, carbs ${r0(t.carbs.min)} g, fat ${r0(t.fat.min)} g, fiber ${r0(t.fiber.min)} g. Estimated maintenance: ${r0(tdee() / 50) * 50} kcal.`]; }},
+      {id:'foods', label:'Foods from the last 30 days', on:true, title:'Foods I logged in the last 30 days (most often first)', lines: c => {
+        const ds = full(30), by = new Map(); let all = 0;
+        for (const d of ds) for (const e of DAYS[d].e) { const f = FOODS[e.f]; if (!f) continue; const k = entryN(e).kcal || 0, x = by.get(e.f) || {f, n:0, k:0}; x.n++; x.k += k; all += k; by.set(e.f, x); }
+        if (!by.size) return [];
+        const rows = [...by.values()].sort((a, b) => b.n - a.n || b.k - a.k), top = rows.slice(0, 45);
+        return [`${ds.length} logged days, ${rows.length} different foods.`, ...top.map(x => `- ${food(c, x.f)}${x.f.supplement ? ' (supplement)' : ''}: ${x.n} time${x.n === 1 ? '' : 's'}${all && x.k / all >= 0.01 ? `, ${r0(x.k / all * 100)}% of calories` : ''}`), rows.length > top.length ? `- and ${rows.length - top.length} more, each logged less often` : '']; }},
+      {id:'nutrients', label:'Vitamins, minerals and macros', on:true, title:'Average per day over the last 30 days, against my targets', lines: () => {
+        const ds = full(30); if (!ds.length) return [];
+        const tg = targets(), n = ds.length, L = [`From ${n} logged day${n === 1 ? '' : 's'}. "Data" is the share of calories from foods that list that nutrient. Under about 80%, the real amount is probably higher, so don't call it a shortage.`];
+        for (const x of NUTS) {
+          const avg = ds.reduce((s, d) => s + T(d, x.id), 0) / n, cov = ds.reduce((s, d) => s + coverage(d, x.id), 0) / n, g = tg[x.id];
+          if (x.id === 'water' || (!avg && cov < 0.05)) continue;
+          L.push(`- ${x.name}: ${fmtN(avg)} ${x.unit}` + (g && g.min ? `, target ${fmtN(g.min)} (${r0(avg / g.min * 100)}%)` : '') + (g && g.max ? `, limit ${fmtN(g.max)} (${r0(avg / g.max * 100)}%)` : '') + `, data ${r0(cov * 100)}%`);
+        }
+        return L; }},
+      {id:'exercise', label:'Exercise from the last 14 days', lines: c => {
+        const by = new Map(); for (const d of rangeDays(14)) for (const x of (DAYS[d] || {}).x || []) { const a = ACTIVITIES.find(q => q.k === x.act), k = a ? a.n : c.name('Activity', x.name || 'Exercise'), o = by.get(k) || {n:0, m:0, k:0}; o.n++; o.m += +x.min || 0; o.k += +x.kcal || 0; by.set(k, o); }
+        return [...by].map(([k, o]) => `- ${k}: ${o.n} time${o.n === 1 ? '' : 's'}${o.m ? `, ${r0(o.m)} min in total` : ''}, about ${r0(o.k)} kcal`); }},
+      {id:'weight', label:'Weight trend', hint:'The change only, not what you weigh', lines: () => {
+        const w = M.weights.filter(x => x.d >= addDays(todayISO(), -90)); if (w.length < 2) return [];
+        const u = v => r1(Math.abs(v) * (metric() ? 1 : KG_LB)) + ' ' + wUnit(), s = weightSlope(30), L = [], ds = full(30), g = S().goalWeightKg, now = currentKg();
+        if (s != null) L.push(`Trend over the last 30 days: ${s < 0 ? 'losing' : 'gaining'} about ${u(s * 7)} a week. Planned: ${goalKind() === 'maintain' ? 'no change' : (goalRateKg() < 0 ? 'lose ' : 'gain ') + u(goalRateKg()) + ' a week'}.`);
+        const a = w.slice().sort((x, y) => x.d < y.d ? -1 : 1), ch = a[a.length - 1].kg - a[0].kg; L.push(`${a.length} weigh-ins over ${daysBetween(a[0].d, a[a.length - 1].d)} days: ${Math.abs(ch) < 0.05 ? 'no change' : (ch < 0 ? 'down ' : 'up ') + u(ch)}.`);
+        if (g && now) L.push(`Still to go to my goal: ${u(g - now)}.`);
+        if (ds.length) L.push(`Average eaten on ${ds.length} logged days in the last 30: ${r0(ds.reduce((t, d) => t + T(d, 'kcal'), 0) / ds.length)} kcal a day.`);
+        return L; }},
+      {id:'body', label:'Rough age, sex and weight', hint:'Age as a 10-year range, weight to the nearest 10', lines: () => {
+        const s = S(), kg = currentKg(), a = Math.floor((s.age || 30) / 10) * 10, v = kg == null ? null : Math.round((metric() ? kg : kg * KG_LB) / 10) * 10;
+        return [`${s.sex === 'female' ? 'Female' : 'Male'}, age ${a}–${a + 9}${v ? `, about ${v} ${wUnit()}` : ''}.`]; }}
+    ],
+    examples: () => {
+      const left = r0(budget(todayISO()) - T(todayISO(), 'kcal')), h = new Date().toLocaleTimeString('en-US', {hour:'numeric'});
+      return [
+        {q: left >= 0 ? `I have ${left} calories left today and it's ${h}. What should I eat for the rest of the day?` : `I'm ${-left} calories over for today and it's ${h}. What should I do for the rest of the day?`, use:['today', 'goal']},
+        {q:'Am I missing any food groups I should be eating? What are easy ways to add them?', use:['foods', 'goal']},
+        {q:'Am I getting too much or too little of any vitamin, mineral or nutrient?', use:['nutrients', 'foods']},
+        {q:'What three changes would improve my diet the most, using foods I already eat?', use:['nutrients', 'foods', 'goal']},
+        {q:'Is my weight on track for my goal, and should I change anything?', use:['weight', 'goal', 'exercise']}
+      ]; }
+  };
+}
+/* ==== ASK AI: start ====
+   A question about your data, plus a short private summary, as text to paste into any AI chat.
+   The app never sends it. The summary is built from a fixed list of fields (never the raw data or a backup), so
+   anything not listed here stays out. Names are swapped for codes like "Bill A"; the key stays in this browser. */
+const AskAI = (() => {
+  const A = askAdapter(), LS = A.key + '-askai';
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const reE = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const store = (() => { try { return Object.assign({words:'', key:[]}, JSON.parse(localStorage.getItem(LS) || '{}')); } catch(e) { return {words:'', key:[]}; } })();
+  const keep = () => { try { localStorage.setItem(LS, JSON.stringify(store)); } catch(e) {} };
+  const letters = n => { let s = ''; n++; while (n > 0) { n--; s = String.fromCharCode(65 + n % 26) + s; n = Math.floor(n / 26); } return s; };
+
+  /* ---- hiding details ---- */
+  const PATTERNS = [
+    [/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email]'],
+    [/\b(?:https?:\/\/|www\.)\S+/gi, '[link]'],
+    [/\b\d{3}-\d{2}-\d{4}\b/g, '[ID number]'],
+    [/(?:\+?1[-. ]?)?(?:\(\d{3}\) ?|\b\d{3}[-. ])\d{3}[-. ]\d{4}\b/g, '[phone]'],
+    [/\b\d{1,6} (?:[NSEW]\.? )?(?:[A-Z][\w'’]* ){1,3}(?:Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Lane|Ln|Court|Ct|Boulevard|Blvd|Way|Circle|Cir|Place|Pl|Trail|Trl|Highway|Hwy|Parkway|Pkwy)\b\.?/g, '[address]'],
+    [/\b(?=[A-HJ-NPR-Z0-9]*\d)(?=[A-HJ-NPR-Z0-9]*[A-HJ-NPR-Z])[A-HJ-NPR-Z0-9]{17}\b/g, '[ID number]'],
+    [/\b\d(?:[ -]?\d){8,18}\b/g, m => /^(19|20)\d\d-\d\d-\d\d/.test(m) ? m : '[number]']
+  ];
+  const wordRe = w => new RegExp('(?<![\\p{L}\\p{N}])' + reE(w) + '(?![\\p{L}\\p{N}])', 'giu');
+  const hideWords = () => store.words.split(/[,\n]/).map(w => w.trim()).filter(w => w.length > 1).sort((a, b) => b.length - a.length);
+  function clean(s){
+    let t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    for (const w of hideWords()) t = t.replace(wordRe(w), '[hidden]');
+    for (const [re, to] of PATTERNS) t = t.replace(re, to);
+    return t;
+  }
+  // everyday words that say nothing about who you are; a label made only of these is kept as it is
+  const PLAIN = new Set(('a an and the of for to in on at my our other misc general new old big small extra total home house household apartment rent mortgage hoa property tax taxes insurance car cars auto vehicle truck gas fuel parking repair repairs maintenance upkeep service '
+    + 'registration loan loans payment payments debt credit card cards interest fee fees bank banking checking savings saving emergency fund funds cash investing investments investment brokerage retirement ira roth hsa 401k pension bill bills utility utilities electric electricity power water sewer trash garbage '
+    + 'internet phone phones cell mobile wifi cable streaming subscription subscriptions grocery groceries food dining restaurant restaurants eating out takeout coffee snacks lunch dinner breakfast meals meal prep alcohol fun entertainment hobby hobbies game games gaming music movies books '
+    + 'travel vacation vacations trip trips flights hotel shopping clothes clothing gifts gift holiday holidays christmas birthday charity donations giving health healthcare medical medicine doctor dentist dental vision pharmacy prescriptions gym fitness exercise workout workouts run running walk walking lift lifting yoga '
+    + 'personal care beauty haircut kids child children childcare daycare school tuition education student study learning practice language reading pet pets vet dog cat income paycheck salary wages pay bonus refund side job work office commute transport transportation transit furniture appliances electronics '
+    + 'garden yard lawn supplies cleaning clean chore chores laundry dishes routine sleep free time wake up break wind down errands errand tidy shower nap hobby easy long short pace session practise stretch stretching bed morning evening afternoon weekend weekday friends family social date night life everyday spending needs wants uncategorized annual monthly weekly yearly quarterly plan planned main joint shared').split(' '));
+  const plain = s => { const w = String(s || '').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').trim().split(/\s+/); return !!w[0] && w.every(x => PLAIN.has(x)); };
+
+  /* ---- one summary being built ---- */
+  function context(opt){
+    const key = [], seen = new Map(), count = {};
+    const c = {
+      hide: opt.hide, round: opt.round, clean, plain, sections: opt.sections,
+      // a name as it should appear in the text: itself when it's an everyday label, otherwise a code
+      name(kind, real, id){
+        const r = String(real == null ? '' : real).trim();
+        if (!opt.hide) return clean(r) || kind;
+        const k = kind + '|' + (id || r.toLowerCase());
+        if (seen.has(k)) return seen.get(k);
+        let out = r;
+        if (!r || !plain(r)) { count[kind] = count[kind] || 0; out = kind + ' ' + letters(count[kind]++); if (r) key.push([out, r]); }
+        seen.set(k, out); return out;
+      },
+      // amounts in dollars; rounded to the nearest `step` when rounding is on
+      usd(v, step = 10){
+        v = +v || 0; const q = opt.round ? Math.round(v / step) * step : Math.round(v);
+        return (q < 0 ? '-' : '') + '$' + Math.abs(q).toLocaleString('en-US');
+      },
+      swap(text){       // your own names inside a question become the same codes
+        let t = text;
+        if (opt.hide) for (const [code, real] of key.slice().sort((a, b) => b[1].length - a[1].length)) if (real.length > 2) t = t.replace(wordRe(real), () => code);
+        return clean(t);
+      },
+      key
+    };
+    return c;
+  }
+  function build(q, opt){
+    const c = context(opt), out = [], on = [];
+    if (A.names) A.names(c);
+    for (const s of A.sections) {
+      if (!opt.sections.has(s.id)) continue;
+      let l = []; try { l = (s.lines(c) || []).filter(x => x != null && x !== ''); } catch(e) { console.error('Ask AI: ' + s.id, e); l = []; }
+      if (l.length) { on.push(s.id); out.push('', '## ' + (s.title || s.label), ...l); }
+    }
+    const now = new Date(), asked = q.trim(), question = c.swap(asked);
+    const text = [
+      'MY QUESTION', question || '(type your question here)', '',
+      'HOW TO ANSWER',
+      '- Start with a direct answer in one or two sentences, then the reasons, then what to do next.',
+      '- Use the numbers below. Where the app has already worked something out, use its figure instead of recalculating.',
+      '- Say which assumptions you make. If something you need is missing, tell me what it is instead of guessing.',
+      ...(A.rules || []).map(r => '- ' + r),
+      ...(c.key.length ? ['- Names are replaced with codes, like "' + c.key[0][0] + '". Use the codes exactly as written, and don\'t ask for the real names.'] : []),
+      ...(opt.round && A.rounds ? ['- Amounts are rounded for privacy, so totals may be slightly off.'] : []),
+      '', 'MY DATA (a summary from ' + A.app + ')',
+      'Now: ' + now.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'}) + ', ' + now.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}),
+      ...out
+    ].join('\n');
+    return {text, on, key: c.key, changed: !!asked && question !== asked.replace(/\s+/g, ' ')};
+  }
+  // codes in an answer back to your own names
+  function decode(text, key){
+    const m = new Map((key || []).map(([code, real]) => [code, real])); if (!m.size) return text;
+    const alt = [...m.keys()].sort((a, b) => b.length - a.length).map(reE).join('|');
+    return text.replace(new RegExp('(?<![\\p{L}\\p{N}])(' + alt + ')(?![\\p{L}\\p{N}])', 'gu'), x => m.get(x) || x);
+  }
+  async function copy(txt, ta){
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(txt); return true; } } catch(e) {}
+    try { ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length); return document.execCommand('copy'); } catch(e) { return false; }
+  }
+
+  /* ---- the panel ---- */
+  const CHATS = [['Claude', 'https://claude.ai/new'], ['ChatGPT', 'https://chatgpt.com/'], ['Gemini', 'https://gemini.google.com/app']];
+  let dlg = null, hist = false, st = null, last = null;
+  const q1 = s => dlg.querySelector(s);
+  const defaults = () => new Set(A.sections.filter(s => s.on).map(s => s.id));
+  function say(t, bad){ const e = q1('#aqSay'); e.textContent = t; e.classList.toggle('bad', !!bad); }
+  function draw(){
+    last = build(st.q, st);
+    q1('#aqOut').value = last.text;
+    q1('#aqLen').textContent = last.text.length.toLocaleString('en-US') + ' characters';
+    const none = !last.on.length;
+    q1('#aqNone').hidden = !none;
+    q1('#aqNone').textContent = st.sections.size ? 'There’s nothing in the ticked sections yet, so the AI would only see your question.' : 'Nothing is ticked, so the AI would only see your question.';
+    q1('#aqSwap').hidden = !last.changed;
+    q1('#aqWhat').textContent = none ? 'no data' : A.sections.filter(s => last.on.includes(s.id)).map(s => s.label).join(', ');
+    dlg.querySelectorAll('[data-aqs]').forEach(b => b.checked = st.sections.has(b.dataset.aqs));
+    dlg.querySelectorAll('[data-aqe]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.aqe === st.ex)));
+    const has = !!(last.key.length || store.key.length); q1('#aqBack').hidden = !has;
+  }
+  async function doCopy(){
+    if (!st.q.trim()) { say('Pick an example or type a question first.', true); q1('#aqQ').focus(); return false; }
+    if (last.key.length) { store.key = last.key; keep(); }
+    const ok = await copy(last.text, q1('#aqOut'));
+    say(ok ? 'Copied. Paste it into your AI chat.' : 'This browser blocked copying. Select the text above and copy it.', !ok);
+    return ok;
+  }
+  function open(){
+    if (dlg) return;
+    const ex = A.examples().filter(Boolean);
+    st = {q:'', ex:-1, sections:defaults(), hide:true, round:!!A.rounds};
+    dlg = document.createElement('dialog'); dlg.id = 'askAi'; dlg.setAttribute('aria-labelledby', 'aqT');
+    // every value below is a fixed label or goes through E(); data only ever goes in through .value and .textContent
+    dlg.innerHTML = `<div class="aqh"><h2 id="aqT">Ask AI about your data</h2><button type="button" class="aqx" id="aqX" aria-label="Close">✕</button></div>
+      <div class="aqb">
+        <p class="aqp">Pick a question or write your own, copy it, then paste it into any AI chat. The app adds a short summary with personal details left out. <b>It never sends anything itself.</b></p>
+        <div class="aql" id="aqEl">Try one of these</div>
+        <div class="aqe" role="group" aria-labelledby="aqEl">${ex.map((e, i) => `<button type="button" data-aqe="${i}" aria-pressed="false">${E(e.q)}</button>`).join('')}</div>
+        <label class="aql" for="aqQ">Your question</label>
+        <textarea id="aqQ" rows="3" placeholder="Tap an example, or type your own"></textarea>
+        <p class="aqn" id="aqSwap" hidden>Some details in your question were hidden. See the text below.</p>
+        <details class="aqd" id="aqOpt"><summary><b>What’s shared:</b> <span id="aqWhat"></span></summary>
+          <div class="aqs">${A.sections.map(s => `<label><input type="checkbox" data-aqs="${s.id}"><span>${E(s.label)}${s.hint ? `<small>${E(s.hint)}</small>` : ''}</span></label>`).join('')}</div>
+          <div class="aqs aqt">${A.codes ? `<label><input type="checkbox" id="aqHide" checked><span>Swap names for codes<small>${E(A.codes)}</small></span></label>` : ''}
+          ${A.rounds ? `<label><input type="checkbox" id="aqRound" checked><span>Round amounts<small>${E(A.rounds)}</small></span></label>` : ''}</div>
+          <label class="aql" for="aqW">Always hide these words</label>
+          <input type="text" id="aqW" autocomplete="off" placeholder="Names, employer, town… separated by commas">
+          <p class="aqm"><b>Never included:</b> ${E(A.never)}</p></details>
+        <div class="aqr"><label class="aql" for="aqOut">Exactly what gets copied</label><span class="aqm" id="aqLen"></span></div>
+        <textarea id="aqOut" rows="9" readonly></textarea>
+        <p class="aqn" id="aqNone" hidden></p>
+        <p class="aqm">Read it before you paste. The app can’t spot every personal detail you typed yourself, and the AI company can see what you paste.</p>
+        <details class="aqd" id="aqBack" hidden><summary><b>Got an answer?</b> Put the real names back in</summary>
+          <textarea id="aqIn" rows="4" aria-label="The AI’s answer" placeholder="Paste the AI’s answer here. It stays on this device."></textarea>
+          <div id="aqDec" class="aqdec" hidden></div></details>
+      </div>
+      <div class="aqf"><p id="aqSay" role="status" aria-live="polite"></p>
+        <button type="button" class="aqc" id="aqCopy">Copy</button>
+        <div class="aqo"><span>Copy and open</span>${CHATS.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer" data-aqo>${n}</a>`).join('')}</div></div>`;
+    document.body.appendChild(dlg);
+    dlg.querySelectorAll('[data-aqe]').forEach(b => b.onclick = () => { const e = ex[+b.dataset.aqe]; st.ex = +b.dataset.aqe; st.q = e.q; st.sections = new Set(e.use); q1('#aqQ').value = e.q; say(''); draw(); });
+    q1('#aqQ').oninput = e => { st.q = e.target.value; st.ex = -1; say(''); draw(); };
+    dlg.querySelectorAll('[data-aqs]').forEach(b => b.onchange = () => { b.checked ? st.sections.add(b.dataset.aqs) : st.sections.delete(b.dataset.aqs); draw(); });
+    if (q1('#aqHide')) q1('#aqHide').onchange = e => { st.hide = e.target.checked; draw(); };
+    if (q1('#aqRound')) q1('#aqRound').onchange = e => { st.round = e.target.checked; draw(); };
+    q1('#aqW').value = store.words; q1('#aqW').oninput = e => { store.words = e.target.value; keep(); draw(); };
+    q1('#aqIn').oninput = e => { const o = q1('#aqDec'), v = e.target.value; o.hidden = !v.trim(); o.textContent = decode(v, last.key.concat(store.key.filter(k => !last.key.some(x => x[0] === k[0])))); };
+    q1('#aqCopy').onclick = doCopy;
+    dlg.querySelectorAll('[data-aqo]').forEach(a => a.onclick = e => { if (!st.q.trim()) { e.preventDefault(); doCopy(); return; } doCopy(); });
+    q1('#aqX').onclick = () => close();
+    dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
+    dlg.addEventListener('mousedown', e => { if (e.target === dlg) close(); });
+    dlg.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); close(); } });   // the app's own shortcuts stay quiet
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    document.documentElement.classList.add('aqlock');
+    try { history.pushState({askAi:1}, ''); hist = true; } catch(e) { hist = false; }          // the phone's Back button closes the panel
+    draw(); q1('#aqX').focus({preventScroll:true}); q1('.aqb').scrollTop = 0;
+  }
+  function close(fromBack){
+    if (!dlg) return;
+    const d = dlg; dlg = null; document.documentElement.classList.remove('aqlock');
+    try { d.close(); } catch(e) {} d.remove();
+    if (hist && fromBack !== true) { hist = false; try { history.back(); } catch(e) {} }
+    hist = false;
+  }
+  window.addEventListener('popstate', () => { if (dlg) close(true); });
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-askai]'); if (b) { e.preventDefault(); open(); } });
+  return {open, close, build, decode, clean, plain, sections: A.sections, examples: A.examples};
+})();
+/* ==== ASK AI: end ==== */
 </script>
 </body>
 </html>

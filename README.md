@@ -6,7 +6,7 @@
 
 **Food, Nutrition, Weight & Workouts: a Cronometer-style food diary and lifting log in one file**
 
-![Version](https://img.shields.io/badge/version-2026--12--19-059669)
+![Version](https://img.shields.io/badge/version-2026--12--26-059669)
 ![Single file](https://img.shields.io/badge/single%20file-HTML-047857)
 ![No account needed](https://img.shields.io/badge/no%20sign--up-required-334155)
 ![PageVault ready](https://img.shields.io/badge/PageVault-ready-2563eb)
@@ -53,6 +53,7 @@ A Better Health Tracker (formerly A Better Food Tracker) is a food diary in the 
 - **Import from Cronometer.** Bring over your food entries, exercises, weigh-ins and notes from Cronometer's data export. See [Moving from Cronometer](#moving-from-cronometer).
 - **Notes and day complete.** A note for each day, and mark days complete.
 - **Day or Dark,** metric or US units, and made for phones first.
+- **Ask AI about your data.** Tap **Ask AI**, pick an example question or write your own (like "I have 150 calories left and it's 3 PM, what should I eat?" or "Am I missing any food groups?"), and copy it with a short summary to paste into any AI chat. Your name, exact age, exact weight, notes and brand names stay out, and recipes you named become codes like "Recipe A". You see the exact text first, and the app never sends it anywhere. Paste the answer back to see your real names again.
 - **Backup and restore,** a CSV of every food entry, and a reminder when you haven't backed up in a week (outside PageVault).
 - **Download app + data.** In **Settings**, one click downloads a .zip with this version of the app, a backup of your data, and a short note on how to restore it.
 
@@ -181,7 +182,7 @@ Each year of your diary is saved separately, so years of logging stay quick to s
 
 ## Versioning
 
-Only the newest release is kept in the repo: `A-Better-Health-Tracker-2026-12-21.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
+Only the newest release is kept in the repo: `A-Better-Health-Tracker-2026-12-26.html`. Each new release replaces it, and `docs/index.html` (what the web link opens) is updated to match. Your data isn't stored in the file, so moving to a new release keeps it.
 
 Releases are named with their date. The first release of a day is just the date; later releases that same day add `mk1`, `mk2`, `mk3`… (the count starts over each day). The version is also shown inside the app.
 
@@ -189,6 +190,7 @@ Releases are named with their date. The first release of a day is just the date;
 
 | Version | Notes |
 |---|---|
+| **2026-12-26** | **Ask AI about your data.** A new **Ask AI** button turns a question and a short summary of your data into text for any AI chat, with example questions to start from. Your name, exact age, exact weight, notes and brand names stay out, and recipes you named become codes like "Recipe A". You choose what to share and see the exact text before you copy it. |
 | **2026-12-21** | **Meal plan in the diary, and planned meals that recalculate.** Under **Add food**, a new **Meal plan** tab lists today's planned meals for that meal first, then the rest of your plan; tap one to log it. A planned meal with ingredients that aren't all linked to foods now opens a sheet before you log it: change any amount and the calories and macros update. Linked foods count exactly; other ingredients are **estimated** from typical values (tap **kcal** to type your own, **Link** to match a food, or **+ Add as text**, like "6 oz pork loin"). Before, a meal that mixed linked foods with text lines kept its typed calories and never changed when you changed an amount. The recipe and the meal list show the same estimate. |
 | **2026-12-19 mk1** | **Hermes as an AI chat.** Snap meal, label reading and the copy buttons can now use **Hermes**: pick it when the app asks which AI you use (or in **Settings → AI → Change**). It opens Nous Chat, or the web address of your own Hermes if you add one. |
 | **2026-12-19** | **AI meals and quick adds in Recent and search.** Foods from Snap with AI, quick adds and imported Cronometer meals now show in **Recent** and in search once you've logged them, even if you didn't save them to My foods, so you can log them again in a tap. The same item logged on several days shows once. **Recent** is now in the order you last ate things. Foods you hide or delete yourself stay out. |
